@@ -241,3 +241,29 @@ compare_params <- function(in_params, param_list) {
     # param_table <- merge(params_esri, params_r, 
     #                      by = "param_name")
 }
+
+# Read appended Level 1 presentation inputs without shifting existing tool
+# parameters. An absent datum preserves the old toolbox default; a present
+# NULL/blank datum deliberately omits the reference label.
+level_1_elevation_settings <- function(in_params, legacy_count) {
+    read_setting <- function(name, offset, default) {
+        if (name %in% names(in_params)) return(in_params[[name]])
+        position <- legacy_count + offset
+        if (length(in_params) < position) return(default)
+        parameter_name <- names(in_params)[position]
+        if (length(parameter_name) && !is.na(parameter_name) && nzchar(parameter_name))
+            return(default)
+        in_params[[position]]
+    }
+    vert_units <- read_setting("vert_units", 1L, "ft")
+    if (is.null(vert_units) || identical(vert_units, "")) vert_units <- "ft"
+    vertical_datum <- read_setting("vertical_datum", 2L, "NAVD88")
+    if (is.null(vertical_datum)) vertical_datum <- ""
+    if (!is.character(vert_units) || length(vert_units) != 1L ||
+        is.na(vert_units) || !vert_units %in% c("ft", "m"))
+        stop("Native elevation units must be 'ft' or 'm'.", call. = FALSE)
+    if (!is.character(vertical_datum) || length(vertical_datum) != 1L ||
+        is.na(vertical_datum))
+        stop("Vertical datum must be a single string or blank.", call. = FALSE)
+    list(vert_units = vert_units, vertical_datum = trimws(vertical_datum))
+}

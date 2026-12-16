@@ -1,3 +1,12 @@
+# Unreleased
+
+* Prepare Level 1 report/graph R wrappers for fluvgeo's native elevation-unit
+  and datum labels. Append optional settings, retaining feet/NAVD88 when absent;
+  a supplied blank datum omits the reference. Stored data and calculations are
+  unchanged. Update the four registered `.atbx` tools and replace stored R copies
+  with external script links. Automated archive checks pass; licensed ArcGIS Pro
+  smoke testing remains outstanding. See `dev/workflows/level-1-elevation-reporting.md`.
+
 # FluvialGeomorph-toolbox 2026.03.11
 
 ## Major Changes

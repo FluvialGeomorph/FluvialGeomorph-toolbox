@@ -20,6 +20,8 @@
 #' @param survey_name_4   character; the label to use for the fourth survey.
 #' @param extent          character; The extent of the cross section to
 #'                        plot. One of "all", "floodplain", or "channel".
+#' @param vert_units      Native elevation units: "ft" (default) or "m".
+#' @param vertical_datum  Reference label; "NAVD88" by default, blank to omit.
 #' 
 #' @return A ggplot object
 #'
@@ -45,6 +47,7 @@ tool_exec <- function(in_params, out_params) {
     survey_name_3   <- in_params[[9]]
     survey_name_4   <- in_params[[10]]
     extent          <- in_params[[11]]
+    elevation_settings <- level_1_elevation_settings(in_params, 11L)
     
     # Create list of survey paths
     xs_points_paths <- list(xs_points_1, xs_points_2, xs_points_3, xs_points_4)
@@ -63,7 +66,9 @@ tool_exec <- function(in_params, out_params) {
     print(fluvgeo::xs_compare_plot_L1(stream = stream,
                                       xs_number = xs_number,
                                       xs_pts_sf_list = xs_pts_sf_list,
-                                      extent = extent))
+                                      extent = extent,
+                                      vert_units = elevation_settings$vert_units,
+                                      vertical_datum = elevation_settings$vertical_datum))
     
     return(out_params)
 }

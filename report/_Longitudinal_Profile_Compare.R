@@ -21,6 +21,8 @@
 #'                            class.
 #' @param profile_units       character; The units of the longitudinal profile.
 #'                            One of "kilometers", "meters", "miles", or "feet".
+#' @param vert_units          Native elevation units: "ft" (default) or "m".
+#' @param vertical_datum      Reference label; "NAVD88" by default, blank to omit.
 #'                            
 #' @return A ggplot object
 #'
@@ -50,6 +52,7 @@ tool_exec <- function(in_params, out_params) {
     survey_name_4     <- in_params[[9]]
     features_fc       <- in_params[[10]]
     profile_units     <- unlist(in_params[[11]])
+    elevation_settings <- level_1_elevation_settings(in_params, 11L)
     
     # Verify parameters
     ## Create list of parameters (named using the parameter names)
@@ -61,7 +64,7 @@ tool_exec <- function(in_params, out_params) {
     
     ## Get parameter verification table
     message("Compare input tool parameters")
-    print(compare_params(in_params, param_list))
+    print(compare_params(in_params[seq_along(param_list)], param_list))
     
     # Create list of survey paths
     print("Assembling survey events")
@@ -89,7 +92,9 @@ tool_exec <- function(in_params, out_params) {
     print(fluvgeo::compare_long_profile(stream = stream,
                                     flowline_pts_sf_list = flowline_pts_sf_list,
                                     features_sf = features_sf,
-                                    profile_units = profile_units))
+                                    profile_units = profile_units,
+                                    vert_units = elevation_settings$vert_units,
+                                    vertical_datum = elevation_settings$vertical_datum))
     
     return(out_params)
 }

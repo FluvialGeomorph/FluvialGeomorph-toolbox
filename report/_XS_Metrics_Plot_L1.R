@@ -12,6 +12,8 @@
 #'                        cross section labels.
 #' @param profile_units   character; the units of the longitudinal profile.
 #'                        One of "kilometers", "meters", "miles", or "feet"
+#' @param vert_units      Native elevation units: "ft" (default) or "m".
+#' @param vertical_datum  Reference label; "NAVD88" by default, blank to omit.
 #'
 #' @return A ggplot2 object.
 #'
@@ -31,6 +33,7 @@ tool_exec <- function(in_params, out_params) {
     label_xs      <- as.logical(in_params[[3]])
     xs_label_freq <- as.numeric(in_params[[4]])
     profile_units <- in_params[[5]]
+    elevation_settings <- level_1_elevation_settings(in_params, 5L)
     
     # Import fc to sf
     xs_dims_sf  <- fluvgeo::fc2sf(xs_dims_fc)
@@ -41,7 +44,9 @@ tool_exec <- function(in_params, out_params) {
                                       features_sf = features_sf,
                                       label_xs = label_xs,
                                       xs_label_freq = xs_label_freq,
-                                      profile_units = profile_units))
+                                      profile_units = profile_units,
+                                      vert_units = elevation_settings$vert_units,
+                                      vertical_datum = elevation_settings$vertical_datum))
     
     return(out_params)
 }

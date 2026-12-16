@@ -54,13 +54,16 @@
 #'                           the report.
 #' @param output_format      character; The file format of the report. One of
 #'                           "html_document", "word_document", "pdf_document".
+#' @param vert_units         Native elevation units: "ft" (default) or "m".
+#' @param vertical_datum     Elevation reference label; defaults to "NAVD88".
+#'                           Supply blank to omit. No datum transformation.
 #'
 #' @return Produces a FluvialGeomorph Level 1 Report in the `output_dir` in the
 #' requested file format.
 #'
 tool_exec <- function(in_params, out_params) {
     # Declare location of script within the toolbox
-    here::i_am("report/_Level_1_Report.R")
+    here::i_am("report/_Level_1_Report_b.R")
     # Load utility R functions
     fg_utils <- here::here("install", "FG_utils.R")
     source(fg_utils)
@@ -103,6 +106,7 @@ tool_exec <- function(in_params, out_params) {
     extent_factor      <- in_params[[26]]
     output_dir         <- in_params[[27]]
     output_format      <- in_params[[28]]
+    elevation_settings <- level_1_elevation_settings(in_params, 28L)
     
     # Verify parameters
     ## Create list of parameters (named using the parameter names)
@@ -122,7 +126,7 @@ tool_exec <- function(in_params, out_params) {
     
     ## Get parameter verification table
     message("Compare input tool parameters")
-    param_table <- compare_params(in_params, param_list)
+    param_table <- compare_params(in_params[seq_along(param_list)], param_list)
     print(tibble::as_tibble(param_table), n = 24)
     
     # Render the report
@@ -137,7 +141,9 @@ tool_exec <- function(in_params, out_params) {
                              aerial, elevation,
                              xs_label_freq, exaggeration,
                              extent_factor,
-                             output_dir, output_format)
+                             output_dir, output_format,
+                             vert_units = elevation_settings$vert_units,
+                             vertical_datum = elevation_settings$vertical_datum)
     
     return(out_params)
 }
