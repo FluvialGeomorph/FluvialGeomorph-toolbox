@@ -90,7 +90,9 @@ def test_archive_updater_is_idempotent_and_bounded():
     after = updater.update_payloads(modified)
     assert [n for n in after if after[n] != modified.get(n)] == [name]
     installer = json.loads(after["InstallFGRpackages.tool/tool.content"])
-    assert list(installer["params"]) == ["reinstall"]
+    assert list(installer["params"]) == ["reinstall", "developer_tests"]
+    assert installer["params"]["developer_tests"]["value"] == "false"
+    assert installer["params"]["developer_tests"]["type"] == "optional"
     assert installer["params"]["reinstall"]["value"] == "false"
     for tool in ("InstallFGRpackages", "RInstallInfo", "TestElevationReports"):
         assert not any(n.startswith(tool + ".tool/tool.script.execute.") and n.endswith((".R", ".py")) for n in after)

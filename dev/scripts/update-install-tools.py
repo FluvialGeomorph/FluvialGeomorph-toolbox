@@ -18,14 +18,24 @@ def update_payloads(payloads):
         result[name] = (json.dumps(value, indent=2) + "\n").encode()
     install = "InstallFGRpackages.tool/"
     info = "RInstallInfo.tool/"
-    description = "Installs the FG versions selected for this toolbox and their required R packages. Uses the R installation selected in ArcGIS Pro. Restart Pro after installation."
+    description = "Installs the FG versions selected for this toolbox and their required R packages. Uses Pro's selected R and its default user library. Developer test data is optional and excluded by default. Restart Pro after installation."
+    definition = read(install + "tool.content")
+    definition["params"]["developer_tests"] = dict(type="optional", displayname="$rc:developer_tests.title", datatype=dict(type="GPBoolean"), value="false")
+    put(install + "tool.content", definition)
     rc = read(install + "tool.content.rc")
     rc["map"].update(title="Install R Packages", description=description, summary=description)
+    rc["map"]["developer_tests.title"] = "Include developer test data"
     put(install + "tool.content.rc", rc)
     tree = ET.fromstring(result[install + "tool.metadata.xml"])
     tree.find("tool/summary").text = description
     tree.find("dataIdInfo/idCitation/resTitle").text = "Install R Packages"
     tree.find("tool/parameters/param/dialogReference").text = "False installs or updates the selected FG revisions as needed. True reinstalls those FG packages. Close other R applications and run before analysis tools."
+    parameters = tree.find("tool/parameters")
+    parameter = parameters.find("param[@name='developer_tests']")
+    if parameter is None:
+        parameter = ET.SubElement(parameters, "param", dict(name="developer_tests", direction="Input", type="Optional", displayname="Include developer test data", datatype="GPBoolean"))
+        ET.SubElement(parameter, "dialogReference")
+    parameter.find("dialogReference").text = "Leave unchecked for normal use. Check only to install the large fluvgeodata fixtures for optional developer deployment tests."
     result[install + "tool.metadata.xml"] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     definition = read(info + "tool.content")
     definition["params"] = {"runtime_info": dict(type="derived", direction="out", displayname="$rc:runtime_info.title", datatype=dict(type="GPString"))}
@@ -36,8 +46,8 @@ def update_payloads(payloads):
     name = "TestElevationReports"
     folder = name + ".tool/"
     result[folder] = b""
-    title = "Test Elevation Reports"
-    description = "Tests all four Level 1 report/graph tools with disposable feet/NAVD88, metre/custom and metre/blank-datum data. Uses installed packages without changing them. Review generated Word reports and PNGs."
+    title = "Test Elevation Reports (Developer)"
+    description = "Optional developer acceptance tests; not required for regular users. Requires Include developer test data during installation. Tests all four Level 1 report/graph tools with disposable feet/NAVD88, metre/custom and metre/blank-datum data. Review generated Word reports and PNGs."
     definition = dict(type="ScriptTool", displayname="$rc:title", app_ver="13.2", description="$rc:description", product="100", params={
         "output_folder": dict(type="optional", displayname="$rc:output_folder.title", datatype=dict(type="DEFolder")),
         "test_results": dict(type="derived", direction="out", displayname="$rc:test_results.title", datatype=dict(type="DEFile"))})

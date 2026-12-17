@@ -15,13 +15,16 @@ After restart, R discovers the existing user directory through its normal
 startup rules. Restart Pro after installation so tools see the
 new packages instead of already-loaded namespaces.
 
-`install/package-refs.R` selects the three FG revisions associated with this
+`install/package-refs.R` selects the FG revisions associated with this
 toolbox. Standard `install.packages()`/`update.packages()` and remotes handle
 dependencies. The toolbox then reapplies the selected FG revisions without
 dependency resolution so legacy unpinned backend Remotes cannot switch
 sibling packages. Only required/reporting dependencies are requested; unrelated
 packages and the Bridge are not broadly updated. Users do not edit the file.
-The current references select the elevation fix before its production release.
+Normal installation selects RegionalCurve and fluvgeo. fluvgeodata is included
+only when Include developer test data is checked (default false). Do not install
+all backend Suggests for normal users. The current references select the elevation
+fix before its production release.
 
 The Bridge is a prerequisite supplied by Esri (`https://r.esri.com`), preferably
 installed through Pro's R-ArcGIS Support controls. The `arcgis` metapackage is a
@@ -39,7 +42,7 @@ maintainer rather than requiring an unapproved R upgrade. Updating packages is
 performed with R's standard installation facilities; R itself is a separate
 organization-managed installation.
 
-Test Elevation Reports calls R Session Info to discover the actual R home and
+The optional Test Elevation Reports (Developer) tool calls R Session Info to discover the actual R home and
 library paths. A derived output passes that information internally; no user path
 entry is needed. Disposable fixture preparation uses that R installation and
 those libraries. Fresh ArcPy workers invoke the registered tools through the real

@@ -10,20 +10,23 @@ test_that("installer selects FG refs, resolves dependencies and does not broadly
     env <- .installer_utils()
     installed <- list(); calls <- list()
     env$install_needed_packages <- function(x) {installed[[length(installed) + 1L]] <<- x; invisible(TRUE)}
-    env$load_packages <- function(x) expect_setequal(x, c("RegionalCurve", "fluvgeodata", "fluvgeo"))
+    env$load_packages <- function(x) expect_setequal(x, names(targets))
     refs <- new.env();sys.source(file.path(.installer_root, "install/package-refs.R"), refs)
     local_mocked_bindings(install_github = function(...) {calls[[length(calls) + 1L]] <<- list(...)}, .package = "remotes")
     local_mocked_bindings(packageDescription = function(package, ...) list(Version = "1.0", RemoteSha = sub(".*@", "", refs$fg_package_refs[[package]])),
         update.packages = function(...) stop("Unexpected global upgrade"), .package = "utils")
-    for (force in c(FALSE, TRUE)) {
+    for (developer in c(FALSE, TRUE)) for (force in c(FALSE, TRUE)) {
+        targets <- if (developer) refs$fg_package_refs else refs$fg_package_refs[names(refs$fg_package_refs) != "fluvgeodata"]
+        count <- length(targets)
         calls <- list()
-        expect_message(expect_true(env$install_fluvgeo_packages(force)), "Installation completed")
-        expect_length(calls, 6L)
-        expect_identical(vapply(calls[1:3], `[[`, character(1), "repo"), unname(refs$fg_package_refs))
+        expect_message(expect_true(env$install_fluvgeo_packages(force, developer_tests = developer)), "Installation completed")
+        expect_length(calls, count * 2L)
+        expect_identical(vapply(calls[seq_len(count)], `[[`, character(1), "repo"), unname(targets))
+        expect_identical(any(grepl("fluvgeodata", vapply(calls, `[[`, character(1), "repo"))), developer)
         for (i in seq_along(calls)) {
             expect_identical(calls[[i]]$upgrade, "always")
-            expect_identical(calls[[i]]$dependencies, if (i <= 3L) NA else FALSE)
-            expect_identical(calls[[i]]$force, force && i <= 3L)
+            expect_identical(calls[[i]]$dependencies, if (i <= count) NA else FALSE)
+            expect_identical(calls[[i]]$force, force && i <= count)
         }
     }
     expect_true(all(c("rmarkdown", "maptiles") %in% installed[[2L]]))
@@ -64,11 +67,12 @@ test_that("installer keeps output and existing reinstall semantics", {
     withr::local_envvar(c(R_LIBS_USER = file.path(withr::local_tempdir(), "user-library")))
     env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/Install_FG_R.R"), env)
     flags <- list();env$source <- function(...) NULL
-    env$install_fluvgeo_packages <- function(force) {flags[[length(flags)+1L]] <<- force}
+    env$install_fluvgeo_packages <- function(force, developer_tests) {flags[[length(flags)+1L]] <<- c(force, developer_tests)}
     outputs <- list(sentinel = "unchanged")
     expect_identical(env$tool_exec(list(FALSE), outputs), outputs)
     expect_identical(env$tool_exec(list(TRUE), outputs), outputs)
-    expect_identical(flags, list(FALSE, TRUE))
+    expect_identical(env$tool_exec(list(FALSE, TRUE), outputs), outputs)
+    expect_identical(flags, list(c(FALSE, FALSE), c(TRUE, FALSE), c(FALSE, TRUE)))
 })
 
 test_that("installer delegates library selection to R and preserves configured repositories", {

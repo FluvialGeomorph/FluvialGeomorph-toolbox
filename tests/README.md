@@ -1,11 +1,16 @@
-# Test the elevation update in ArcGIS Pro
+# Optional developer deployment tests in ArcGIS Pro
 
-If **R Session Info** works, you have already completed Bridge setup.
+Regular users do not need this suite or the heavy fluvgeodata fixtures. Follow
+the [normal upgrade steps](../install/README.md) and run a report from your own
+project. This checklist is for maintainers validating a deployment.
+
+If **R Session Info** works, Bridge setup is complete.
 
 1. Update this repository on your Pro computer and refresh/re-add its toolbox.
-2. Run **Install > Install R Packages**, leaving **reinstall** unchecked.
+2. Run **Install > Install R Packages** with **Include developer test data**
+   checked; leave **reinstall** unchecked.
 3. Restart Pro normally.
-4. Run **Install > Test Elevation Reports**. The results folder is optional.
+4. Run **Install > Test Elevation Reports (Developer)**. The results folder is optional.
 5. Watch **Messages**. A successful run reports **PASS: all 12 tool/scenario cases**.
 6. Open the generated Word reports and PNGs. Then check an existing project with
    the new settings left at their defaults.

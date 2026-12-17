@@ -1,9 +1,11 @@
 # Local release acceptance
 
-Use the [short Pro checklist](../../tests/README.md). This matrix governs the
+Maintainers use the [short Pro checklist](../../tests/README.md). This matrix governs the
 Level 1 elevation rollout; it does not authorize publication or resume held
 backend fixes. Analysts use ArcGIS Pro tools. Maintainers run development tests
-locally; no GitHub CI/CD is introduced.
+locally; no GitHub CI/CD is introduced. Regular users need only the normal
+installer and a representative report. Developer data and acceptance testing are
+optional for users, while maintainers retain the release checks below.
 
 | Check | Acceptance evidence |
 | --- | --- |
@@ -11,7 +13,7 @@ locally; no GitHub CI/CD is introduced.
 | Installation | Run Install R Packages on a clean writable test library with the supported organization-approved R/Pro/Bridge combination; verify install/load success and useful errors. Repeat on an existing installation. |
 | R compatibility | Record the actual R version; no fixed patch/minor-version gate. Test the team's currently approved environments. Diagnose actual dependency failures. |
 | Offline regressions | Explicit five-wrapper suite, installer/core tests, archive checks and offline Python tests pass without skipped required checks. |
-| Registered tools | Test Elevation Reports passes all four tools times three scenarios through the actual Bridge; output data remain unchanged. |
+| Registered tools | Test Elevation Reports (Developer) passes all four tools times three scenarios through the actual Bridge; output data remain unchanged. |
 | Reports | Review feet/NAVD88 defaults, metre/custom and metre/blank labels, representative native values and figures in DOCX/PNG outputs. |
 | Existing usage | Open tools normally; clear datum in the UI; execute a saved call/model with new optional inputs omitted. |
 | Backend release | Full backend tests/package check and review of the release delta are required before production publication; known held failures remain explicit. |

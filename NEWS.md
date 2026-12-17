@@ -4,7 +4,8 @@
   for automated licensed testing on disposable data. Install R Packages uses
   standard R package management and the FG references shipped with the toolbox.
   Keep organization-approved R versions; no exact patch/minor-version rule.
-  Installation and testing stay in ArcGIS Pro. See `install/README.md`.
+  Installation and testing stay in ArcGIS Pro. The large fluvgeodata fixtures
+  and full deployment tests are opt-in developer features, excluded by default. See `install/README.md`.
 
 * Prepare Level 1 report/graph R wrappers for fluvgeo's native elevation-unit
   and datum labels. Append optional settings, retaining feet/NAVD88 when absent;

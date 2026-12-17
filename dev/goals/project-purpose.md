@@ -6,6 +6,8 @@ The owner approved simplifying installation on 2026-12-17. ArcGIS Pro is the
 analyst interface: Install R Packages installs the intended FG revisions through
 standard R package management; Test Elevation Reports automates licensed smoke
 tests. Analysts install and test through toolbox tools. Keep useful local R/Python tests.
+Regular users do not need developer acceptance tests or the heavy fluvgeodata
+fixtures. Developer test-data installation is an explicit, default-off option.
 **Do not introduce GitHub CI/CD.**
 
 Assume a vanilla R installation and R defaults. Install packages in the default

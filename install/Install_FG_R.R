@@ -18,6 +18,7 @@ tool_exec <- function(in_params, out_params) {
     here::i_am("install/Install_FG_R.R")
     source(here::here("install", "FG_utils.R"))
     reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])
-    install_fluvgeo_packages(force = reinstall)
+    developer_tests <- length(in_params) > 1L && isTRUE(in_params[[2L]])
+    install_fluvgeo_packages(force = reinstall, developer_tests = developer_tests)
     return(out_params)
 }

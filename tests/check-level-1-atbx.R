@@ -83,10 +83,13 @@ main <- function() {
             content_path<-paste0(name,".tool/tool.content")
             utils::unzip(archive,files=content_path,exdir=destination)
             definition<-jsonlite::fromJSON(file.path(destination,content_path),simplifyVector=FALSE)
-            if(!identical(names(definition$params),"reinstall") ||
+            if(!identical(names(definition$params),c("reinstall", "developer_tests")) ||
                !identical(definition$params$reinstall$datatype$type,"GPBoolean") ||
                !identical(definition$params$reinstall$value,"false"))
-                problems<-c(problems,"Installer must preserve its existing single Boolean parameter and false default.")
+                problems<-c(problems,"Installer must preserve reinstall first with its false default.")
+            developer <- definition$params$developer_tests
+            if (!identical(developer$type, "optional") || !identical(developer$datatype$type, "GPBoolean") || !identical(developer$value, "false"))
+                problems <- c(problems, "Developer test data must be optional and default false.")
         }
     }
     for (name in c("RInstallInfo", "TestElevationReports")) {

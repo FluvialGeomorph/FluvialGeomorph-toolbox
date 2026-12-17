@@ -2,7 +2,7 @@
 
 | Entry point | Coverage | Limits |
 | --- | --- | --- |
-| Install > Test Elevation Reports | Four registered tools times feet/default NAVD88, metre/custom and metre/blank; actual Bridge, package identity, native graph series/labels, DOCX figures, unchanged fixtures. | Requires licensed Pro; manual figure/value and saved-call review remains. |
+| Install > Test Elevation Reports (Developer) | Four registered tools times feet/default NAVD88, metre/custom and metre/blank; actual Bridge, package identity, native graph series/labels, DOCX figures, unchanged fixtures. | Optional developer workflow; requires licensed Pro and opt-in fluvgeodata; manual figure/value and saved-call review remains. |
 | `tests/run-offline.R` | Explicit wrapper, installer/core and read-only archive suites. | Maintainer runner; no Pro and no network installation. |
 | `test_level_1_elevation_wrappers.R` | Five wrappers, old arguments/defaults/outputs, custom/blank/invalid settings; 217 original assertions. | Captured data/backend calls rather than real report rendering. |
 | `test_installer_contract.R` | Selected FG references, required dependency installation, no unrelated updates, reinstall forwarding, native failures, R-default user library, safe diagnostics and flexible R versions. | Installation calls mocked; real installation acceptance is separate. |

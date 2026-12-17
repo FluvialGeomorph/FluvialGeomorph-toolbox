@@ -19,9 +19,16 @@ package compatibility checks.
 No exact R patch or minor version is required by toolbox policy. Organization
 software approval remains authoritative. See [runtime selection](../architecture/r-runtime.md).
 
-## Analyst verification contract
+Append optional Boolean `developer_tests`, default false, labeled Include
+developer test data. Ordinary installation excludes fluvgeodata and does not
+require the full test suite. Checking this option installs the selected
+fluvgeodata revision for optional developer acceptance testing. Do not install
+all backend Suggests as normal runtime dependencies. Preserve saved calls that
+omit the added option.
 
-Test Elevation Reports has an optional output-folder input and derived results
+## Optional developer verification contract
+
+Test Elevation Reports (Developer) has an optional output-folder input and derived results
 file. It discovers Pro's actual R/libraries through R Session Info's additive
 derived output, prepares test-only data, and invokes four registered tools across
 three scenarios in fresh Python workers. It requires no analyst commands or

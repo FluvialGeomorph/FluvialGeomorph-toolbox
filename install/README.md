@@ -4,12 +4,19 @@
    Unzip it into a new folder. Keep your previous version until testing passes.
 2. Add `FluvialGeomorph.atbx` to your Pro project. Keep its accompanying folders.
 3. Close other R applications. In Pro, run **Install > Install R Packages**.
-   Leave **reinstall** unchecked for a normal upgrade. Read **Messages** for progress.
+   Leave **reinstall** and **Include developer test data** unchecked. Read
+   **Messages** for progress.
 4. Restart ArcGIS Pro normally.
-5. Run **Install > Test Elevation Reports**. Optionally choose a results folder;
-   otherwise Pro's scratch folder is used. No project data is required.
-6. Expect **PASS: all 12 tool/scenario cases**. Inspect the generated Word reports
-   and PNGs, then try a representative existing project/report.
+5. Run **Install > R Session Info**, then a representative report from your own
+   project. Normal users do not need the developer test suite or fluvgeodata.
+
+## Optional developer deployment tests
+
+To test a new release, rerun Install R Packages with **Include developer test
+data** checked, restart Pro, then run **Install > Test Elevation Reports
+(Developer)**. This downloads the large fluvgeodata fixture package. It is not
+part of normal installation and is never downloaded automatically by the test
+itself. See the [developer test checklist](../tests/README.md).
 
 For this development rollout, the installer selects the already-pushed elevation
 fix recorded in `install/package-refs.R`; it does not depend on a new fluvgeo

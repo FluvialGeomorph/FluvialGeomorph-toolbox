@@ -46,15 +46,18 @@ install_needed_packages <- function(need_pkgs) {
 #' 
 #' @export
 #' @param force      logical; Force installation? Defaults to FALSE.
+#' @param developer_tests logical; Include developer test data? Defaults to FALSE.
 #'  
 #' @return Installs the required ArcGIS FluvialGeomorph R packages. 
 #' 
 #' @details Uses the FG references shipped with this toolbox and standard R
 #'     dependency installation. Does not upgrade unrelated packages or R itself.
 #' 
-install_fluvgeo_packages <- function(force = FALSE) {
+install_fluvgeo_packages <- function(force = FALSE, developer_tests = FALSE) {
     refs <- new.env(parent = baseenv())
     sys.source(here::here("install", "package-refs.R"), refs)
+    if (!isTRUE(developer_tests))
+        refs$fg_package_refs <- refs$fg_package_refs[names(refs$fg_package_refs) != "fluvgeodata"]
     packages <- names(refs$fg_package_refs)
     install_needed_packages(c("remotes", "jsonlite", "digest"))
     # Legacy backend Remotes must not silently select sibling HEADs.
@@ -76,7 +79,7 @@ install_fluvgeo_packages <- function(force = FALSE) {
         message(package, " ", description$Version, " (", description$RemoteSha, ")")
     }
     load_packages(packages)
-    message("Installation completed. Restart ArcGIS Pro before running reports or Test Elevation Reports.")
+    message("Installation completed. Restart ArcGIS Pro before running reports.")
     invisible(TRUE)
 }
 
