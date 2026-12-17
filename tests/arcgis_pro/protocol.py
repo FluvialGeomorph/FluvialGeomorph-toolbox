@@ -31,17 +31,16 @@ def read(path):
 def write(path, value):
     Path(path).write_text(json.dumps(value, indent=2), encoding="utf-8")
 
-def verify_runtime(receipt, manifest, case_id):
+def verify_runtime(receipt, expected, case_id):
     assert receipt["case_id"] == case_id, "Receipt belongs to a different case"
-    assert receipt["bundle_id"] == manifest["bundle_id"], "Wrong candidate bundle"
-    assert receipt["backend_sha"] == manifest["config"]["packages"]["fluvgeo"]["sha"], "Wrong loaded backend"
-    assert receipt["lock_sha256"] == manifest["lock_sha256"], "Wrong dependency lock"
-    assert receipt["r_version"] == manifest["r_version"], "Wrong R runtime"
-    assert receipt["platform"] == manifest["platform"], "Wrong R platform"
-    assert receipt["pandoc_version"] == manifest["pandoc_version"], "Wrong Pandoc version"
-    assert receipt["library_verified"] is True, "Loaded library was not verified"
     assert receipt["arcgis_binding_loaded"] is True, "No actual R-ArcGIS Bridge execution"
-    assert receipt["arcgis_binding_version"] == manifest["config"]["arcgis_binding"]["version"], "Wrong Bridge version"
+    # Compare the packages actually selected by Pro, without imposing an R
+    # version policy or requiring a special package-library layout.
+    for package in ("fluvgeo", "RegionalCurve", "fluvgeodata", "arcgisbinding"):
+        actual, wanted = receipt["packages"][package], expected["packages"][package]
+        assert actual["version"] == wanted["version"], f"Different installed {package} version"
+        assert actual.get("sha") == wanted.get("sha"), f"Different installed {package} source"
+        assert os.path.normcase(os.path.normpath(actual["path"])) == os.path.normcase(os.path.normpath(wanted["path"])), f"Different {package} library"
 
 def close_range(actual, expected):
     assert len(actual) == len(expected) == 2, "Missing elevation range"

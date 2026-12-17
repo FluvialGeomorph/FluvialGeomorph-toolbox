@@ -35,10 +35,11 @@ harness adoption does not authorize a runtime, data-format or scientific cutover
 ## Conditional context routes
 
 - Rollout test inventory: `dev/architecture/test-inventory.md`.
-- Harness contract: `dev/features/rollout-test-harness.md`; use local qualified
-  bundles, no GitHub CI/CD. Distinguish executed checks from pending licensed runs.
+- Harness contract: `dev/features/rollout-test-harness.md`; local R/Python tests,
+  no GitHub CI/CD. ArcGIS Pro tools are the analyst interface. Use standard R
+  package management and organization-approved R installations.
 - Candidate verification and release decisions: `dev/workflows/rollout-release-acceptance.md`.
-- Pro/R/package selection and launcher guarantees: `dev/architecture/qualified-r-runtime.md`.
+- Pro/R/package selection and installation: `dev/architecture/r-runtime.md`.
 - Current Level 1 wrapper/archive contract: `dev/workflows/level-1-elevation-reporting.md`.
 - Framework adoption status and preserved local content: `dev/governance/context-adoption.md`.
 

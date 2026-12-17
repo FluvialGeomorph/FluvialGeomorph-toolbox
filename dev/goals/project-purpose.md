@@ -2,16 +2,19 @@
 
 ## Authority and status
 
-The owner approved local harness implementation on 2026-12-17. Installation
-isolation, dependency reproducibility and release evidence are the current
-implementation scope. **Do not introduce GitHub CI/CD.** Developer-run local
-commands and licensed workstation acceptance govern rollout.
+The owner approved simplifying installation on 2026-12-17. ArcGIS Pro is the
+analyst interface: Install R Packages installs the intended FG revisions through
+standard R package management; Test Elevation Reports automates licensed smoke
+tests. Analysts install and test through toolbox tools. Keep useful local R/Python tests.
+**Do not introduce GitHub CI/CD.**
 
-USACE staff use organization-approved R/Pro versions. Qualify bundles for those
-approved combinations; do not require staff to bypass software approval or
-upgrade to a developer's version. Incompatibility must be actionable and must
-stop installation before copying/activation. An approved-runtime review is part
-of release acceptance; there is no permanent R version chosen by this scaffold.
+Assume a vanilla R installation and R defaults. Install packages in the default
+user library. USACE staff use the currently organization-approved R/Pro versions.
+Do not impose an exact R patch or minor version. Package-declared
+requirements and actual installation/loading determine compatibility; record the
+versions tested without claiming that every untested combination works. Explain
+failures without asking staff to bypass software approval. Other fluvgeo fixes
+remain on hold.
 
 ## Purpose
 
@@ -64,7 +67,7 @@ physical schemas remain unresolved, rather than becoming inferred requirements.
    profiles, isolation, fixtures, outputs and implementation order.
 3. [Release acceptance matrix](../workflows/rollout-release-acceptance.md)
    distinguishing observed passes, missing tests and unavailable licensed checks.
-4. Executable local profiles, isolated qualified deployment and the
+4. Executable local tests, the familiar toolbox installer and the
    [operator runbook](../../tests/README.md), with actual verification evidence.
 
 Implementation and its verification must distinguish completed local checks from

@@ -27,20 +27,21 @@ fg_plot_assertions <- function(receipt, fixture, tool, unit, datum) {
   }
   TRUE
 }
-fg_real_case <- function(bundle, scenario, directory, standard = FALSE) {
-  source(file.path(bundle, "toolbox/tests/harness/core.R"))
-  source(file.path(bundle, "toolbox/tests/harness/fixtures.R"))
-  source(file.path(bundle, "toolbox/tests/harness/real-reports.R"))
-  m <- fg_json(file.path(bundle, "bundle.json"))
-  fg_runtime(file.path(bundle,"library"), m$config)
-  setwd(file.path(bundle,"toolbox"))
+fg_real_case <- function(root, fixture_source, scenario, directory, standard = FALSE) {
+  source(file.path(root, "tests/harness/core.R"))
+  source(file.path(root, "tests/harness/fixtures.R"))
+  source(file.path(root, "tests/harness/real-reports.R"))
+  fg_runtime()
+  setwd(root)
+  previous_receipt <- Sys.getenv("FG_ROLLOUT_RECEIPT", unset = "")
+  on.exit(Sys.setenv(FG_ROLLOUT_RECEIPT = previous_receipt), add = TRUE)
   fg_assert(rmarkdown::pandoc_available(), "Pandoc is required for real report qualification.")
   dir.create(directory, recursive=TRUE)
   unit <- if (scenario == "feet") "ft" else "m"
   datum <- switch(scenario, feet="NAVD88", meters="Test project reference", blank="")
   fixtures <- file.path(directory,"fixture project")
   fg_assert(dir.create(fixtures),"Cannot create disposable fixture copy.")
-  fg_assert(all(file.copy(list.files(file.path(bundle,"fixtures"),full.names=TRUE,all.files=TRUE,no..=TRUE),
+  fg_assert(all(file.copy(list.files(fixture_source,full.names=TRUE,all.files=TRUE,no..=TRUE),
                           fixtures,recursive=TRUE)),"Cannot copy fixtures.")
   f <- fg_json(file.path(fixtures,"fixtures.json"))$units[[unit]]
   tools <- if (standard) "LevelOneReportb" else fg_required_cases
@@ -48,7 +49,7 @@ fg_real_case <- function(bundle, scenario, directory, standard = FALSE) {
     case <- file.path(directory,if (standard) "standard" else tool);dir.create(case)
     writeLines(paste(scenario,tool,sep="/"),file.path(case,".fg-case"))
     receipt <- file.path(case,"runtime.json")
-    Sys.setenv(FG_ROLLOUT_BUNDLE=bundle,FG_ROLLOUT_RECEIPT=receipt)
+    Sys.setenv(FG_ROLLOUT_RECEIPT=receipt)
     script <- switch(tool, LevelOneReportb=if(standard) "_Level_1_Report.R" else "_Level_1_Report_b.R",
       LongitudinalProfileCompare="_Longitudinal_Profile_Compare.R", XSComparePlotL1="_XS_Compare_Plot_L1.R", XSMetricsPlotL1="_XS_Metrics_Plot_L1.R")
     env <- new.env(parent=globalenv());sys.source(file.path("report",script),env)

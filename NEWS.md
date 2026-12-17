@@ -1,13 +1,10 @@
 # Unreleased
 
-* Add a local rollout harness with isolated SHA-pinned R libraries, dependency
-  locks, real Level 1 report fixtures, twelve licensed ArcGIS Pro cases and a
-  release evidence gate. No GitHub CI/CD. Replace analyst-side package upgrades
-  with verified side-by-side qualified bundles and a process-local Pro launcher.
-  The existing installer tool validates the bundle; repair uses a new directory.
-  Remove stale embedded installer/diagnostic R scripts and environment dumps.
-  Pro/license acceptance and full backend qualification remain required before
-  distribution. See `tests/README.md` for commands and rollback.
+* Add local R/Python elevation-report tests and Install > Test Elevation Reports
+  for automated licensed testing on disposable data. Install R Packages uses
+  standard R package management and the FG references shipped with the toolbox.
+  Keep organization-approved R versions; no exact patch/minor-version rule.
+  Installation and testing stay in ArcGIS Pro. See `install/README.md`.
 
 * Prepare Level 1 report/graph R wrappers for fluvgeo's native elevation-unit
   and datum labels. Append optional settings, retaining feet/NAVD88 when absent;

@@ -17,7 +17,7 @@ not an analyst runtime dependency. No AI service or GitHub CI/CD is required.
 | Purpose, role, inventory, harness, acceptance and tests runbook | Current owning artifacts for accepted implementation and its verification limits. |
 | Elevation workflow and archive updaters/checks | Retain focused API contract; route installation/release decisions to the local runbook. |
 | Obsolete ArcMap tests | Removed at owner direction. Git history is sufficient; no retirement ledger. |
-| Local runner, fixture builder, qualified installer and licensed tests | Implemented; distinguish executed local checks from pending licensed qualification. |
+| Local R/Python tests, fixture builder and Pro installer/test tools | Implemented; distinguish executed local checks from pending licensed execution. |
 
 Apply the [organization adoption policy](../../../FG-architecture/dev/governance/adoption-policy.md)
 incrementally. Do not rerun initial scaffolding over customized files. Use the

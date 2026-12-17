@@ -89,12 +89,26 @@ main <- function() {
                 problems<-c(problems,"Installer must preserve its existing single Boolean parameter and false default.")
         }
     }
+    for (name in c("RInstallInfo", "TestElevationReports")) {
+        path <- paste0(name, ".tool/tool.content")
+        utils::unzip(archive, files = path, exdir = destination)
+        definition <- jsonlite::fromJSON(file.path(destination, path), simplifyVector = FALSE)
+        output <- if (name == "RInstallInfo") "runtime_info" else "test_results"
+        if (!identical(definition$params[[output]]$type, "derived") ||
+            !identical(definition$params[[output]]$direction, "out"))
+            problems <- c(problems, paste(name, "requires its derived output."))
+    }
+    path <- "TestElevationReports.tool/tool.script.execute.link"
+    utils::unzip(archive, files = path, exdir = destination)
+    if (!identical(trimws(readLines(file.path(destination, path), warn = FALSE)),
+                   "../../install/Test_Elevation_Reports.py"))
+        problems <- c(problems, "Test Elevation Reports must link to its external Python script.")
     if (length(problems)) {
         cat(paste(problems, collapse = "\n"), "\n")
         cat("Toolbox definition validation failed. Archive was not modified.\n")
         return(1L)
     }
-    cat("All four Level 1 definitions and two installation links pass; no embedded R in these six tools.\n")
+    cat("All four Level 1 definitions and installation/test tool links and outputs pass.\n")
     cat("Confirm active execution code and smoke-test in licensed ArcGIS Pro separately.\n")
     0L
 }

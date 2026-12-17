@@ -3,10 +3,9 @@
 Updated 2026-12-17. Scope: the fluvgeo issue 52 presentation fix. The unrelated
 overview-legend rendering and terminal-section orientation defects are on hold.
 
-For the implemented local harness and qualified-bundle deployment, see
-[rollout acceptance](rollout-release-acceptance.md) and the
-[command runbook](../../tests/README.md). GitHub releases remain a publishing
-channel; the installer no longer resolves latest packages into an active library.
+For installation and testing use the [short Pro checklist](../../tests/README.md)
+and [release acceptance](rollout-release-acceptance.md). The toolbox installer
+selects the associated FG package references using standard R package management.
 
 ## Verified call path and compatibility
 
@@ -60,7 +59,7 @@ is a ZIP archive with readable JSON definitions. Git treats it as binary through
 copies. Originally three affected tools had external links; `XSMetricsPlotL1`
 had only embedded R. This patch updates the archive here without ArcGIS Pro.
 All four affected tools now link to their repository R scripts, with their
-stored R execution copies removed. The installation-validation and safe-diagnostic
+stored R execution copies removed. The installation and safe-diagnostic
 tools also use external scripts only; other tools' storage is unchanged.
 
 For each of the four registered tools above, these two rows are appended
@@ -76,14 +75,11 @@ direction settings, toolsets and validators are preserved.
 | Filter | Value List: `ft`, `m` | None; allow blank and free text |
 | Help | Native units of project DEM and sampled elevations; match dimensions input units. No source-value conversion. | Elevation reference label only. Clear to omit an unknown datum; no datum transformation. |
 
-`dev/scripts/update-level-1-atbx.ps1` (PowerShell 7.2+) creates an original backup
-and candidate in a temporary directory. It validates existing parameter order
-and content, parses archive JSON, compares every entry payload, and rejects any
-change outside the allowed files of the four affected tools. Run it without
-arguments to validate a candidate; add `-Apply` to replace the archive after
-validation. It appends parameter definitions/resource help, updates existing
-XML parameter documentation, adds the missing relative script link, and removes
-the four stored R copies. Reapplying preparation produces zero changed payloads.
+The archive uses external report scripts and appended optional settings.
+`tests/check-level-1-atbx.R` validates definitions read-only. The
+[Install tool updater](../scripts/update-install-tools.py) maintains the installer,
+session-info output and automated test-tool definitions, preserving other entry
+payloads. Its offline tests check idempotence and the allowed change boundary.
 
 No parameter point-and-click editing is required. On a licensed workstation,
 refresh the catalog connection and confirm the four tools open and run with
@@ -102,11 +98,8 @@ is updated for consistency and for callers that use it directly.
 Run offline wrapper qualification from the toolbox root, following workstation
 R routing. With the sibling backend source under review:
 
-```powershell
-$env:LC_ALL = '.UTF-8'
-$env:R_LIBS = Join-Path $env:TEMP 'fluvgeo-52-r-library'
-$rInstall = (Get-ItemProperty 'HKCU:\SOFTWARE\R-core\R').InstallPath
-& (Join-Path $rInstall 'bin\Rscript.exe') --vanilla tests/check-level-1-elevation.R ../fluvgeo
+```r
+# Maintainer command: Rscript tests/run-offline.R /path/to/backend-source
 ```
 
 Omit `../fluvgeo` to check the installed backend instead. These tests execute
@@ -142,12 +135,6 @@ step. Readable JSON alone does not establish full format/runtime compatibility.
 
 Offline wrapper evidence: **217 assertions passed, zero failures/errors/skips**.
 The read-only archive verifier also checks installer/diagnostic external links.
-The bounded [installer updater](../scripts/update-installer-atbx.ps1) removes the
-two stale installation R copies and updates help without changing parameters.
-Its [payload review](../reviews/installer-atbx-entry-diff.json) records six affected
-entries (two removals, four help updates) and 413 unchanged entries relative to
-the committed elevation archive. Reapplying either updater changes no payloads.
-
 ## References
 
 - [fluvgeo issue 52 audit](../../../fluvgeo/dev/architecture/level-1-elevation-unit-audit.md).

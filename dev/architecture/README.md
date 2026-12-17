@@ -2,7 +2,7 @@
 
 - [FG structural role and authority](fg-project-role.md).
 - [Current test inventory and limits](test-inventory.md).
-- [Qualified Pro R-runtime selection](qualified-r-runtime.md).
+- [Pro R selection and package installation](r-runtime.md).
 
 Describe the system structure, dependency relationships, authority boundaries, and capability ownership here. Keep observed implementation evidence distinct from intended architecture.
 

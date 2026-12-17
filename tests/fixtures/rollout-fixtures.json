@@ -9,7 +9,7 @@
   "selection_reason": "Contiguous Seq interval required by the dimensions validator; original IDs are never renumbered",
   "native_fields": ["flowline_points.Z", "xs_50_points.DEM_Z", "xs_50_dims_L1.Z"],
   "working_fields": "Preserve feet-valued Z_smooth and all non-native dimensions fields",
-  "meter_preparation": "Multiply only native fields and the separate supplied DEM by 0.3048; retain qualified feet working fields. This is a reporting fixture, not a dimensions producer.",
+  "meter_preparation": "Multiply only native fields and the separate supplied DEM by 0.3048; retain feet working fields. This is a reporting fixture, not a dimensions producer.",
   "datum": "NAVD88 / Test project reference / blank are test declarations; no source datum is inferred or transformed",
   "untouched_layers": "Original GDB layers not consumed as native elevations remain unchanged, including its unused embedded feet DEM. Reports receive native-dem.tif explicitly.",
   "output_manifest": "Builder writes fixtures.json containing actual file checksums and full expected elevation series"

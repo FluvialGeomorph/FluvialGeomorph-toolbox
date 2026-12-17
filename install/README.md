@@ -1,30 +1,58 @@
-# Qualified ArcGIS Pro installation
+# Install or upgrade in ArcGIS Pro
 
-The forthcoming rollout uses team-qualified bundles instead of downloading the
-latest R packages on each analyst machine. GitHub releases remain a publishing
-channel. No GitHub CI/CD is required. The current candidate is not yet approved
-for production distribution.
+1. Download the toolbox release ZIP, or pull the requested testing revision.
+   Unzip it into a new folder. Keep your previous version until testing passes.
+2. Add `FluvialGeomorph.atbx` to your Pro project. Keep its accompanying folders.
+3. Close other R applications. In Pro, run **Install > Install R Packages**.
+   Leave **reinstall** unchecked for a normal upgrade. Read **Messages** for progress.
+4. Restart ArcGIS Pro normally.
+5. Run **Install > Test Elevation Reports**. Optionally choose a results folder;
+   otherwise Pro's scratch folder is used. No project data is required.
+6. Expect **PASS: all 12 tool/scenario cases**. Inspect the generated Word reports
+   and PNGs, then try a representative existing project/report.
 
-Use the [local installation, testing and rollback runbook](../tests/README.md).
-For the unfamiliar R-library selection mechanism, read
-[how a Pro project uses its bundled packages](../dev/architecture/qualified-r-runtime.md):
-Pro chooses the R engine, the launcher selects the package directory, and actual
-runtime checks reject mismatches. Adding a toolbox to a project alone does not
-select or install the qualified package library.
+For this development rollout, the installer selects the already-pushed elevation
+fix recorded in `install/package-refs.R`; it does not depend on a new fluvgeo
+release being published. Maintainers update these references when publishing
+paired toolbox/backend releases. Other fluvgeo fixes are excluded.
 
-Each bundle targets its exact tested R version/platform. R itself is a separate
-prerequisite. USACE-approved staff versions govern the supported combinations;
-provide a compatible qualified bundle instead of requesting unapproved software.
-Side-by-side R is appropriate only when that version is approved too. The installer
-reports required/detected R before copying if they differ. Multiple supported R/Pro combinations require
-separately qualified bundles. The development machine does not set a permanent
-team R version.
+## Prerequisites and troubleshooting
 
-`Install-QualifiedBundle.ps1` verifies and copies a qualified release into a new
-directory. `Start-FGArcGISPro.ps1` launches a new Pro process with that library.
-Both support the Windows-provided PowerShell 5.1; follow local script-signing and
-execution policy. PowerShell 7.2 is required only for the developer coordinator.
-Keep the toolbox's report/install folders together. The existing GP installer
-tool now validates the selected runtime; true/reinstall gives safe repair
-instructions rather than upgrading loaded libraries. Retain the prior bundle
-and close Pro completely before switching releases.
+Keep using your organization-approved R and licensed ArcGIS Pro. There is no
+exact R patch/minor-version requirement imposed by this toolbox. Individual R
+packages and the Bridge still have their own requirements. Installation/loading
+errors are failures to resolve, rather than reasons to force an R upgrade.
+See [R selection and package installation](../dev/architecture/r-runtime.md).
+
+If **R Session Info** already runs, the Bridge is working. Otherwise select R
+under **Project > Options > Geoprocessing > R-ArcGIS Support**, and use Pro's
+Bridge installation/check controls. `arcgisbinding` comes from Esri, separately
+from CRAN and the `arcgis` metapackage. The toolbox installer leaves it alone.
+Esri also documents this R command for support staff:
+
+```r
+install.packages("arcgisbinding", repos = "https://r.esri.com", type = "win.binary")
+```
+
+Source: [Esri Bridge installation](https://developers.arcgis.com/r-bridge/installation/).
+
+Packages go into R's default user library (`R_LIBS_USER`); its directory is
+created if needed. No administrator installation is required. R determines the
+path for the installed R version.
+
+The installer uses the current R package repositories, supplying CRAN and Esri's
+ArcGIS package repository when needed. R/remotes installs and updates dependencies for the selected packages; it does
+not run a global update of unrelated packages. Network access to these repositories and GitHub is
+required. Required compiled source packages may need approved build tools.
+
+If packages cannot be replaced, close Pro and other R applications, reopen Pro,
+and run Install R Packages before analysis tools. Never delete another running
+session's lock files. If a package has no compatible version for your approved
+R, send the Messages output to the maintainer. Reports also need Pandoc; the
+runtime discovers standard RStudio, Quarto and Positron locations automatically.
+
+Rollback: keep the old toolbox folder, close Pro, reopen the previous toolbox and
+run its installer before testing a representative report. Dependencies are shared
+through ordinary R libraries, so restoring the old toolbox folder alone does not
+restore earlier dependency versions. Maintainers should retain the prior tested
+package/version inventory for diagnosis and recovery.

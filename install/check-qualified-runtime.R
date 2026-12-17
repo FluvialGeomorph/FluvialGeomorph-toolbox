@@ -1,8 +1,0 @@
-args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 1L)
-root <- normalizePath(args[[1]], mustWork = TRUE)
-.libPaths(c(file.path(root, "library"), .Library), include.site = FALSE)
-Sys.setenv(FG_ROLLOUT_BUNDLE = root, FG_ROLLOUT_RECEIPT = "")
-sys.source(file.path(root, "toolbox/install/qualified-library.R"), envir = globalenv())
-fg_qualified_runtime(required = TRUE)
-cat("Qualified R/platform/backend SHA verified.\n")

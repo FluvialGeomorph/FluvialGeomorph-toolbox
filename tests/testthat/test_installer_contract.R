@@ -1,87 +1,116 @@
-.installer_root <- getOption("fg.harness.root", normalizePath(test_path("..",".."),winslash="/"))
+.installer_root <- getOption("fg.harness.root", normalizePath(test_path("..", ".."), winslash = "/"))
 .installer_utils <- function() {
-  env <- new.env(parent=globalenv())
-  sys.source(file.path(.installer_root,"install/FG_utils.R"),env)
-  env
+    env <- new.env(parent = globalenv())
+    sys.source(file.path(.installer_root, "install/FG_utils.R"), env)
+    env
 }
-test_that("legacy installer never upgrades or installs into an active library", {
-  local_mocked_bindings(i_am=function(...)NULL,here=function(...)file.path(.installer_root,...),.package="here")
-  local_mocked_bindings(install.packages=function(...)stop("Unexpected download"),
-                       update.packages=function(...)stop("Unexpected upgrade"),.package="utils")
-  env <- .installer_utils();calls <- 0L
-  env$fg_qualified_runtime <- function(required=FALSE){expect_true(required);calls<<-calls+1L;invisible(list())}
-  expect_message(expect_true(env$install_fluvgeo_packages(FALSE)),"Qualified runtime")
-  expect_equal(calls,1L)
-  expect_error(env$install_fluvgeo_packages(TRUE),"NEW directory")
-  expect_equal(calls,1L)
-  env$load_packages<-function(x)expect_identical(x,c("sf","terra"))
-  expect_no_error(env$install_needed_packages(c("sf","terra")))
-})
-test_that("ArcGIS installer preserves output list and forwards reinstall", {
-  local_mocked_bindings(i_am=function(...)NULL,here=function(...)file.path(.installer_root,...),.package="here")
-  env<-new.env(parent=globalenv());sys.source(file.path(.installer_root,"install/Install_FG_R.R"),env)
-  flags<-list()
-  env$source<-function(...)NULL
-  env$install_fluvgeo_packages<-function(force){flags[[length(flags)+1L]]<<-force}
-  outputs<-list(sentinel="unchanged")
-  expect_identical(env$tool_exec(list(FALSE),outputs),outputs)
-  expect_identical(env$tool_exec(list(TRUE),outputs),outputs)
-  expect_identical(flags,list(FALSE,TRUE))
-})
-test_that("qualified runtime rejects missing, incompatible and changed deployments", {
-  withr::local_libpaths(.libPaths())
-  requireNamespace("jsonlite");requireNamespace("digest")
-  env<-new.env(parent=globalenv());sys.source(file.path(.installer_root,"install/qualified-library.R"),env)
-  withr::local_envvar(c(FG_ROLLOUT_BUNDLE="",FG_ROLLOUT_RECEIPT=""))
-  expect_null(env$fg_qualified_runtime(FALSE))
-  expect_error(env$fg_qualified_runtime(TRUE),"qualified bundle")
-  root<-withr::local_tempdir();dir.create(file.path(root,"library"))
-  packages<-c("fluvgeo","RegionalCurve","fluvgeodata")
-  for(p in packages)dir.create(file.path(root,"library",p))
-  writeLines("{}",file.path(root,"renv.lock"))
-  manifest<-list(schema_version=1L,bundle_id="test-bundle",r_version=as.character(getRversion()),platform=R.version$platform,
-    lock_sha256=digest::digest(file=file.path(root,"renv.lock"),algo="sha256"),
-    config=list(packages=setNames(lapply(packages,function(p)list(sha=strrep("a",40))),packages)))
-  save<-function()jsonlite::write_json(manifest,file.path(root,"bundle.json"),auto_unbox=TRUE)
-  save();Sys.setenv(FG_ROLLOUT_BUNDLE=root)
-  env$find.package<-function(p)file.path(root,"library",p)
-  # Unit fixture has no real namespaces; real installed cases verify these.
-  env$loadedNamespaces<-function()character()
-  local_mocked_bindings(packageDescription=function(p,...)list(Package=p,Version="1.0",RemoteSha=strrep("a",40)),.package="utils")
-  expect_identical(env$fg_qualified_runtime(TRUE)$bundle_id,"test-bundle")
-  env$loadedNamespaces<-function()"base"
-  expect_no_error(env$fg_qualified_runtime(TRUE))
-  env$loadedNamespaces<-function()"testthat"
-  expect_error(env$fg_qualified_runtime(TRUE),"outside the qualified runtime")
-  env$loadedNamespaces<-function()character()
-  manifest$r_version<-"0.0";save();expect_error(env$fg_qualified_runtime(TRUE),"R version/platform")
-  manifest$r_version<-as.character(getRversion());save()
-  env$find.package<-function(p)root
-  expect_error(env$fg_qualified_runtime(TRUE),"different fluvgeo")
-  env$find.package<-function(p)file.path(root,"library",p)
-  writeLines("tampered",file.path(root,"renv.lock"))
-  expect_error(env$fg_qualified_runtime(TRUE),"lock changed")
+
+test_that("installer selects FG refs, resolves dependencies and does not broadly upgrade", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    env <- .installer_utils()
+    installed <- list(); calls <- list()
+    env$install_needed_packages <- function(x) {installed[[length(installed) + 1L]] <<- x; invisible(TRUE)}
+    env$load_packages <- function(x) expect_setequal(x, c("RegionalCurve", "fluvgeodata", "fluvgeo"))
+    refs <- new.env();sys.source(file.path(.installer_root, "install/package-refs.R"), refs)
+    local_mocked_bindings(install_github = function(...) {calls[[length(calls) + 1L]] <<- list(...)}, .package = "remotes")
+    local_mocked_bindings(packageDescription = function(package, ...) list(Version = "1.0", RemoteSha = sub(".*@", "", refs$fg_package_refs[[package]])),
+        update.packages = function(...) stop("Unexpected global upgrade"), .package = "utils")
+    for (force in c(FALSE, TRUE)) {
+        calls <- list()
+        expect_message(expect_true(env$install_fluvgeo_packages(force)), "Installation completed")
+        expect_length(calls, 6L)
+        expect_identical(vapply(calls[1:3], `[[`, character(1), "repo"), unname(refs$fg_package_refs))
+        for (i in seq_along(calls)) {
+            expect_identical(calls[[i]]$upgrade, "always")
+            expect_identical(calls[[i]]$dependencies, if (i <= 3L) NA else FALSE)
+            expect_identical(calls[[i]]$force, force && i <= 3L)
+        }
+    }
+    expect_true(all(c("rmarkdown", "maptiles") %in% installed[[2L]]))
 })
 
-test_that("installation diagnostics do not expose environment secrets", {
-  env<-new.env(parent=globalenv());sys.source(file.path(.installer_root,"install/Install_R_info.R"),env)
-  withr::local_envvar(c(FG_TEST_SECRET="diagnostic-must-not-print-this"))
-  output<-capture.output(expect_identical(env$tool_exec(list(),list(sentinel=1)),list(sentinel=1)))
-  expect_false(any(grepl("diagnostic-must-not-print-this|FG_TEST_SECRET",output)))
-  expect_true(any(grepl("platform",output)))
+test_that("download failures and wrong installed revisions cannot report success", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    env <- .installer_utils()
+    env$install_needed_packages <- function(...) invisible(TRUE)
+    env$load_packages <- function(...) stop("Unexpected success path")
+    local_mocked_bindings(install_github = function(...) stop("Download failed"), .package = "remotes")
+    expect_error(env$install_fluvgeo_packages(), "Download failed")
+    local_mocked_bindings(install_github = function(...) invisible(NULL), .package = "remotes")
+    local_mocked_bindings(packageDescription = function(...) list(Version = "1.0", RemoteSha = "wrong"), .package = "utils")
+    expect_error(env$install_fluvgeo_packages(), "requested RegionalCurve revision")
 })
 
-test_that("qualified sessions reject source from a different toolbox copy", {
-  root<-withr::local_tempdir();dir.create(file.path(root,"toolbox"))
-  withr::local_envvar(c(FG_ROLLOUT_BUNDLE=root))
-  local_mocked_bindings(i_am=function(...)NULL,here=function(...)file.path(.installer_root,...),.package="here")
-  expect_error(.installer_utils(),"Toolbox source is outside")
+test_that("missing dependencies are installed and failures remain failures", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    env <- .installer_utils();present <- "existing";calls <- list()
+    env$loadNamespace <- function(p, ...) {if (!p %in% present) stop("native package load failure");invisible(NULL)}
+    local_mocked_bindings(installed.packages = function(...) matrix("1.0", nrow = length(present), dimnames = list(present, "Version")), .package = "utils")
+    updates <- list()
+    local_mocked_bindings(update.packages = function(oldPkgs, ...) {updates[[length(updates)+1L]] <<- oldPkgs}, .package = "utils")
+    local_mocked_bindings(install.packages = function(pkgs, ...) {calls[[length(calls)+1L]] <<- pkgs;present <<- c(present, pkgs)}, .package = "utils")
+    expect_true(env$install_needed_packages(c("existing", "missing")))
+    expect_identical(calls, list("missing"))
+    expect_identical(updates, list("existing"))
+    expect_true(env$install_needed_packages(c("existing", "missing")))
+    expect_length(calls, 1L)
+    env$loadNamespace <- function(...) stop("native package load failure")
+    expect_error(env$install_needed_packages("unavailable"), "native package load failure")
 })
 
-test_that("a delivered bundle cannot silently fall back when launcher settings disappear", {
-  root<-withr::local_tempdir();toolbox<-file.path(root,"toolbox");dir.create(toolbox)
-  writeLines("{}",file.path(root,"bundle.json"))
-  withr::local_envvar(c(FG_ROLLOUT_BUNDLE=""))
-  local_mocked_bindings(i_am=function(...)NULL,here=function(...)file.path(toolbox,...),.package="here")
-  expect_error(.installer_utils(),"bundled toolbox requires Start-FGArcGISPro")
+test_that("installer keeps output and existing reinstall semantics", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    withr::local_libpaths(.libPaths());withr::local_options(repos = c(CRAN = "https://cloud.r-project.org"))
+    withr::local_envvar(c(R_LIBS_USER = file.path(withr::local_tempdir(), "user-library")))
+    env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/Install_FG_R.R"), env)
+    flags <- list();env$source <- function(...) NULL
+    env$install_fluvgeo_packages <- function(force) {flags[[length(flags)+1L]] <<- force}
+    outputs <- list(sentinel = "unchanged")
+    expect_identical(env$tool_exec(list(FALSE), outputs), outputs)
+    expect_identical(env$tool_exec(list(TRUE), outputs), outputs)
+    expect_identical(flags, list(FALSE, TRUE))
+})
+
+test_that("installer delegates library selection to R and preserves configured repositories", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    withr::local_options(repos = c(CRAN = "https://approved.example.org"))
+    withr::local_libpaths(.libPaths())
+    user <- file.path(withr::local_tempdir(), "default-user-library")
+    withr::local_envvar(c(R_LIBS_USER = user))
+    env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/Install_FG_R.R"), env)
+    libs <- .libPaths()
+    env$source <- function(...) NULL
+    env$install_fluvgeo_packages <- function(...) invisible(TRUE)
+    expect_identical(env$tool_exec(list(FALSE), list()), list())
+    expect_identical(.libPaths()[[1L]], normalizePath(user, winslash = "/"))
+    expect_true(all(libs %in% .libPaths()))
+    expect_identical(getOption("repos")[["CRAN"]], "https://approved.example.org")
+    expect_true("https://r-arcgis.r-universe.dev" %in% getOption("repos"))
+})
+
+test_that("runtime diagnostics do not enforce R versions, change paths or expose secrets", {
+    env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/runtime-info.R"), env)
+    withr::local_envvar(c(FG_ROLLOUT_RECEIPT = "", FG_TEST_SECRET = "diagnostic-must-not-print-this"))
+    libs <- .libPaths()
+    for (version in c("4.3.3", "4.5.0", "4.5.2")) {
+        env$getRversion <- function() version
+        expect_null(env$record_test_runtime())
+        expect_identical(env$fg_session_info()$r_version, version)
+    }
+    expect_identical(.libPaths(), libs)
+    output <- capture.output(print(env$fg_session_info()))
+    expect_false(any(grepl("diagnostic-must-not-print-this|FG_TEST_SECRET", output)))
+})
+
+test_that("session info preserves calls and adds a machine-readable derived output", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/Install_R_info.R"), env)
+    original <- list(sentinel = "unchanged")
+    capture.output(result <- env$tool_exec(list(), original))
+    expect_identical(result, original)
+    capture.output(result <- env$tool_exec(list(), list(runtime_info = "")))
+    info <- jsonlite::fromJSON(result$runtime_info)
+    expect_identical(info$r_version, as.character(getRversion()))
+    expect_identical(info$r_home, normalizePath(R.home(), winslash = "/"))
+    expect_true(all(c("fluvgeo", "arcgisbinding") %in% names(info$packages)))
 })

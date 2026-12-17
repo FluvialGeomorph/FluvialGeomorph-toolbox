@@ -2,14 +2,7 @@
 
 # Declare location of script within the toolbox
 here::i_am("install/FG_utils.R")
-.fg_bundle_root <- Sys.getenv("FG_ROLLOUT_BUNDLE", unset = "")
-if (!nzchar(.fg_bundle_root) && file.exists(here::here("..","bundle.json")))
-    stop("This bundled toolbox requires Start-FGArcGISPro.ps1. Close Pro and launch the selected bundle before opening the project.",call.=FALSE)
-if (nzchar(.fg_bundle_root) && !identical(normalizePath(here::here()),
-    normalizePath(file.path(.fg_bundle_root,"toolbox"),mustWork=TRUE)))
-    stop("Toolbox source is outside the selected qualified bundle. Open that bundle's .atbx and restart Pro.",call.=FALSE)
-rm(.fg_bundle_root)
-base::sys.source(here::here("install", "qualified-library.R"), envir = environment())
+base::sys.source(here::here("install", "runtime-info.R"), envir = environment())
 
 #' @title Load needed packages
 #' 
@@ -21,11 +14,8 @@ base::sys.source(here::here("install", "qualified-library.R"), envir = environme
 #' @return Loads the requested packages.
 #' 
 load_packages <- function(need_pkgs) {
-    missing <- need_pkgs[!vapply(need_pkgs, requireNamespace, logical(1), quietly = TRUE)]
-    if (length(missing)) stop("Required runtime packages are missing: ", paste(missing, collapse = ", "),
-                              ". Restore the qualified bundle outside ArcGIS Pro.", call. = FALSE)
     invisible(lapply(need_pkgs, library, character.only = TRUE))
-    fg_qualified_runtime()
+    record_test_runtime()
 }
 
 
@@ -39,9 +29,13 @@ load_packages <- function(need_pkgs) {
 #' @return Installs the requested packages.
 #' 
 install_needed_packages <- function(need_pkgs) {
-    # Compatibility entry point: dependencies are supplied by the tested bundle.
-    fg_qualified_runtime(required = TRUE)
-    load_packages(need_pkgs)
+    installed <- intersect(need_pkgs, rownames(utils::installed.packages()))
+    if (length(installed)) utils::update.packages(oldPkgs = installed,
+        instlib = .libPaths()[[1L]], ask = FALSE, checkBuilt = TRUE)
+    missing <- setdiff(need_pkgs, installed)
+    if (length(missing)) utils::install.packages(missing, dependencies = NA)
+    invisible(lapply(need_pkgs, loadNamespace))
+    invisible(TRUE)
 }
 
 
@@ -55,13 +49,34 @@ install_needed_packages <- function(need_pkgs) {
 #'  
 #' @return Installs the required ArcGIS FluvialGeomorph R packages. 
 #' 
-#' @details Validates the active qualified bundle. Dependency resolution and
-#'     repair are performed in a new library by the local developer workflow.
+#' @details Uses the FG references shipped with this toolbox and standard R
+#'     dependency installation. Does not upgrade unrelated packages or R itself.
 #' 
 install_fluvgeo_packages <- function(force = FALSE) {
-    if (isTRUE(force)) stop("Repair by installing the qualified bundle into a NEW directory with Install-QualifiedBundle.ps1, then restart Pro. The active library is never overwritten.", call. = FALSE)
-    fg_qualified_runtime(required = TRUE)
-    message("Qualified runtime verified. No analyst dependencies were upgraded.")
+    refs <- new.env(parent = baseenv())
+    sys.source(here::here("install", "package-refs.R"), refs)
+    packages <- names(refs$fg_package_refs)
+    install_needed_packages(c("remotes", "jsonlite", "digest"))
+    # Legacy backend Remotes must not silently select sibling HEADs.
+    for (dependencies in list(NA, FALSE)) for (repo in refs$fg_package_refs) {
+        message("Installing ", repo)
+        remotes::install_github(repo = repo, dependencies = dependencies,
+            upgrade = "always", force = isTRUE(force) && is.na(dependencies),
+            build_vignettes = FALSE)
+    }
+    install_needed_packages(c("rmarkdown", "knitr", "raster", "tmap", "terrainr",
+                              "maptiles", "pander", "ggrepel"))
+    for (package in packages) {
+        description <- utils::packageDescription(package)
+        ref <- sub(".*@", "", refs$fg_package_refs[[package]])
+        if (!is.list(description) || (grepl("^[a-f0-9]{40}$", ref) &&
+            !identical(description$RemoteSha, ref)))
+            stop("Installation did not select the requested ", package,
+                 " revision. See Messages for errors; restart Pro before retrying.", call. = FALSE)
+        message(package, " ", description$Version, " (", description$RemoteSha, ")")
+    }
+    load_packages(packages)
+    message("Installation completed. Restart ArcGIS Pro before running reports or Test Elevation Reports.")
     invisible(TRUE)
 }
 
@@ -79,59 +94,21 @@ install_fluvgeo_packages <- function(force = FALSE) {
 #'     It also tells rmarkdown where to find pandoc. 
 #' 
 set_pandoc <- function() {
-    if (rmarkdown::pandoc_available()) {
-        # pandoc already available
-        message(paste("Pandoc available: ", rmarkdown::pandoc_available()))
-        message("pandoc version: ", rmarkdown::pandoc_version())
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else if (!Sys.which("pandoc") == "") {
-        # Check if pandoc location detectable by Sys.which
-        # Set R environment variable
-        Sys.setenv(RSTUDIO_PANDOC = dirname(Sys.which("pandoc")))
-        # Tell rmarkdown directly
-        rmarkdown::find_pandoc(dir = dirname(Sys.which("pandoc")))
-        message("pandoc discovery method: Sys.which")
-        message("Using pandoc: ", dirname(Sys.which("pandoc")))
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else if (file.exists("C:/Program Files/RStudio/resources/app/bin/quarto/bin/tools/pandoc.exe")) {
-        # Check if pandoc is installed by RStudio, current RStudio
-        # Set R environment variable
-        Sys.setenv(RSTUDIO_PANDOC  = "C:/Program Files/RStudio/resources/app/bin/quarto/bin/tools")
-        # Tell rmarkdown directly
-        rmarkdown::find_pandoc(dir = "C:/Program Files/RStudio/resources/app/bin/quarto/bin/tools")
-        message("pandoc discovery method: RStudio Quarto")
-        message("Using pandoc: C:/Program Files/RStudio/resources/app/bin/quarto/bin/tools" )
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else if (file.exists("C:/Program Files/Quarto/bin/tools/pandoc.exe")) {
-        # Check if pandoc is installed by Quarto, current quarto
-        # Set R environment variable
-        Sys.setenv(RSTUDIO_PANDOC  = "C:/Program Files/Quarto/bin/tools")
-        # Tell rmarkdown directly
-        rmarkdown::find_pandoc(dir = "C:/Program Files/Quarto/bin/tools")
-        message("pandoc discovery method: Quarto")
-        message("Using pandoc: C:/Program Files/Quarto/bin/tools" )
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else if (file.exists("C:/Program Files/RStudio/bin/quarto/bin/pandoc.exe")) {
-        # Check if pandoc is installed by RStudio, early RStudio Quarto
-        # Set R environment variable
-        Sys.setenv(RSTUDIO_PANDOC  = "C:/Program Files/RStudio/bin/quarto/bin")
-        # Tell rmarkdown directly
-        rmarkdown::find_pandoc(dir = "C:/Program Files/RStudio/bin/quarto/bin")
-        message("pandoc discovery method: Early RStudio Quarto")
-        message("Using pandoc: C:/Program Files/RStudio/bin/quarto/bin" )
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else if (file.exists("C:/Program Files/RStudio/bin/pandoc/pandoc.exe")) {
-        # Check if pandoc is installed by RStudio, pre quarto
-        # Set R environment variable
-        Sys.setenv(RSTUDIO_PANDOC  = "C:/Program Files/RStudio/bin/pandoc")
-        # Tell rmarkdown directly
-        rmarkdown::find_pandoc(dir = "C:/Program Files/RStudio/bin/pandoc")
-        message("pandoc discovery method: RStudio Pre Quarto")
-        message("Using pandoc: C:/Program Files/RStudio/bin/pandoc" )
-        message("Find pandoc: ",  rmarkdown::find_pandoc()$dir)
-    } else {
-        message("pandoc installation not detected.")
+    if (!rmarkdown::pandoc_available()) {
+        candidates <- c(dirname(Sys.which("pandoc")),
+            file.path(Sys.getenv("ProgramFiles"), c("RStudio/resources/app/bin/quarto/bin/tools",
+                "Quarto/bin/tools", "RStudio/bin/quarto/bin", "RStudio/bin/pandoc")),
+            file.path(Sys.getenv("LOCALAPPDATA"), c("Programs/RStudio/resources/app/bin/quarto/bin/tools",
+                "Programs/Positron/resources/app/quarto/bin/tools")))
+        candidates <- candidates[file.exists(file.path(candidates, "pandoc.exe"))]
+        if (length(candidates)) {
+            Sys.setenv(RSTUDIO_PANDOC = candidates[[1L]])
+            rmarkdown::find_pandoc(cache = FALSE, dir = candidates[[1L]])
+        }
     }
+    if (rmarkdown::pandoc_available())
+        message("Pandoc ", rmarkdown::pandoc_version(), ": ", rmarkdown::find_pandoc()$dir)
+    else stop("Pandoc was not found. Install an organization-approved RStudio or Quarto with Pandoc, then retry.", call. = FALSE)
 }
 
 
@@ -211,7 +188,7 @@ compare_params <- function(in_params, param_list) {
 # parameters. An absent datum preserves the old toolbox default; a present
 # NULL/blank datum deliberately omits the reference label.
 level_1_elevation_settings <- function(in_params, legacy_count) {
-    fg_qualified_runtime()
+    record_test_runtime()
     read_setting <- function(name, offset, default) {
         if (name %in% names(in_params)) return(in_params[[name]])
         position <- legacy_count + offset

@@ -1,6 +1,6 @@
 # Features
 
-- [Local rollout harness](rollout-test-harness.md): accepted bundle/profile
+- [Local rollout harness](rollout-test-harness.md): installation and test
   contract; licensed execution remains a separate verification step.
 
 Describe cohesive user-visible or cross-cutting capabilities here when their behavior spans more than one implementation file. Link to authoritative decisions and schemas instead of duplicating them.

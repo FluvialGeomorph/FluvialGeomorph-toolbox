@@ -1,4 +1,4 @@
-fg_prepare_fixtures <- function(directory, config) {
+fg_prepare_fixtures <- function(directory, source_info) {
   fg_assert(!dir.exists(directory), "Fixture destination already exists.")
   fg_assert(isTRUE(sf::st_drivers()$write[match("OpenFileGDB", sf::st_drivers()$name)]), "GDAL OpenFileGDB write capability is required for disposable fixtures.")
   dir.create(directory, recursive = TRUE)
@@ -34,7 +34,7 @@ fg_prepare_fixtures <- function(directory, config) {
       d$xs_50_points <- d$xs_50_points[d$xs_50_points$Seq %in% sections, ]
       if (y == years[[1]]) {
         d$xs_50_dims_L1$Z <- d$xs_50_dims_L1$Z * multiplier
-        # Keep the qualified legacy working fields: they are already feet.
+        # Keep the legacy working fields: they are already feet.
         # This is a reporting fixture, not a new scientific dimensions producer.
         d$xs_50_dims_L1 <- d$xs_50_dims_L1[d$xs_50_dims_L1$Seq %in% sections, ]
       }
@@ -72,7 +72,7 @@ fg_prepare_fixtures <- function(directory, config) {
                            dem = paste0(if (unit == "ft") "feet/" else "meters/", basename(raster)), expected = expected)
   }
   hashes <- fg_payloads(directory)
-  m <- list(schema_version = 1L, source = config$packages$fluvgeodata, sections = sections,
+  m <- list(schema_version = 1L, source = source_info, sections = sections,
             source_rows = list(flowline = 2205L, station_points = 21248L, dimensions = 128L),
             vertical_reference = "Test declaration; source datum is not inferred or transformed",
             units = result, payloads = lapply(names(hashes), function(p) list(path = p, sha256 = hashes[[p]])))
