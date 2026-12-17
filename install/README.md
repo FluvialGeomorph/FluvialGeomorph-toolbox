@@ -47,10 +47,18 @@ Packages go into R's default user library (`R_LIBS_USER`); its directory is
 created if needed. No administrator installation is required. R determines the
 path for the installed R version.
 
-The installer uses the current R package repositories, supplying CRAN and Esri's
-ArcGIS package repository when needed. R/remotes installs and updates dependencies for the selected packages; it does
-not run a global update of unrelated packages. Network access to these repositories and GitHub is
-required. Required compiled source packages may need approved build tools.
+The installer preserves R's configured repositories and supplies CRAN for a
+vanilla installation. arcgislayers and arcgisutils are available on CRAN;
+arcgisbinding still comes separately from Esri as described above. R/remotes
+installs and updates dependencies for the selected packages; it does not run a
+global update of unrelated packages. Network access to the configured repositories
+and GitHub is required. Required compiled source packages may need approved build tools.
+
+If repository downloads time out, retain the complete warning URL and duration
+from Messages. Restart Pro after updating the toolbox to clear prior session
+repository settings, then retry Install R Packages. Distinguish a slow download
+from a blocked/unreachable host before changing R's native timeout setting;
+repeated retries or a larger timeout cannot repair a blocked host.
 
 If packages cannot be replaced, close Pro and other R applications, reopen Pro,
 and run Install R Packages before analysis tools. Never delete another running

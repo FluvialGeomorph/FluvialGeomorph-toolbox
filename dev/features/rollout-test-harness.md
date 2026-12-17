@@ -16,6 +16,8 @@ running Bridge. Let native R installation/loading errors reach Messages and requ
 after installation. Use R's default user library (`R_LIBS_USER`), creating the directory if needed.
 Use install.packages(), update.packages() and remotes; R owns installation and
 package compatibility checks.
+Preserve the configured R repositories; supply CRAN only when its vanilla
+placeholder is unset. Do not automatically add a development repository.
 No exact R patch or minor version is required by toolbox policy. Organization
 software approval remains authoritative. See [runtime selection](../architecture/r-runtime.md).
 

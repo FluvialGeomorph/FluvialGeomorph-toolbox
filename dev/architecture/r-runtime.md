@@ -28,8 +28,11 @@ fix before its production release.
 
 The Bridge is a prerequisite supplied by Esri (`https://r.esri.com`), preferably
 installed through Pro's R-ArcGIS Support controls. The `arcgis` metapackage is a
-separate product. Esri's ArcGIS R packages use
-`https://r-arcgis.r-universe.dev` with CRAN. See
+separate product. arcgislayers and arcgisutils are available on CRAN. Preserve
+R's configured repositories and supply the CRAN mirror only for an unset/vanilla
+CRAN setting; do not automatically add a development repository. See
+[arcgislayers on CRAN](https://cran.r-project.org/web/packages/arcgislayers/index.html),
+[arcgisutils on CRAN](https://cran.r-project.org/web/packages/arcgisutils/index.html), and
 [Esri installation guidance](https://developers.arcgis.com/r-bridge/installation/).
 
 The toolbox imposes no exact R patch or minor-version rule. Retain

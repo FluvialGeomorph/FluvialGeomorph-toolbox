@@ -3,8 +3,6 @@ tool_exec <- function(in_params, out_params) {
     repos <- getOption("repos")
     if (is.null(repos) || !"CRAN" %in% names(repos) || identical(repos[["CRAN"]], "@CRAN@"))
         repos["CRAN"] <- "https://cloud.r-project.org"
-    if (!any(grepl("r-arcgis.r-universe.dev", repos, fixed = TRUE)))
-        repos <- c(EsriArcGIS = "https://r-arcgis.r-universe.dev", repos)
     options(repos = repos)
     # R supplies the version-appropriate default user path. Create it for this
     # noninteractive tool; all package installation remains R/remotes' job.

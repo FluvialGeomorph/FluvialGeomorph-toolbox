@@ -89,7 +89,23 @@ test_that("installer delegates library selection to R and preserves configured r
     expect_identical(.libPaths()[[1L]], normalizePath(user, winslash = "/"))
     expect_true(all(libs %in% .libPaths()))
     expect_identical(getOption("repos")[["CRAN"]], "https://approved.example.org")
-    expect_true("https://r-arcgis.r-universe.dev" %in% getOption("repos"))
+    expect_identical(getOption("repos"), c(CRAN = "https://approved.example.org"))
+})
+
+test_that("vanilla R uses CRAN while explicitly configured repositories are retained", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.installer_root, ...), .package = "here")
+    withr::local_options(repos = c(CRAN = "@CRAN@"))
+    withr::local_libpaths(.libPaths())
+    withr::local_envvar(c(R_LIBS_USER = file.path(withr::local_tempdir(), "default-user-library")))
+    env <- new.env(parent = globalenv());sys.source(file.path(.installer_root, "install/Install_FG_R.R"), env)
+    env$source <- function(...) NULL
+    env$install_fluvgeo_packages <- function(...) invisible(TRUE)
+    env$tool_exec(list(FALSE), list())
+    expect_identical(getOption("repos"), c(CRAN = "https://cloud.r-project.org"))
+    configured <- c(CRAN = "https://approved.example.org", Esri = "https://r-arcgis.r-universe.dev")
+    options(repos = configured)
+    env$tool_exec(list(FALSE), list())
+    expect_identical(getOption("repos"), configured)
 })
 
 test_that("runtime diagnostics do not enforce R versions, change paths or expose secrets", {
