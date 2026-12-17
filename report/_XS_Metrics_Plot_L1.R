@@ -40,7 +40,7 @@ tool_exec <- function(in_params, out_params) {
     features_sf <- fluvgeo::fc2sf(features_fc)
 
     # Call xs metrics plot function
-    print(fluvgeo::xs_metrics_plot_L1(xs_dims_sf = xs_dims_sf, 
+    fg_print_plot(fluvgeo::xs_metrics_plot_L1(xs_dims_sf = xs_dims_sf,
                                       features_sf = features_sf,
                                       label_xs = label_xs,
                                       xs_label_freq = xs_label_freq,

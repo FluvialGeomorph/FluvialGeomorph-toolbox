@@ -1,0 +1,13 @@
+{
+  "bundle_id": "REPLACE_WITH_ACTUAL_BUNDLE_ID",
+  "approved": false,
+  "delta_reviewed": false,
+  "rollback_verified": false,
+  "report_figures_reviewed": false,
+  "warnings_reviewed": false,
+  "redistribution_reviewed": false,
+  "launcher_ui_verified": false,
+  "approved_runtime_verified": false,
+  "reviewer_role": "",
+  "artifacts": []
+}

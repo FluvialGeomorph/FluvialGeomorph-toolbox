@@ -2,6 +2,14 @@
 
 # Declare location of script within the toolbox
 here::i_am("install/FG_utils.R")
+.fg_bundle_root <- Sys.getenv("FG_ROLLOUT_BUNDLE", unset = "")
+if (!nzchar(.fg_bundle_root) && file.exists(here::here("..","bundle.json")))
+    stop("This bundled toolbox requires Start-FGArcGISPro.ps1. Close Pro and launch the selected bundle before opening the project.",call.=FALSE)
+if (nzchar(.fg_bundle_root) && !identical(normalizePath(here::here()),
+    normalizePath(file.path(.fg_bundle_root,"toolbox"),mustWork=TRUE)))
+    stop("Toolbox source is outside the selected qualified bundle. Open that bundle's .atbx and restart Pro.",call.=FALSE)
+rm(.fg_bundle_root)
+base::sys.source(here::here("install", "qualified-library.R"), envir = environment())
 
 #' @title Load needed packages
 #' 
@@ -13,8 +21,11 @@ here::i_am("install/FG_utils.R")
 #' @return Loads the requested packages.
 #' 
 load_packages <- function(need_pkgs) {
-    # Load all needed packages
-    lapply(need_pkgs, require, character.only = TRUE)
+    missing <- need_pkgs[!vapply(need_pkgs, requireNamespace, logical(1), quietly = TRUE)]
+    if (length(missing)) stop("Required runtime packages are missing: ", paste(missing, collapse = ", "),
+                              ". Restore the qualified bundle outside ArcGIS Pro.", call. = FALSE)
+    invisible(lapply(need_pkgs, library, character.only = TRUE))
+    fg_qualified_runtime()
 }
 
 
@@ -28,36 +39,9 @@ load_packages <- function(need_pkgs) {
 #' @return Installs the requested packages.
 #' 
 install_needed_packages <- function(need_pkgs) {
-    # Set CRAN repository
-    message("Setting CRAN repository...")
-    r <- getOption("repos")
-    r["CRAN"] <- "https://cran.rstudio.com/"
-    options(repos = r)
-    
-    # Don't compile from source
-    #options(install.packages.check.source = "no")
-    
-    # Update existing packages
-    update_pkgs <- as.data.frame(old.packages())
-    message("Updating existing packages: ",  
-            paste(update_pkgs$Package, collapse = ", "))
-    update.packages(lib.loc = .libPaths()[1], 
-                    ask = FALSE, 
-                    checkBuilt = TRUE,
-                    type = "win.binary")
-    
-    # Determine the uninstalled packages from need_pkgs
-    uninst_pkgs <- need_pkgs[!(need_pkgs %in% installed.packages()[, "Package"])]
-    
-    # Install uninstalled packages
-    if (length(uninst_pkgs)) {
-        message("Installing missing packages: ", 
-                paste(uninst_pkgs, collapse = ", "))
-        install.packages(uninst_pkgs, 
-                         Ncpus = 5,
-                         dependencies = TRUE,
-                         type = "win.binary")
-    }
+    # Compatibility entry point: dependencies are supplied by the tested bundle.
+    fg_qualified_runtime(required = TRUE)
+    load_packages(need_pkgs)
 }
 
 
@@ -71,33 +55,14 @@ install_needed_packages <- function(need_pkgs) {
 #'  
 #' @return Installs the required ArcGIS FluvialGeomorph R packages. 
 #' 
-#' @details This function installs the \code{RegionalCurve} R package from 
-#'     GitHub and the \code{fluvgeo} R package from a local source tarball. 
+#' @details Validates the active qualified bundle. Dependency resolution and
+#'     repair are performed in a new library by the local developer workflow.
 #' 
 install_fluvgeo_packages <- function(force = FALSE) {
-    # Install remotes
-    if (!require("remotes")) { 
-        install.packages("remotes", dependencies = TRUE)
-        if ("remotes" %in% rownames(installed.packages()) == TRUE) {
-            message("The `remotes` package was installed.")
-        }
-    }
-    
-    # Install `RegionalCurve` from GitHub
-    message("Installing RegionaCurve from GitHub...")
-    remotes::install_github(repo = "FluvialGeomorph/RegionalCurve@*release",
-                            force = force,
-                            upgrade = TRUE,
-                            dependencies = TRUE,
-                            type = "win.binary")
-    
-    # Install `fluvgeo` from from GitHub
-    message("Installing fluvgeo from GitHub...")
-    remotes::install_github(repo = "FluvialGeomorph/fluvgeo@*release",
-                            force = force,
-                            upgrade = TRUE, 
-                            dependencies = TRUE,
-                            type = "win.binary")
+    if (isTRUE(force)) stop("Repair by installing the qualified bundle into a NEW directory with Install-QualifiedBundle.ps1, then restart Pro. The active library is never overwritten.", call. = FALSE)
+    fg_qualified_runtime(required = TRUE)
+    message("Qualified runtime verified. No analyst dependencies were upgraded.")
+    invisible(TRUE)
 }
 
 
@@ -246,6 +211,7 @@ compare_params <- function(in_params, param_list) {
 # parameters. An absent datum preserves the old toolbox default; a present
 # NULL/blank datum deliberately omits the reference label.
 level_1_elevation_settings <- function(in_params, legacy_count) {
+    fg_qualified_runtime()
     read_setting <- function(name, offset, default) {
         if (name %in% names(in_params)) return(in_params[[name]])
         position <- legacy_count + offset
@@ -265,5 +231,6 @@ level_1_elevation_settings <- function(in_params, legacy_count) {
     if (!is.character(vertical_datum) || length(vertical_datum) != 1L ||
         is.na(vertical_datum))
         stop("Vertical datum must be a single string or blank.", call. = FALSE)
+    fg_record_settings(vert_units, trimws(vertical_datum))
     list(vert_units = vert_units, vertical_datum = trimws(vertical_datum))
 }

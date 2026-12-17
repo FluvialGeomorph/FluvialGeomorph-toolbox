@@ -1,0 +1,227 @@
+{
+  "schema_version": 2,
+  "standard_version": "0.1",
+  "installed_by": "reproducibleai",
+  "package_version": "2026.12.11.9000",
+  "hash_algorithm": "md5",
+  "generation_id": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+  "target_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+  "update_status": "current",
+  "profiles": [
+    "base"
+  ],
+  "seeded_files": {
+    "AGENTS.md": "97fd82796491260a4d71a074944ed9d9",
+    "dev/architecture/README.md": "5bf765ea773238a33b3db3cf92a52334",
+    "dev/checkpoints/archive/README.md": "3f58cb402247d1fb008e0ade6a7f7659",
+    "dev/checkpoints/current/README.md": "2e322e83d02b066d92f760d6c9088d40",
+    "dev/checkpoints/README.md": "7d5b05014d2a46a4a50ad6df266e337f",
+    "dev/checkpoints/template.md": "1e73b38ef233944c99d2da1a10fa51ee",
+    "dev/decisions/README.md": "1415227e9706fa2aa16da8d4706157ab",
+    "dev/decisions/template.md": "ca9d4ec9305cb585fc48e8a94b51a93a",
+    "dev/features/README.md": "0ed920b8465e094e2481d213cbdd7403",
+    "dev/goals/README.md": "ce7faaf5c9bb426c22e7b5fdf51b96ca",
+    "dev/governance/artifact-lifecycle.md": "cbdc3df0a576bca3a5390df0607ccff1",
+    "dev/governance/README.md": "db10831a2b7f534cc2d6b83cdaf96f6c",
+    "dev/README.md": "e102e752dc5bb57bf3b61a3230462f67",
+    "dev/schemas/checkpoint.md": "9989b8fedb2486d4ba981ce627238cdf",
+    "dev/schemas/README.md": "555f85fbdd17e05142d313570f8028eb",
+    "dev/scripts/README.md": "267e1e848ed0a297475b7fe331949262",
+    "dev/workflows/complete-development-task.md": "1cbec16f7f01f0920a190db1c811f2d0",
+    "dev/workflows/conversational-onboarding.md": "5e0d7076c9f317b4382e63eae22789cc",
+    "dev/workflows/maintain-specification-consistency.md": "c563fe0d634f5359cdc5bbc074a92fa5",
+    "dev/workflows/README.md": "f24e745e8cc8e4a03ac18c78c54440d5",
+    "dev/workflows/update-agentic-context.md": "2a2ea49fdd079176c9ca250bdc6e043c"
+  },
+  "file_states": {
+    "AGENTS.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "f55dc389becc33989e91b6044b9ab2aee8875d548e8ac224553a1db67938f2b3",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/architecture/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "6f1faf8cd7097ad90d27c571b7e6595e35e495928d921671719e35ec4ae36d48",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/checkpoints/archive/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "ca27e864fe51287b633a1904c565f9478418ef6b12f7769cb64b47f2f971934d",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/checkpoints/current/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "634933d09af77df68fe09a07bb40dec1c4e8b2e7478da67c79edeb2185ab53c2",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/checkpoints/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "fbd090545a830179b65920fbadcca7089fba76c83e2e2b11e281dedb21aeb8f8",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/checkpoints/template.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "4cd5611f1b9d9c79e2b2adf31b4a598a494ba8dc50eaa0710d8874c063d7f993",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/decisions/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "5af5522f66e95a2e1b083626523ff1c576e54608e011cd08c78f99d84be0ebaa",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/decisions/template.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "1b0b56a6ac7857483e51eb8042b8dd6561c18fb8d585cc7a27cb436f3599e721",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/features/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "8c7923392c5e0d9476013fb18325bf8829b52b011bf4207c3051f0dddbacf056",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/goals/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "4a09797bdbc14cd5153ae5a9c244e783df47103a31b46bf30413347bea5c8a57",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/governance/artifact-lifecycle.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "67f449cdc70bdd6b43f3eee92307542f5136efadb4311ce96dc223a364274c4b",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/governance/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "a46deb0e83642563576de53b90b170d7f0ab26db7014d4d28b23a45706bef564",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "04bc6ab07dff59818106f8fbc62ba9815bf5dc7b9d44fc02ba31a3ebc44667c5",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/schemas/checkpoint.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "629422b8a9bd8d8fb2dbd17317e31fcb93292bb1c3fa629a9fb9d71dec14c704",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/schemas/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "33326fd7019c645dd55c1ae57a1925b5463a8350267f3e1c1f8ddb4e56657962",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/scripts/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "29f7a7c304bf6373abdbadca1cc2994ce99d9a0236b4d565158504bd08db3799",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/workflows/complete-development-task.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "e38e9b4153786881c3302590637731b89db58ebe40024fe60d76c7403cceab27",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/workflows/conversational-onboarding.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "90de9469586a688a43ca52e7f7853f5ecd9db551a867e6ea5b2061e4dcf7363f",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/workflows/maintain-specification-consistency.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "13f0b8fe4e4306adc29f2fea9cfb87b4822275589c1c40e4387862ce8efda3db",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/workflows/README.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "3c0a1dcf3276d985a034511f35f3c1121c3aa762fbe0d5623838deed5f8c6ea8",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    },
+    "dev/workflows/update-agentic-context.md": {
+      "origin": "framework_seed",
+      "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
+      "baseline_repository": "FluvialGeomorph-toolbox",
+      "baseline_text_sha256": "327c8d687af8f5fe3d5ba3e0d18cd007e392088607a73e07f4e99153fb448d17",
+      "disposition": "adopted",
+      "reason": "",
+      "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
+    }
+  }
+}

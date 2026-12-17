@@ -13,3 +13,10 @@
 
 # Cache
 .cache
+
+# Local test environments and generated test reports are not source artifacts.
+__pycache__/
+*.pyc
+.pytest_cache/
+Rplots.pdf
+tests/*.local.json

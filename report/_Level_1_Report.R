@@ -137,5 +137,6 @@ tool_exec <- function(in_params, out_params) {
                             vert_units = elevation_settings$vert_units,
                             vertical_datum = elevation_settings$vertical_datum)
     
+    fg_qualified_runtime()
     return(out_params)
 }

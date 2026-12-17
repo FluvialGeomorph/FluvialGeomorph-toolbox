@@ -1,7 +1,12 @@
 # Level 1 elevation-report integration and verification
 
-Updated 2026-12-16. Scope: the fluvgeo issue 52 presentation fix. The unrelated
+Updated 2026-12-17. Scope: the fluvgeo issue 52 presentation fix. The unrelated
 overview-legend rendering and terminal-section orientation defects are on hold.
+
+For the implemented local harness and qualified-bundle deployment, see
+[rollout acceptance](rollout-release-acceptance.md) and the
+[command runbook](../../tests/README.md). GitHub releases remain a publishing
+channel; the installer no longer resolves latest packages into an active library.
 
 ## Verified call path and compatibility
 
@@ -55,7 +60,8 @@ is a ZIP archive with readable JSON definitions. Git treats it as binary through
 copies. Originally three affected tools had external links; `XSMetricsPlotL1`
 had only embedded R. This patch updates the archive here without ArcGIS Pro.
 All four affected tools now link to their repository R scripts, with their
-stored R execution copies removed. Other tools' execution storage is unchanged.
+stored R execution copies removed. The installation-validation and safe-diagnostic
+tools also use external scripts only; other tools' storage is unchanged.
 
 For each of the four registered tools above, these two rows are appended
 **after every existing row**. Existing names, order, types, defaults, filters,
@@ -134,12 +140,13 @@ the intended edits and preserved unrelated payloads; it cannot prove ArcGIS Pro
 opens/executes the toolbox. Licensed open/run confirmation remains the acceptance
 step. Readable JSON alone does not establish full format/runtime compatibility.
 
-Offline evidence: **217 assertions passed, zero failures/errors/skips** across
-the shared input reader and all five wrappers. The archive verifier passes.
-Exactly **15 entry payloads change; 408 others remain byte-identical**. See
-`dev/reviews/level-1-atbx-entry-diff.json` for before/after hashes and file names.
-SHA-256 of the original archive:
-`7C5D4C21DF5551BCA507AD83EADF2FB136891E2BBF57FEBDA76A68B9916BC11C`.
+Offline wrapper evidence: **217 assertions passed, zero failures/errors/skips**.
+The read-only archive verifier also checks installer/diagnostic external links.
+The bounded [installer updater](../scripts/update-installer-atbx.ps1) removes the
+two stale installation R copies and updates help without changing parameters.
+Its [payload review](../reviews/installer-atbx-entry-diff.json) records six affected
+entries (two removals, four help updates) and 413 unchanged entries relative to
+the committed elevation archive. Reapplying either updater changes no payloads.
 
 ## References
 

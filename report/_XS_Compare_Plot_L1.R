@@ -63,7 +63,7 @@ tool_exec <- function(in_params, out_params) {
     xs_pts_sf_list <- purrr::map(xs_points_paths, fluvgeo::fc2sf)
     
     # Call the graph function
-    print(fluvgeo::xs_compare_plot_L1(stream = stream,
+    fg_print_plot(fluvgeo::xs_compare_plot_L1(stream = stream,
                                       xs_number = xs_number,
                                       xs_pts_sf_list = xs_pts_sf_list,
                                       extent = extent,

@@ -69,12 +69,32 @@ main <- function() {
             }
         }
     }
+    for(name in c("InstallFGRpackages","RInstallInfo")) {
+        script <- if(name=="InstallFGRpackages")"Install_FG_R.R" else "Install_R_info.R"
+        link <- paste0(name,".tool/tool.script.execute.link")
+        if(!link %in% entries) {problems<-c(problems,paste(name,"requires an external script link."));next}
+        utils::unzip(archive,files=link,exdir=destination)
+        target<-gsub("\\","/",trimws(readLines(file.path(destination,link),warn=FALSE)),fixed=TRUE)
+        if(!identical(target,paste0("../../install/",script)) || !file.exists(file.path("install",script)))
+            problems<-c(problems,paste(name,"has an invalid external install script."))
+        if(paste0(name,".tool/tool.script.execute.R") %in% entries)
+            problems<-c(problems,paste(name,"must not contain a stale embedded R script."))
+        if(name=="InstallFGRpackages") {
+            content_path<-paste0(name,".tool/tool.content")
+            utils::unzip(archive,files=content_path,exdir=destination)
+            definition<-jsonlite::fromJSON(file.path(destination,content_path),simplifyVector=FALSE)
+            if(!identical(names(definition$params),"reinstall") ||
+               !identical(definition$params$reinstall$datatype$type,"GPBoolean") ||
+               !identical(definition$params$reinstall$value,"false"))
+                problems<-c(problems,"Installer must preserve its existing single Boolean parameter and false default.")
+        }
+    }
     if (length(problems)) {
         cat(paste(problems, collapse = "\n"), "\n")
         cat("Toolbox definition validation failed. Archive was not modified.\n")
         return(1L)
     }
-    cat("All four Level 1 toolbox definitions pass; external links only, no embedded R.\n")
+    cat("All four Level 1 definitions and two installation links pass; no embedded R in these six tools.\n")
     cat("Confirm active execution code and smoke-test in licensed ArcGIS Pro separately.\n")
     0L
 }

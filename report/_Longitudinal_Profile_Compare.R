@@ -89,7 +89,7 @@ tool_exec <- function(in_params, out_params) {
     
     # Call the graph function
     print("Calling plot")
-    print(fluvgeo::compare_long_profile(stream = stream,
+    fg_print_plot(fluvgeo::compare_long_profile(stream = stream,
                                     flowline_pts_sf_list = flowline_pts_sf_list,
                                     features_sf = features_sf,
                                     profile_units = profile_units,

@@ -1,0 +1,39 @@
+# Complete a development task
+
+## Trigger
+
+A requested repository change is ready to implement.
+
+## Procedure
+
+1. Read the governing project purpose and requirements through `AGENTS.md`, then
+   the workflow named by the applicable route before choosing implementation or
+   tools. Resolve any conflict with the governing purpose before proceeding.
+2. Confirm the requested scope and current Git evidence. Before implementation,
+   identify the governing, human-accepted requirements. If the framework or
+   requirements are missing, use `conversational-onboarding.md` to establish and
+   populate documentation first, then present it for acceptance. Do not substitute
+   code inspection, plausible assumptions, or retrospective documentation for
+   that review.
+   If material intent or expected behavior is missing, use
+   `conversational-onboarding.md` to ask a focused question and preserve progress.
+3. Implement the smallest coherent change while preserving unrelated work.
+4. Run checks proportionate to risk.
+5. Edit the existing artifact that owns the changed requirement or procedure; remove conflicting guidance rather than appending a completion narrative.
+6. Review the final status and diff. Verify that the task route reaches current instructions without a historical report, and remove duplicate or superseded machinery.
+7. Create a checkpoint only if useful unfinished state remains.
+
+Use [specification consistency](maintain-specification-consistency.md) after
+accepted decisions, when investigation/implementation exposes a contradiction,
+and before handoff or completion. Reconcile affected owners and retire resolved
+questions as work proceeds, not only in a final documentation update.
+
+## Completion evidence
+
+For an accepted specification change, identify affected design, code, data,
+tests, and derived documentation, and bring them into conformance within the
+authorized scope. Verify against the changed requirements. Keep any remaining
+mismatch explicit in the owning feature or a useful checkpoint; do not declare
+the affected implementation complete or compliant until it catches up.
+
+Report changed behavior, verification performed, remaining risks, and any durable artifacts updated.

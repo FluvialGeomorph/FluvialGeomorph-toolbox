@@ -1,5 +1,14 @@
 # Unreleased
 
+* Add a local rollout harness with isolated SHA-pinned R libraries, dependency
+  locks, real Level 1 report fixtures, twelve licensed ArcGIS Pro cases and a
+  release evidence gate. No GitHub CI/CD. Replace analyst-side package upgrades
+  with verified side-by-side qualified bundles and a process-local Pro launcher.
+  The existing installer tool validates the bundle; repair uses a new directory.
+  Remove stale embedded installer/diagnostic R scripts and environment dumps.
+  Pro/license acceptance and full backend qualification remain required before
+  distribution. See `tests/README.md` for commands and rollback.
+
 * Prepare Level 1 report/graph R wrappers for fluvgeo's native elevation-unit
   and datum labels. Append optional settings, retaining feet/NAVD88 when absent;
   a supplied blank datum omits the reference. Stored data and calculations are

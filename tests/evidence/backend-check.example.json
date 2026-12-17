@@ -1,0 +1,11 @@
+{
+  "bundle_id": "REPLACE_WITH_ACTUAL_BUNDLE_ID",
+  "backend_sha": "REPLACE_WITH_ACTUAL_FULL_SHA",
+  "status": "NOT RUN",
+  "tests_run": false,
+  "package_check_completed": false,
+  "check_exit_status": null,
+  "failures": null,
+  "errors": null,
+  "artifacts": []
+}

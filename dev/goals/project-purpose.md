@@ -1,0 +1,79 @@
+# Purpose and current rollout boundaries
+
+## Authority and status
+
+The owner approved local harness implementation on 2026-12-17. Installation
+isolation, dependency reproducibility and release evidence are the current
+implementation scope. **Do not introduce GitHub CI/CD.** Developer-run local
+commands and licensed workstation acceptance govern rollout.
+
+USACE staff use organization-approved R/Pro versions. Qualify bundles for those
+approved combinations; do not require staff to bypass software approval or
+upgrade to a developer's version. Incompatibility must be actionable and must
+stop installation before copying/activation. An approved-runtime review is part
+of release acceptance; there is no permanent R version chosen by this scaffold.
+
+## Purpose
+
+Read [the toolbox's FG structural role](../architecture/fg-project-role.md)
+for organization authority and the maintained production/migration boundary.
+
+Maintain the production legacy ArcGIS Pro workflow while `fluvgeo` supplies
+reusable scientific functions, FG Studio proves replacements, and FGDB develops
+the shared data contracts. Analysts need reproducible installation, compatible
+tools and trustworthy reports for existing projects.
+
+`reproducibleai` governs written requirements, ownership, decisions and evidence.
+It is development tooling, not an ArcGIS runtime dependency, scientific validator
+or substitute for licensed integration tests. This mixed R/Python repository uses
+the **base** profile; it is not being converted into an R package.
+
+## Confirmed scope for this increment
+
+- Implement a bounded local harness and release acceptance checks for the
+  elevation-report rollout and its installer/backend boundary.
+- Preserve native elevation values and existing feet/NAVD88 defaults. Report
+  units and datum text are explicit declarations, not source/datum conversions.
+- Preserve established feature names, field names/case, logical types, units and
+  meanings. Future FGDB normalization cannot silently change legacy outputs.
+- Keep the other `fluvgeo` fixes on hold. Describe their effect on release
+  readiness; do not repair or commit them as part of harness implementation.
+- Remove obsolete ArcMap testing at the owner's request. Git history provides
+  recovery; maintain no detailed retirement archive or retrospective test ledger.
+- Preserve unrelated changes, including the existing root `Readme.md` edits.
+
+## Design boundaries
+
+The current increment covers four registered Level 1 report/graph tools,
+their five R source wrappers, archive integrity and external script links,
+candidate installation and the supported native-unit scenarios. It does not
+promise every historical tool is covered or certify all 52 commits accumulated
+since the prior backend release. Broader release changes require their own review.
+
+New reusable replacement methods belong in `fluvgeo`; existing toolbox-specific
+ArcPy derivations remain supported here until a qualified cutover. This increment
+tests orchestration, definitions, version selection, ArcGIS execution and delivery.
+Accepted FGDB compatibility contracts constrain output assertions. Unresolved
+physical schemas remain unresolved, rather than becoming inferred requirements.
+
+## Deliverables and acceptance
+
+1. [Current test inventory](../architecture/test-inventory.md) with actual
+   entry points, coverage limits and remaining gaps.
+2. [Concrete harness design](../features/rollout-test-harness.md) specifying
+   profiles, isolation, fixtures, outputs and implementation order.
+3. [Release acceptance matrix](../workflows/rollout-release-acceptance.md)
+   distinguishing observed passes, missing tests and unavailable licensed checks.
+4. Executable local profiles, isolated qualified deployment and the
+   [operator runbook](../../tests/README.md), with actual verification evidence.
+
+Implementation and its verification must distinguish completed local checks from
+unavailable licensed execution. No scaffold, test count or local source load can
+certify deployment. No GitHub Actions, release publication or application/data
+cutover is part of this work.
+
+## Cross-project authorities
+
+- [FGDB legacy producer compatibility](../../../FGDB/dev/schemas/legacy-derived-feature-compatibility.md).
+- [Backend elevation audit](../../../fluvgeo/dev/architecture/level-1-elevation-unit-audit.md).
+- [Current toolbox elevation integration](../workflows/level-1-elevation-reporting.md).
