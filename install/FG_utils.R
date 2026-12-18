@@ -29,11 +29,8 @@ load_packages <- function(need_pkgs) {
 #' @return Installs the requested packages.
 #' 
 install_needed_packages <- function(need_pkgs) {
-    installed <- intersect(need_pkgs, rownames(utils::installed.packages()))
-    if (length(installed)) utils::update.packages(oldPkgs = installed,
-        instlib = .libPaths()[[1L]], ask = FALSE, checkBuilt = TRUE)
-    missing <- setdiff(need_pkgs, installed)
-    if (length(missing)) utils::install.packages(missing, dependencies = NA)
+    pak::pkg_install(need_pkgs, lib = .libPaths(), dependencies = NA,
+                     upgrade = FALSE, ask = FALSE)
     invisible(lapply(need_pkgs, loadNamespace))
     invisible(TRUE)
 }
@@ -59,27 +56,63 @@ install_fluvgeo_packages <- function(force = FALSE, developer_tests = FALSE) {
     if (!isTRUE(developer_tests))
         refs$fg_package_refs <- refs$fg_package_refs[names(refs$fg_package_refs) != "fluvgeodata"]
     packages <- names(refs$fg_package_refs)
-    install_needed_packages(c("remotes", "jsonlite", "digest"))
-    # Legacy backend Remotes must not silently select sibling HEADs.
-    for (dependencies in list(NA, FALSE)) for (repo in refs$fg_package_refs) {
-        message("Installing ", repo)
-        remotes::install_github(repo = repo, dependencies = dependencies,
-            upgrade = "always", force = isTRUE(force) && is.na(dependencies),
-            build_vignettes = FALSE)
-    }
-    install_needed_packages(c("rmarkdown", "knitr", "raster", "tmap", "terrainr",
-                              "maptiles", "pander", "ggrepel"))
+    targets <- unname(refs$fg_package_refs)
+    if (isTRUE(force)) targets <- paste0(targets, "?reinstall")
+    targets <- c(targets, "here", "jsonlite", "digest", "rmarkdown", "knitr",
+                 "raster", "tmap", "terrainr", "maptiles", "pander", "ggrepel")
+    message("Stage: joint FG dependency plan (required dependencies; prefer binaries)")
+    plan <- pak::pkg_deps(targets, dependencies = NA, upgrade = FALSE)
+    fg_check_plan(plan, refs$fg_package_refs)
+    # pkg_deps reports source metadata before package downloads/builds. Even an
+    # already installed fluvgeo may require a new compiled dependency.
+    native <- plan$platform == "source" & plan$needscompilation %in% TRUE
+    if ("lib_status" %in% names(plan))
+        native <- native & (!plan$lib_status %in% c("current", "no-update") |
+                            (isTRUE(force) & plan$package %in% packages))
+    if (any(native, na.rm = TRUE)) fg_check_build_tools()
+    message("Stage: pak package installation")
+    pak::pkg_install(targets, lib = .libPaths(), dependencies = NA,
+                     upgrade = FALSE, ask = FALSE)
+    message("Stage: installed FG source verification and loading")
     for (package in packages) {
         description <- utils::packageDescription(package)
         ref <- sub(".*@", "", refs$fg_package_refs[[package]])
-        if (!is.list(description) || (grepl("^[a-f0-9]{40}$", ref) &&
-            !identical(description$RemoteSha, ref)))
+        if (!is.list(description) || !identical(tolower(description$RemoteUsername), "fluvialgeomorph") ||
+            !identical(description$RemoteRepo, package) ||
+            (grepl("^[a-f0-9]{40}$", ref) && !identical(description$RemoteSha, ref)) ||
+            (!grepl("^[a-f0-9]{40}$", ref) && !identical(description$RemoteRef, ref)))
             stop("Installation did not select the requested ", package,
                  " revision. See Messages for errors; restart Pro before retrying.", call. = FALSE)
         message(package, " ", description$Version, " (", description$RemoteSha, ")")
     }
     load_packages(packages)
     message("Installation completed. Restart ArcGIS Pro before running reports.")
+    invisible(TRUE)
+}
+
+fg_check_plan <- function(plan, refs) {
+    if (any(plan$status != "OK")) {
+        print(plan[plan$status != "OK", ])
+        stop("Dependency plan contains unavailable/incompatible packages. See pak diagnostics.", call. = FALSE)
+    }
+    for (package in names(refs)) {
+        selected <- plan[plan$package == package, , drop = FALSE]
+        if (nrow(selected) != 1L ||
+            !identical(sub("\\?.*$", "", selected$ref), unname(refs[[package]])))
+            stop("Dependency solver did not preserve the requested ", package, " pin.", call. = FALSE)
+    }
+    invisible(TRUE)
+}
+
+fg_check_build_tools <- function() {
+    message("Stage: source-build prerequisite (real compile probe)")
+    install_needed_packages("pkgbuild")
+    old <- options(buildtools.check = NULL, pkgbuild.has_compiler = NULL)
+    on.exit(options(old), add = TRUE)
+    if (!pkgbuild::has_build_tools(debug = TRUE))
+        stop("Source packages require compatible, organization-approved Rtools. ",
+             "See https://cran.r-project.org/bin/windows/Rtools/ . ",
+             "No system software was installed. Restart Pro after approved setup and retry.", call. = FALSE)
     invisible(TRUE)
 }
 

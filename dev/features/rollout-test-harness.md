@@ -5,19 +5,181 @@ Follow the [project purpose](../goals/project-purpose.md),
 [FG role](../architecture/fg-project-role.md) and
 [release acceptance matrix](../workflows/rollout-release-acceptance.md).
 
-## Installation contract
+## Accepted bootstrap hardening
+
+The owner accepted this bounded bootstrap approach on 2026-12-18, with Esri's
+Bridge as a prerequisite and pak in place of remotes. The installer and appended
+Pro input implement this contract. Offline fault checks and live dependency
+planning are separate from a full clean installation and licensed Pro acceptance;
+those remaining checks must not be inferred from implementation status.
+
+1. Use `https://cran.rstudio.com` as the explicit CRAN default for every install
+   invocation, replacing inherited public-mirror choices such as Berkeley.
+   Append an optional CRAN repository String input in the existing Pro installer
+   for an organization-approved mirror or Posit Package Manager URL. Existing
+   calls keep their current inputs and use the code default when the new input
+   is absent/blank. Do not silently combine repositories or cycle through mirrors.
+2. Keep native R library defaults and organization-approved R versions. Use
+   native install.packages() to bootstrap pak, then pak for dependency planning
+   and installation. Do not invent package-management machinery or introduce an
+   installed-library bundle, fixed R version, shell launcher or CI/CD.
+   Keep the current FG source references and developer-data opt-in unchanged.
+3. Before installing packages, use R's own repository-index functions in the
+   Pro-selected R session to check the selected repository. Distinguish an
+   unreadable index from unavailable/incompatible packages and package build or
+   load errors. Stop an unusable bootstrap before further package installation.
+   Do not bypass TLS/proxy controls or automatically install system software.
+4. Use native R download/installation behavior and timeouts. Any timeout change
+   must be explicit in the tool's diagnostic output, scoped to the invocation,
+   and preserve a larger existing setting. Prefer available Windows binaries;
+   report approved source-build prerequisites when a source build is required.
+5. Retain original R warnings/errors in a persistent per-run text log in R's
+   standard user-cache directory, while preserving useful Pro Messages output.
+   Print the log location, selected repository, R version, user library and stage.
+   Do not dump environment variables or credentials. A final missing-package
+   message must retain the earlier installation failure context.
+6. Re-running the installer uses R's normal installed-package checks and keeps
+   completed installations. Do not delete active lock files or overwrite loaded
+   DLLs with custom repair logic. Do not change report templates or dependency
+   classifications while diagnosing repository access.
+7. Verify with standard testthat/pytest fault cases, an actual R repository probe,
+   and an optional maintainer installation test using a new user library and a
+   vanilla R installation. The live test must run the real installer and detect
+   dependencies satisfied outside the new library; unavailable prerequisites
+   cannot count as success. Save its complete subprocess log. It does not install
+   developer fixtures unless requested. Licensed Pro execution remains separate.
+
+Posit's documented alternatives are `https://cloud.r-project.org` and
+`https://packagemanager.posit.co/cran/latest`. Public CDN hosting is an availability
+improvement, not an always-reachable guarantee or a dependency-version lock.
+Source: [RStudio repositories](https://docs.posit.co/ide/user/ide/guide/environments/r/packages.html),
+[Posit repository configuration](https://docs.posit.co/rspm/user/configure-r.html),
+[Posit binary support](https://docs.posit.co/rspm/user/r-binary-packages.html).
+
+Acceptance: the selected Posit default replaces a stale inherited mirror; an
+explicit approved override works; a failed index/download retains its original
+reason and log path; successful work is reusable after a retry; normal users
+operate solely through Pro without the developer dataset or extra test tools.
+
+The appended parameter is `cran_repository`: Optional / Input /
+GPString, default `https://cran.rstudio.com`. Its help identifies the public
+Posit default and permits an organization-approved CRAN-compatible endpoint.
+It changes only the installation invocation, not the user's startup files.
+
+Preliminary live evidence (2026-12-18): native R 4.6.0 downloaded and read source
+indexes from all three endpoints. RStudio and Public Package Manager both served
+Windows indexes for R 4.3 and R 4.6, including pander 0.6.6. A separate new user
+library successfully downloaded, installed and loaded pander plus its non-base
+dependency closure (Rcpp and digest) from the RStudio mirror. This is a component
+installation test, not a complete fluvgeo install or licensed Pro qualification.
+Both local R installations have third-party packages in R_HOME/library; a full
+vanilla-R acceptance run must not silently use those packages and claim success.
+
+### Package installation through pak
+
+Use pak's dependency solver, binary preference, download cache and installation
+diagnostics instead of extending the remotes retry/two-pass workaround. Submit
+the selected FG references and necessary reporting packages for a joint plan;
+use only required dependencies and keep developer data opt-in. Preserve the
+explicit Posit/approved repository and standard user library. Avoid updating
+unrelated packages. Use noninteractive installation and verify the requested FG
+source identities after installation.
+
+Bootstrap a compatible released Windows binary of pak from the selected CRAN
+repository. If unavailable, report the prerequisite and the documented stable
+r-lib binary repository as an explicit support option, not a silent fallback.
+Do not build pak from source merely to discover that Rtools is missing. This
+keeps the normal path on the selected repository without adding another host.
+
+Prove the existing pinned FG references work with legacy unpinned Remotes before
+replacing the current two-pass installation. The solver can reject conflicting
+source requirements; do not silently relax an FG pin to make it succeed. Test
+reinstallation semantics as well as retrying an incomplete install. Keep report
+dependencies and templates unchanged during this installer change.
+
+pak is an established R installation tool, not a workaround for a blocked
+repository or missing build tools. Its standard cache and solver replace custom
+logic; they do not create an exact dependency lock or a qualified library bundle.
+Sources: [pak installation](https://pak.r-lib.org/reference/install.html),
+[dependency solver](https://pak.r-lib.org/reference/pak_solver.html),
+[installation options](https://pak.r-lib.org/reference/pkg_install.html),
+[pak overview](https://pak.r-lib.org/).
+
+### Prerequisites and future binary releases
+
+Check the selected R engine and Bridge before FG installation. A missing Bridge
+prevents the R geoprocessing installer itself from starting, so first-time setup
+must select R under Pro's Project > Options > Geoprocessing > R-ArcGIS Support.
+Support downloading the matching arcgisbinding Windows binary ZIP from Esri and
+installing it from file through Pro's R support controls; this is needed on
+workstations where Pro's direct download/install fails. Use Esri's documented
+`https://r.esri.com` distribution, not CRAN or a GitHub source install. Restart Pro
+after installing/updating the Bridge or changing the R selection, then verify
+the R session/product. This is a workflow safeguard against an already-loaded
+runtime, not a claim that Esri universally requires a restart after every install.
+An already-working Bridge is retained. Basic initial session verification must
+not depend on the FG package stack already being installed.
+
+Building the selected fluvgeo package from source requires compatible Rtools:
+it contains `src/priority_flood.cpp` and native registration code. This remains
+true even when its CRAN dependencies have binaries. Before substantial FG
+downloads/builds, use pkgbuild's supported build-tools checks and a real compile
+probe, not directory
+existence or a hand-maintained R/Rtools lookup table. Bootstrap the minimal check
+helper first if necessary. The check must not launch a system-software installer;
+missing tools stop with the official Rtools link and organization-approval
+instructions. Do not impose a fixed R patch version or require compilers for an
+installation that can use compatible binaries throughout.
+
+Recommended future distribution: standard Windows R binary ZIP assets alongside
+source tarballs on versioned GitHub releases, starting with fluvgeo's native code.
+Build locally using R's standard binary-build tooling and test on the currently
+organization-approved R/platform families; no GitHub CI/CD or whole-library
+distribution. Preserve reviewed source identity and normal package metadata.
+GitHub's automatic source-code ZIP is not a Windows R binary. Publishing binary
+assets does not make a GitHub source reference select them: a future installer
+must select the appropriate artifact and verify its standard binary-installation
+and dependency-resolution path. Dependency installation must use the configured
+Posit/approved repository; installing a ZIP with repos=NULL alone does not resolve
+dependencies. A standard CRAN-style package index is a later option if the number
+of maintained artifacts warrants it, not a requirement for this patch.
+
+Acceptance additions: missing/wrong Rtools fails before FG compilation; pure-R
+or all-binary paths do not require a compiler; a missing Bridge directs users to
+Pro's native setup; source and binary selection are tested separately; binary
+tests run without build tools and verify dependency resolution and source identity.
+Publishing binaries remains a separate release decision; no binaries are supplied
+by the currently shipped installer.
+
+Sources: [Rtools](https://cran.r-project.org/bin/windows/Rtools/),
+[pkgbuild checks](https://pkgbuild.r-lib.org/reference/has_build_tools.html),
+[Esri setup](https://developers.arcgis.com/r-bridge/installation/).
+
+## Current implementation
 
 Install R Packages retains the existing GP name `InstallFGRpackages`, Boolean
 `reinstall` input and false default. It uses Pro's selected R, standard R libraries
 and the FG references shipped with the toolbox. False installs/updates selected
-FG revisions as needed; true forces their reinstallation. Required dependencies
-are installed through R/remotes. Do not update unrelated packages or replace the
-running Bridge. Let native R installation/loading errors reach Messages and require restart
-after installation. Use R's default user library (`R_LIBS_USER`), creating the directory if needed.
-Use install.packages(), update.packages() and remotes; R owns installation and
-package compatibility checks.
-Preserve the configured R repositories; supply CRAN only when its vanilla
-placeholder is unset. Do not automatically add a development repository.
+FG revisions as needed; true requests their reinstallation through pak's
+`?reinstall` reference parameter. A joint required-dependency plan includes the
+selected FG sources and unchanged report packages. `upgrade = FALSE` prefers
+binaries and limits dependency changes. Pins are checked in the plan and source
+metadata is checked again after installation; legacy Remotes cannot silently
+switch the selected FG sources. pak retains its standard cache across retries.
+
+The appended `cran_repository` defaults to `https://cran.rstudio.com`, including
+when old saved calls omit it. Only that repository is selected for this run;
+prior repository options are restored on return or failure. Native R preflights
+source and Windows-binary indexes before installation and bootstraps a released
+pak binary when absent. Timeout is printed and left unchanged. No repository
+fallback, system-tool installation or Bridge upgrade is attempted.
+
+Base-R logging starts before package bootstrap, writes to
+`tools::R_user_dir("FluvialGeomorph", "cache")` and prints the unique run log path
+in Messages and errors. It retains warnings, errors, stages and ordinary R/pak
+output. Plans containing compiled source packages trigger pkgbuild's real compile
+probe before FG installation; all-binary plans skip this check. Use R's default
+user library (`R_LIBS_USER`), creating its directory if needed.
 No exact R patch or minor version is required by toolbox policy. Organization
 software approval remains authoritative. See [runtime selection](../architecture/r-runtime.md).
 
@@ -27,6 +189,13 @@ require the full test suite. Checking this option installs the selected
 fluvgeodata revision for optional developer acceptance testing. Do not install
 all backend Suggests as normal runtime dependencies. Preserve saved calls that
 omit the added option.
+
+Dedicated, immutable backend releases, especially for fluvgeo, are the preferred
+long-term distribution. The current commit references are a temporary bridge for
+this elevation fix. After separate release validation and publication, select
+reviewed release tags in `install/package-refs.R`; do not make permanent commit
+pinning the release workflow. Backend release publication and binary asset
+publication remain separately authorized work.
 
 ## Optional developer verification contract
 

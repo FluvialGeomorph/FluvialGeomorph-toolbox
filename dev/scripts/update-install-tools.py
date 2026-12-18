@@ -18,13 +18,17 @@ def update_payloads(payloads):
         result[name] = (json.dumps(value, indent=2) + "\n").encode()
     install = "InstallFGRpackages.tool/"
     info = "RInstallInfo.tool/"
-    description = "Installs the FG versions selected for this toolbox and their required R packages. Uses Pro's selected R and its default user library. Developer test data is optional and excluded by default. Restart Pro after installation."
+    description = "Installs the selected FG revisions and required reporting packages using pak and Pro's R user library. Checks repository access and source build tools; Messages gives a persistent run log. Uses Posit's public CRAN mirror unless an approved repository is entered. Developer data is off by default. Restart Pro after installation."
     definition = read(install + "tool.content")
     definition["params"]["developer_tests"] = dict(type="optional", displayname="$rc:developer_tests.title", datatype=dict(type="GPBoolean"), value="false")
+    definition["params"]["cran_repository"] = dict(type="optional", direction="in", displayname="$rc:cran_repository.title", description="$rc:cran_repository.description", datatype=dict(type="GPString"), value="https://cran.rstudio.com")
     put(install + "tool.content", definition)
     rc = read(install + "tool.content.rc")
     rc["map"].update(title="Install R Packages", description=description, summary=description)
     rc["map"]["developer_tests.title"] = "Include developer test data"
+    rc["map"]["cran_repository.title"] = "CRAN repository (optional)"
+    repository_help = "Defaults to https://cran.rstudio.com (Posit's public mirror). Enter an organization-approved HTTPS CRAN-compatible mirror or Posit Package Manager URL if needed. Blank uses the default. Applies only to this installation; no automatic mirror fallback."
+    rc["map"]["cran_repository.description"] = repository_help
     put(install + "tool.content.rc", rc)
     tree = ET.fromstring(result[install + "tool.metadata.xml"])
     tree.find("tool/summary").text = description
@@ -36,6 +40,11 @@ def update_payloads(payloads):
         parameter = ET.SubElement(parameters, "param", dict(name="developer_tests", direction="Input", type="Optional", displayname="Include developer test data", datatype="GPBoolean"))
         ET.SubElement(parameter, "dialogReference")
     parameter.find("dialogReference").text = "Leave unchecked for normal use. Check only to install the large fluvgeodata fixtures for optional developer deployment tests."
+    parameter = parameters.find("param[@name='cran_repository']")
+    if parameter is None:
+        parameter = ET.SubElement(parameters, "param", dict(name="cran_repository", direction="Input", type="Optional", displayname="CRAN repository (optional)", datatype="GPString"))
+        ET.SubElement(parameter, "dialogReference")
+    parameter.find("dialogReference").text = repository_help
     result[install + "tool.metadata.xml"] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     definition = read(info + "tool.content")
     definition["params"] = {"runtime_info": dict(type="derived", direction="out", displayname="$rc:runtime_info.title", datatype=dict(type="GPString"))}

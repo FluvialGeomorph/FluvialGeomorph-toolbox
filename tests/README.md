@@ -51,7 +51,7 @@ Run from the repository root with the intended installed backend:
 # Optional development source: Rscript tests/run-offline.R /path/to/backend
 ```
 
-The explicit R runner requires testthat, here, tibble, dplyr, purrr, remotes,
+The explicit R runner requires testthat, here, tibble, dplyr, purrr, pak, pkgbuild,
 callr, jsonlite, digest and withr. Use standard R package installation for these
 development dependencies. It runs the five-wrapper default/custom/blank/invalid
 checks, installer/core tests and read-only archive checks. Do not run unrestricted
@@ -66,3 +66,21 @@ entry points exercised by the Pro tool.
 
 Tests run locally; there is no GitHub CI/CD. See the
 [test inventory](../dev/architecture/test-inventory.md) for coverage limits.
+
+For optional maintainer network checks, run
+`Rscript --vanilla tests/check-installer-live.R probe` from the toolbox root.
+It checks the actual repository indexes and all normal/developer, retry/reinstall
+dependency plans against the selected FG references, including legacy Remotes.
+It saves plans and a complete subprocess log in R's user-cache directory; it
+does not install FG packages or qualify Pro execution.
+
+`Rscript --vanilla tests/check-installer-live.R install` runs the real installer
+in a new user library in a fresh child process. Use `install-developer` only when
+fixture installation is intended. An optional second argument chooses the result
+folder. The child retains only the test library and R's base library, records
+third-party packages in R_HOME/library and refuses a clean PASS if any are
+present. Missing Bridge/build tools are failures, never skipped prerequisites.
+Use a vanilla organization-approved R installation for clean-install acceptance.
+Keep the complete subprocess log, including failures. Repeat the normal Pro
+installer on an existing installation and test saved calls with the appended
+repository input omitted as part of licensed acceptance.

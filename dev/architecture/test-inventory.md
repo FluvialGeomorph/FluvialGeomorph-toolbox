@@ -5,7 +5,8 @@
 | Install > Test Elevation Reports (Developer) | Four registered tools times feet/default NAVD88, metre/custom and metre/blank; actual Bridge, package identity, native graph series/labels, DOCX figures, unchanged fixtures. | Optional developer workflow; requires licensed Pro and opt-in fluvgeodata; manual figure/value and saved-call review remains. |
 | `tests/run-offline.R` | Explicit wrapper, installer/core and read-only archive suites. | Maintainer runner; no Pro and no network installation. |
 | `test_level_1_elevation_wrappers.R` | Five wrappers, old arguments/defaults/outputs, custom/blank/invalid settings; 217 original assertions. | Captured data/backend calls rather than real report rendering. |
-| `test_installer_contract.R` | Selected FG references, required dependency installation, no unrelated updates, reinstall forwarding, native failures, R-default user library, safe diagnostics and flexible R versions. | Installation calls mocked; real installation acceptance is separate. |
+| `test_bootstrap.R`, `test_installer_contract.R` | Explicit repository/default override, binary pak bootstrap, original failure logging, joint pins, bounded reinstall/retry, absent tools, user library and safe diagnostics. | Installation calls mocked; real installation acceptance is separate. |
+| `tests/check-installer-live.R` | Opt-in actual repository probes and four pinned FG plans; separate real-installer fresh-child/new-library mode detects ambient packages and retains subprocess logs. | Network required; missing Bridge or dirty R_HOME cannot count as a clean installation pass. No licensed Pro claim. |
 | `test_rollout_core.R` | Fresh child failures/timeouts, credential redaction and fixture integrity helpers. | Synthetic unit cases are not release evidence. |
 | `tests/check-level-1-atbx.R` | Parameter order/types/defaults/help, external links, stored-copy removal and installation/test definitions. | ZIP/JSON checks cannot prove Pro parses/executes the archive. |
 | `tests/unit_python/` | Native-series checks, runtime identity, default/blank parameters, orchestration failures/unavailable Pro, archive update boundaries. | ArcPy is mocked in offline tests. |
@@ -13,7 +14,8 @@
 | `tests/testthat/test_04b_Gradient.R` | Retained legacy test with external hard-coded input and side effects. | Excluded from explicit discovery; do not run unrestricted testthat discovery. |
 
 The Pro test tool uses the existing Pro Python environment and ArcPy; pytest
-runs the offline Python suites. Tests do not install packages. Obsolete ArcMap
+runs the offline Python suites. Offline/Pro tests do not install packages;
+only the explicit optional maintainer live-install mode does. Obsolete ArcMap
 scripts are removed; Git history provides recovery.
 
 Backend elevation qualification previously passed 216 assertions and controlled

@@ -1,6 +1,8 @@
 # Maintainer-selected FG sources paired with this toolbox. Tags or commit SHAs
-# are supported by remotes; no analyst editing is needed. This rollout uses the
+# are supported by pak; no analyst editing is needed. This rollout uses the
 # already-pushed elevation fix, not a new production release.
+# These commit pins are temporary. Prefer dedicated immutable backend releases
+# and select reviewed tags here after separate validation and publication.
 # fluvgeodata is used only when Include developer test data is selected.
 fg_package_refs <- c(
     RegionalCurve = "FluvialGeomorph/RegionalCurve@907d36432c6dedeb17b62c6ca6301af79ecbb21e",

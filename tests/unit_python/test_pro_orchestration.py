@@ -90,7 +90,12 @@ def test_archive_updater_is_idempotent_and_bounded():
     after = updater.update_payloads(modified)
     assert [n for n in after if after[n] != modified.get(n)] == [name]
     installer = json.loads(after["InstallFGRpackages.tool/tool.content"])
-    assert list(installer["params"]) == ["reinstall", "developer_tests"]
+    assert list(installer["params"]) == ["reinstall", "developer_tests", "cran_repository"]
+    repository = installer["params"]["cran_repository"]
+    assert repository["value"] == "https://cran.rstudio.com"
+    assert repository["type"] == "optional"
+    assert repository["direction"] == "in"
+    assert repository["datatype"]["type"] == "GPString"
     assert installer["params"]["developer_tests"]["value"] == "false"
     assert installer["params"]["developer_tests"]["type"] == "optional"
     assert installer["params"]["reinstall"]["value"] == "false"

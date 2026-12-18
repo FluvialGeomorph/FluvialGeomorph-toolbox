@@ -83,13 +83,26 @@ main <- function() {
             content_path<-paste0(name,".tool/tool.content")
             utils::unzip(archive,files=content_path,exdir=destination)
             definition<-jsonlite::fromJSON(file.path(destination,content_path),simplifyVector=FALSE)
-            if(!identical(names(definition$params),c("reinstall", "developer_tests")) ||
+            if(!identical(names(definition$params),c("reinstall", "developer_tests", "cran_repository")) ||
                !identical(definition$params$reinstall$datatype$type,"GPBoolean") ||
                !identical(definition$params$reinstall$value,"false"))
                 problems<-c(problems,"Installer must preserve reinstall first with its false default.")
             developer <- definition$params$developer_tests
             if (!identical(developer$type, "optional") || !identical(developer$datatype$type, "GPBoolean") || !identical(developer$value, "false"))
                 problems <- c(problems, "Developer test data must be optional and default false.")
+            repository <- definition$params$cran_repository
+            if (!identical(repository$type, "optional") || !identical(repository$direction, "in") ||
+                !identical(repository$datatype$type, "GPString") ||
+                !identical(repository$value, "https://cran.rstudio.com"))
+                problems <- c(problems, "CRAN repository must be appended Optional / Input / String with Posit default.")
+            rc_path <- paste0(name, ".tool/tool.content.rc")
+            utils::unzip(archive, files = rc_path, exdir = destination)
+            rc <- jsonlite::fromJSON(file.path(destination, rc_path), simplifyVector = FALSE)
+            for (field in c("displayname", "description")) {
+                key <- sub("^\\$rc:", "", repository[[field]])
+                if (length(key) != 1L || !key %in% names(rc$map) || !nzchar(rc$map[[key]]))
+                    problems <- c(problems, "CRAN repository help must resolve.")
+            }
         }
     }
     for (name in c("RInstallInfo", "TestElevationReports")) {

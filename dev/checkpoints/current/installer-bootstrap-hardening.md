@@ -1,0 +1,86 @@
+# Checkpoint: Installer bootstrap hardening
+
+- Updated: 2026-12-18
+- Status: implemented for Pro testing; clean-install and licensed Pro acceptance pending
+
+## Authority and scope
+
+The accepted [bootstrap contract](../../features/rollout-test-harness.md#accepted-bootstrap-hardening)
+is implemented in the existing Pro installer and helpers. No new approval is
+needed for the accepted implementation. Other fluvgeo fixes remain on hold.
+
+The owner prefers dedicated immutable backend releases, especially fluvgeo,
+long term. Current source commits are a temporary bridge for this fix. Select
+reviewed release tags after separately validated/authorized publication; do not
+turn permanent commit pinning into the release workflow. This preference is
+recorded in the feature, runtime and release-acceptance owners.
+
+## Implemented installer
+
+- Explicit Posit default with appended optional `cran_repository` input;
+  approved HTTPS overrides, no mirror cycling, restored invocation options.
+- Base-R index preflight and durable per-run logs before package bootstrap.
+  Native timeout is printed and unchanged; original warning/error context stays.
+- Native released Windows-binary pak bootstrap; joint required FG/report package
+  planning/installation, binary preference, bounded reinstall, normal cache/retry.
+- Planned FG pins and installed GitHub identities checked. Developer data remains
+  opt-in; Bridge is retained and checked as an Esri prerequisite.
+- pkgbuild real compile probe before needed compiled-source FG installation;
+  no automatic system tools, custom locks/DLL repairs, or fixed R-version gate.
+- Basic R Session Info works before the here/jsonlite/FG stack is installed.
+- Archive updater changed only the installer's content, resource/help and metadata
+  payloads. Appended input preserves both old parameter positions.
+- Runtime/operator/test docs and release criteria reconciled with implementation.
+  Report templates/dependency classifications and FG source identities unchanged.
+
+## Verification evidence
+
+On R 4.6.0, 2026-12-18:
+
+- Focused bootstrap, existing installer diagnostics and rollout-core testthat
+  suites pass: 96 assertions, no skipped checks. Read-only archive validation passes.
+- Python offline suite: 29 passed; updater idempotence passes.
+- Actual Posit source/Windows indexes and all four normal/developer by
+  normal/reinstall pak dependency plans pass with exact selected FG refs.
+  Normal plans exclude fluvgeodata despite legacy unpinned Remotes.
+- pkgbuild real native compile/load probe passed on this workstation.
+- The optional new-library runner invoked the actual installer, detected 236
+  ambient third-party packages in R_HOME/library, and stopped at missing Esri
+  arcgisbinding with original prerequisite error and durable log path. This is
+  failure-path evidence, NOT a full clean installation pass.
+- Combined offline runner cannot pass against the installed backend because its
+  elevation API is old. A clean `git archive` of the selected fluvgeo commit was
+  used instead of held source edits; package loading then stopped at missing
+  `centerline`. No held backend fixes were resumed to bypass these prerequisites.
+- Licensed Pro execution, full fresh/repeated FG installation, and actual FG
+  reinstall/recovery remain unverified. Mocked fault checks and live solver plans
+  do not substitute for those checks.
+
+Complete live subprocess logs and plan RDS files are under:
+
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-probe-20261218-112331/`
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-install-20261218-112733/`
+
+Logs remain outside Git. The earlier component pander install was not a complete
+FG install; pander and original report dependencies/templates remain in place.
+
+## Repository state and next safe work
+
+- Toolbox hardening targets main for owner-requested ArcGIS Pro testing. Git
+  records the commit and remote state; this checkpoint retains the outstanding
+  acceptance work. Existing documentation edits were consolidated in place.
+- Root Readme.md's unrelated user changes are preserved; SHA256 remains
+  `602AC1DDC8CB5ADC48A5B0AEF6822B6468FC2C6802576426DD709802D5A836B5`.
+- fluvgeo HEAD is the selected `660b30b15550ef89e7584dd56e4eda7f83090f51`.
+  Its held DESCRIPTION/NAMESPACE/R/test edits were not changed or staged. A held
+  authorization-test HEAD contains a legacy credential: never print whole diffs.
+- Read `.agents/workstation.md` before R. Resolve Rscript from HKCU registry and
+  run substantial R jobs sequentially. OSGeo4W Python requires its Python312
+  directory as PYTHONHOME for this workstation's offline Python checks.
+- On a vanilla approved R/Bridge installation, use the optional maintainer
+  `tests/check-installer-live.R install` runner (developer fixtures off). Its
+  ambient-package check must not be bypassed to claim a clean pass.
+- On licensed Pro, run the normal installer, retry/reinstall and approved-repo
+  override checks, restart, then the optional developer acceptance suite and
+  saved-call/manual report checks. Follow the maintained release matrix; no
+  release readiness claim or backend release publication is authorized here.

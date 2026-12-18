@@ -1,10 +1,14 @@
 # R selection and package installation
 
+This page describes the implemented installer and its accepted
+[bootstrap contract](../features/rollout-test-harness.md#accepted-bootstrap-hardening).
+Full clean-installation and licensed Pro acceptance remain separate checks.
+
 ArcGIS Pro selects R under **Project > Options > Geoprocessing > R-ArcGIS
 Support**. That R engine initializes its ordinary package libraries; the toolbox
 uses them through R's normal package lookup. A project file does not install R
 packages. Install R Packages runs inside that selected R session and delegates
-installation and dependency handling to R/remotes. It uses R's default user
+installation and dependency handling to R/pak. It uses R's default user
 library from `R_LIBS_USER`, creating that directory if necessary so Pro can install
 without an interactive library-creation prompt. R supplies the path and its
 normal R-version-specific directory naming.
@@ -16,24 +20,48 @@ startup rules. Restart Pro after installation so tools see the
 new packages instead of already-loaded namespaces.
 
 `install/package-refs.R` selects the FG revisions associated with this
-toolbox. Standard `install.packages()`/`update.packages()` and remotes handle
-dependencies. The toolbox then reapplies the selected FG revisions without
-dependency resolution so legacy unpinned backend Remotes cannot switch
-sibling packages. Only required/reporting dependencies are requested; unrelated
+toolbox. Native `install.packages()` bootstraps a released Windows pak binary
+from the selected repository if needed. pak jointly plans and installs FG sources
+and required/reporting dependencies with `upgrade = FALSE`, preferring binaries.
+The installer checks the planned pins and installed source metadata so legacy
+unpinned backend Remotes cannot switch sibling packages. Only required/reporting
+dependencies are requested; unrelated
 packages and the Bridge are not broadly updated. Users do not edit the file.
 Normal installation selects RegionalCurve and fluvgeo. fluvgeodata is included
 only when Include developer test data is checked (default false). Do not install
 all backend Suggests for normal users. The current references select the elevation
-fix before its production release.
+fix before its production release. Commit pins are temporary: dedicated immutable
+backend releases, especially fluvgeo releases, are the long-term preference.
+Select reviewed release tags after separate validation and publication.
 
-The Bridge is a prerequisite supplied by Esri (`https://r.esri.com`), preferably
-installed through Pro's R-ArcGIS Support controls. The `arcgis` metapackage is a
+The Bridge is a prerequisite supplied by Esri (`https://r.esri.com`). Select R
+through Pro's R-ArcGIS Support controls. If Pro cannot download/install the
+Bridge directly, download Esri's matching Windows binary ZIP and use the controls'
+install-from-file option. Restart Pro and verify the Bridge before FG installation.
+An already-working Bridge is retained. The `arcgis` metapackage is a
 separate product. arcgislayers and arcgisutils are available on CRAN. Preserve
-R's configured repositories and supply the CRAN mirror only for an unset/vanilla
-CRAN setting; do not automatically add a development repository. See
+the working Bridge. Each installer invocation explicitly selects Posit's
+`https://cran.rstudio.com`, or the optional **CRAN repository** input's approved
+HTTPS CRAN-compatible endpoint. Blank/omitted uses Posit. Prior repository
+options are restored afterward; no mirror fallback or development repository is
+added. See
 [arcgislayers on CRAN](https://cran.r-project.org/web/packages/arcgislayers/index.html),
 [arcgisutils on CRAN](https://cran.r-project.org/web/packages/arcgisutils/index.html), and
 [Esri installation guidance](https://developers.arcgis.com/r-bridge/installation/).
+
+Before installing anything, the selected R reads the repository source and
+Windows binary indexes. Original warnings/errors and R/pak output are retained
+in a unique text log under `tools::R_user_dir("FluvialGeomorph", "cache")`;
+Messages gives its path, repository, R version, user library and stages. Native
+timeout is printed and unchanged. Missing pak binaries stop with the documented
+stable r-lib binary repository as an explicit support option, never a fallback.
+
+Plans containing compiled source packages require an approved compatible Rtools.
+The installer bootstraps pkgbuild and runs its real compile check before FG
+installation. It disables automatic system-software installation and does not
+delete locks or attempt to replace loaded DLLs. All-binary plans skip the compiler
+check. Restart Pro after approved setup or package installation, then retry;
+pak retains successful installations and its normal download/build cache.
 
 The toolbox imposes no exact R patch or minor-version rule. Retain
 currently organization-approved installations.

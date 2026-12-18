@@ -8,8 +8,15 @@
 #'
 tool_exec <- function(in_params, out_params) {
     # Allowlisted diagnostics only; environment variables can hold credentials.
-    if (!requireNamespace("here", quietly = TRUE) || !requireNamespace("jsonlite", quietly = TRUE))
-        stop("Run Install > Install R Packages first.", call. = FALSE)
+    if (!requireNamespace("here", quietly = TRUE) || !requireNamespace("jsonlite", quietly = TRUE)) {
+        print(list(r_version = as.character(getRversion()), r_home = R.home(),
+                   library_paths = .libPaths()))
+        if (!requireNamespace("arcgisbinding", quietly = TRUE))
+            stop("Set up Esri's Bridge through Pro's R-ArcGIS Support controls first.", call. = FALSE)
+        arcgisbinding::arc.check_product()
+        message("Basic R/Bridge check completed. Run Install R Packages for full FG diagnostics.")
+        return(out_params)
+    }
     here::i_am("install/Install_R_info.R")
     env <- new.env(parent = globalenv())
     sys.source(here::here("install", "runtime-info.R"), env)

@@ -1,0 +1,163 @@
+.bootstrap_root <- getOption("fg.harness.root", normalizePath(test_path("..", ".."), winslash = "/"))
+.bootstrap <- function() {
+    env <- new.env(parent = globalenv())
+    sys.source(file.path(.bootstrap_root, "install/Install_FG_R.R"), env)
+    env
+}
+.fg_utils <- function() {
+    env <- new.env(parent = globalenv())
+    sys.source(file.path(.bootstrap_root, "install/FG_utils.R"), env)
+    env
+}
+.fg_refs <- function(developer = FALSE) {
+    env <- new.env(); sys.source(file.path(.bootstrap_root, "install/package-refs.R"), env)
+    if (developer) env$fg_package_refs else env$fg_package_refs[names(env$fg_package_refs) != "fluvgeodata"]
+}
+.fg_plan <- function(refs, source = TRUE) data.frame(package = names(refs), ref = unname(refs),
+    status = "OK", platform = if (source) "source" else "x86_64-w64-mingw32",
+    needscompilation = source)
+
+test_that("repository selection replaces inherited mirrors and rejects credential URLs", {
+    env <- .bootstrap()
+    expect_identical(env$fg_cran_repository(), "https://cran.rstudio.com")
+    for (value in c("", "  ")) expect_identical(env$fg_cran_repository(value), "https://cran.rstudio.com")
+    expect_identical(env$fg_cran_repository("https://approved.example/cran/latest/"), "https://approved.example/cran/latest")
+    for (value in c("https://user:secret@example.org", "http://example.org", "https://example.org?token=secret"))
+        expect_error(env$fg_cran_repository(value), "without credentials")
+})
+
+test_that("failed repository probe retains original warning and stops before installation", {
+    env <- .bootstrap()
+    local_mocked_bindings(available.packages = function(...) {
+        warning("original PACKAGES.rds download timed out after 60 seconds")
+        matrix(character(), nrow = 0, ncol = 0)
+    }, .package = "utils")
+    expect_warning(expect_error(env$fg_repository_preflight("https://approved.example"),
+        "original PACKAGES.rds download timed out"), "original PACKAGES.rds")
+    local_mocked_bindings(available.packages = function(...) stop("TLS certificate failure"), .package = "utils")
+    expect_error(env$fg_repository_preflight("https://approved.example"), "TLS certificate failure")
+})
+
+test_that("pak bootstrap uses only a compatible released binary and keeps download errors", {
+    env <- .bootstrap(); present <- FALSE; calls <- list()
+    env$requireNamespace <- function(...) present
+    local_mocked_bindings(available.packages = function(...) matrix("0.11", dimnames = list("pak", "Version")),
+        install.packages = function(...) {calls[[1L]] <<- list(...); present <<- TRUE}, .package = "utils")
+    env$fg_bootstrap_pak(tempdir())
+    expect_identical(calls[[1L]]$type, "win.binary")
+    env$fg_bootstrap_pak(tempdir()); expect_length(calls, 1L)
+    present <- FALSE
+    local_mocked_bindings(available.packages = function(...) matrix(character(), 0, 0), .package = "utils")
+    expect_error(env$fg_bootstrap_pak(tempdir()), "No compatible released pak Windows binary")
+    local_mocked_bindings(available.packages = function(...) matrix("0.11", dimnames = list("pak", "Version")),
+        install.packages = function(...) stop("original ZIP download failure"), .package = "utils")
+    expect_error(env$fg_bootstrap_pak(tempdir()), "original ZIP download failure")
+})
+
+test_that("tool preserves inputs/outputs, scopes repository and logs original failure", {
+    env <- .bootstrap(); flags <- list(); repos <- character()
+    withr::local_options(repos = c(CRAN = "https://stale.example", Esri = "https://do-not-use.example"))
+    withr::local_libpaths(.libPaths())
+    withr::local_envvar(R_LIBS_USER = file.path(withr::local_tempdir(), "new-user-library"))
+    original <- getOption("repos"); timeout <- getOption("timeout")
+    env$fg_bridge_preflight <- function() TRUE
+    env$fg_repository_preflight <- function(repository) {repos <<- c(repos, repository); TRUE}
+    env$fg_bootstrap_pak <- function(...) TRUE
+    env$source <- function(...) NULL
+    env$install_fluvgeo_packages <- function(force, developer_tests) flags[[length(flags)+1L]] <<- c(force, developer_tests)
+    local_mocked_bindings(pkg_install = function(...) TRUE, .package = "pak")
+    local_mocked_bindings(i_am = function(...) NULL, .package = "here")
+    outputs <- list(sentinel = "unchanged")
+    for (inputs in list(list(FALSE), list(TRUE), list(FALSE, TRUE), list(FALSE, FALSE, "https://approved.example"))) {
+        expect_identical(env$tool_exec(inputs, outputs), outputs)
+        expect_identical(getOption("repos"), original)
+    }
+    expect_identical(flags, list(c(FALSE,FALSE),c(TRUE,FALSE),c(FALSE,TRUE),c(FALSE,FALSE)))
+    expect_identical(repos, c(rep("https://cran.rstudio.com", 3), "https://approved.example"))
+    expect_identical(getOption("timeout"), timeout)
+    expect_identical(.libPaths()[[1L]], normalizePath(Sys.getenv("R_LIBS_USER"), winslash = "/"))
+    env$fg_repository_preflight <- function(...) {warning("original proxy download failure"); stop("repository failed")}
+    err <- NULL
+    expect_warning(tryCatch(env$tool_exec(list(), outputs), error = function(e) err <<- e), "original proxy")
+    path <- sub(".*Installer log: ", "", conditionMessage(err))
+    log <- paste(readLines(path), collapse = "\n")
+    expect_match(log, "original proxy download failure")
+    expect_match(log, "Stage: repository preflight")
+    expect_match(log, "repository failed")
+    expect_true(file.exists(path))
+    expect_identical(getOption("repos"), original)
+    expect_identical(sink.number(), 0L)
+})
+
+test_that("prerequisite and build failures stop the real tool before FG installation", {
+    env <- .bootstrap()
+    withr::local_envvar(R_LIBS_USER = file.path(withr::local_tempdir(), "new-user-library"))
+    withr::local_libpaths(.libPaths())
+    env$fg_bridge_preflight <- function() stop("Bridge prerequisite failure")
+    env$fg_repository_preflight <- function(...) stop("unexpected repository access")
+    expect_error(env$tool_exec(list(), list()), "Bridge prerequisite failure.*")
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.bootstrap_root, ...), .package = "here")
+    fg <- .fg_utils()
+    fg$fg_check_build_tools <- function() stop("missing approved compiler")
+    local_mocked_bindings(pkg_deps = function(...) .fg_plan(.fg_refs()),
+        pkg_install = function(...) stop("unexpected FG installation"), .package = "pak")
+    expect_error(fg$install_fluvgeo_packages(), "missing approved compiler")
+})
+
+test_that("joint pak plan retains FG pins, binary preference and bounded reinstall/retry", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.bootstrap_root, ...), .package = "here")
+    env <- .fg_utils(); calls <- list(); checks <- 0L
+    env$fg_check_build_tools <- function() checks <<- checks + 1L
+    env$load_packages <- function(...) TRUE
+    for (developer in c(FALSE, TRUE)) for (force in c(FALSE, TRUE)) {
+        refs <- .fg_refs(developer)
+        local_mocked_bindings(pkg_deps = function(pkg, ...) .fg_plan(refs),
+            pkg_install = function(...) {calls[[length(calls)+1L]] <<- list(...); TRUE}, .package = "pak")
+        local_mocked_bindings(packageDescription = function(package, ...) list(Version = "1", RemoteUsername = "FluvialGeomorph",
+            RemoteRepo = package, RemoteSha = sub(".*@", "", refs[[package]])), .package = "utils")
+        expect_true(env$install_fluvgeo_packages(force, developer))
+        call <- tail(calls, 1)[[1L]]
+        expect_identical(call[[1L]][seq_along(refs)], if (force) paste0(unname(refs), "?reinstall") else unname(refs))
+        expect_true(all(c("pander", "rmarkdown", "maptiles") %in% call[[1L]]))
+        expect_false(call$upgrade); expect_false(call$ask); expect_identical(call$dependencies, NA)
+        expect_identical(call$lib, .libPaths())
+    }
+    expect_identical(checks, 4L)
+    refs <- .fg_refs()
+    attempt <- 0L
+    local_mocked_bindings(pkg_deps = function(...) .fg_plan(refs, source = FALSE), pkg_install = function(...) {
+        attempt <<- attempt + 1L
+        if (attempt == 1L) stop("original incomplete download")
+        TRUE
+    }, .package = "pak")
+    local_mocked_bindings(packageDescription = function(package, ...) list(Version = "1", RemoteUsername = "FluvialGeomorph",
+        RemoteRepo = package, RemoteSha = sub(".*@", "", refs[[package]])), .package = "utils")
+    expect_error(env$install_fluvgeo_packages(), "original incomplete download")
+    expect_true(env$install_fluvgeo_packages())
+    expect_identical(checks, 4L) # all-binary plan never requests a compiler
+    retained <- .fg_plan(refs); retained$lib_status <- "current"
+    local_mocked_bindings(pkg_deps = function(...) retained, .package = "pak")
+    expect_true(env$install_fluvgeo_packages())
+    expect_identical(checks, 4L) # retained sources need no compilation
+    pure_r <- .fg_plan(refs); pure_r$needscompilation <- FALSE
+    local_mocked_bindings(pkg_deps = function(...) pure_r, .package = "pak")
+    expect_true(env$install_fluvgeo_packages())
+    expect_identical(checks, 4L) # known pure-R sources need no compiler
+    local_mocked_bindings(packageDescription = function(...) list(Version = "1", RemoteSha = "wrong"), .package = "utils")
+    expect_error(env$install_fluvgeo_packages(), "requested RegionalCurve revision")
+    bad <- .fg_plan(refs); bad$ref[1L] <- "FluvialGeomorph/RegionalCurve"
+    expect_error(env$fg_check_plan(bad, refs), "preserve the requested RegionalCurve pin")
+    bad$status[1L] <- "FAILED"
+    expect_error(env$fg_check_plan(bad, refs), "unavailable/incompatible")
+})
+
+test_that("missing build tools fails a real compile check before FG installation", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.bootstrap_root, ...), .package = "here")
+    env <- .fg_utils(); env$install_needed_packages <- function(...) TRUE
+    local_mocked_bindings(has_build_tools = function(debug) {expect_true(debug); FALSE}, .package = "pkgbuild")
+    expect_error(env$fg_check_build_tools(), "organization-approved Rtools")
+    env$requireNamespace <- function(...) FALSE
+    expect_error(.bootstrap()$fg_cran_repository(NA_character_), "single HTTPS")
+    bridge <- .bootstrap(); bridge$requireNamespace <- function(...) FALSE
+    expect_error(bridge$fg_bridge_preflight(), "install-from-file")
+})

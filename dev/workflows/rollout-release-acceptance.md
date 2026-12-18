@@ -10,7 +10,8 @@ optional for users, while maintainers retain the release checks below.
 | Check | Acceptance evidence |
 | --- | --- |
 | Source pairing | Reviewed toolbox revision and selected FG tags/commits in `install/package-refs.R`; include the elevation API and exclude held working-tree changes. |
-| Installation | Run Install R Packages on a clean writable test library with the supported organization-approved R/Pro/Bridge combination; verify install/load success and useful errors. Repeat on an existing installation. |
+| Backend distribution | Prefer dedicated immutable releases for key backend R packages, especially fluvgeo. Current commit pins are temporary; replace with reviewed release tags after separate release validation/publication. |
+| Installation | Run Install R Packages on a clean writable test library with the supported organization-approved R/Pro/Bridge combination; detect ambient third-party packages. Verify Posit default/approved override, retained original index/download errors and log path, missing build tools, binary/source selection, exact FG identities with legacy Remotes, retry and explicit reinstall. Repeat on an existing installation. |
 | R compatibility | Record the actual R version; no fixed patch/minor-version gate. Test the team's currently approved environments. Diagnose actual dependency failures. |
 | Offline regressions | Explicit five-wrapper suite, installer/core tests, archive checks and offline Python tests pass without skipped required checks. |
 | Registered tools | Test Elevation Reports (Developer) passes all four tools times three scenarios through the actual Bridge; output data remain unchanged. |

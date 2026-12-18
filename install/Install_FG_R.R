@@ -1,22 +1,112 @@
-# Existing ArcGIS tool name and Boolean reinstall parameter are preserved.
+# Base-R entry point: diagnostics must work before here/pak is installed.
+fg_cran_repository <- function(value = NULL) {
+    if (is.null(value) || identical(value, "")) return("https://cran.rstudio.com")
+    if (!is.character(value) || length(value) != 1L || is.na(value))
+        stop("CRAN repository must be a single HTTPS URL.", call. = FALSE)
+    value <- sub("/+$", "", trimws(value))
+    if (!nzchar(value)) return("https://cran.rstudio.com")
+    # Credentials in URLs would leak through native download diagnostics.
+    if (!grepl("^https://[^/?#@[:space:]]+(/[^?#[:space:]]*)?$", value))
+        stop("Use an HTTPS CRAN repository URL without credentials, query or fragment.", call. = FALSE)
+    value
+}
+
+fg_repository_preflight <- function(repository) {
+    for (type in c("source", if (.Platform$OS.type == "windows") "win.binary")) {
+        url <- utils::contrib.url(repository, type = type)
+        message("Checking ", type, " index: ", url)
+        failed <- character()
+        index <- withCallingHandlers(
+            utils::available.packages(contriburl = url, type = type, filters = list()),
+            warning = function(w) failed <<- c(failed, conditionMessage(w)))
+        if (!nrow(index))
+            stop("Repository index unreadable or empty for ", type, ": ", url,
+                 if (length(failed)) paste0("\n", paste(failed, collapse = "\n")), call. = FALSE)
+    }
+    invisible(TRUE)
+}
+
+fg_bootstrap_pak <- function(library) {
+    if (requireNamespace("pak", quietly = TRUE)) return(invisible(TRUE))
+    if (.Platform$OS.type != "windows")
+        stop("This ArcGIS Pro installer requires a released Windows pak binary.", call. = FALSE)
+    index <- utils::available.packages(type = "win.binary")
+    if (!"pak" %in% rownames(index))
+        stop("No compatible released pak Windows binary at the selected repository. ",
+             "Ask support about https://pak.r-lib.org/reference/install.html and the explicit ",
+             "stable r-lib binary repository option; no fallback was attempted.", call. = FALSE)
+    utils::install.packages("pak", lib = library, type = "win.binary", dependencies = NA)
+    if (!requireNamespace("pak", quietly = TRUE))
+        stop("pak did not load after binary installation; see preceding download/install diagnostics.", call. = FALSE)
+    invisible(TRUE)
+}
+
+fg_bridge_preflight <- function() {
+    if (!requireNamespace("arcgisbinding", quietly = TRUE))
+        stop("Esri arcgisbinding is required. Select R in Pro's R-ArcGIS Support controls; ",
+             "install Esri's matching Windows ZIP from https://r.esri.com using install-from-file ",
+             "if direct setup fails. Restart Pro and verify R Session Info.", call. = FALSE)
+    arcgisbinding::arc.check_product()
+    invisible(TRUE)
+}
+
+fg_install_log <- function(code) {
+    directory <- tools::R_user_dir("FluvialGeomorph", "cache")
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+    path <- tempfile(paste0("install-", format(Sys.time(), "%Y%m%d-%H%M%S"), "-"),
+                     tmpdir = directory, fileext = ".log")
+    log <- file(path, "at")
+    on.exit(close(log), add = TRUE)
+    message("Installer log: ", path)
+    writeLines(paste("Installer log:", path), log)
+    sink(log, split = TRUE)
+    on.exit(sink(), add = TRUE, after = FALSE)
+    append_condition <- function(c) {
+        flush(log)
+        # A separate append connection avoids teeing the condition into Pro
+        # twice; the original condition still reaches its normal handler.
+        cat(class(c)[[1L]], ": ", conditionMessage(c), "\n", file = path, append = TRUE, sep = "")
+    }
+    tryCatch(withCallingHandlers(force(code), message = append_condition,
+                                warning = append_condition, error = append_condition),
+        error = function(e) stop(conditionMessage(e), "\nInstaller log: ", path, call. = FALSE))
+}
+
+# Existing input positions and outputs remain unchanged; CRAN is appended.
 tool_exec <- function(in_params, out_params) {
-    repos <- getOption("repos")
-    if (is.null(repos) || !"CRAN" %in% names(repos) || identical(repos[["CRAN"]], "@CRAN@"))
-        repos["CRAN"] <- "https://cloud.r-project.org"
-    options(repos = repos)
-    # R supplies the version-appropriate default user path. Create it for this
-    # noninteractive tool; all package installation remains R/remotes' job.
-    user_library <- Sys.getenv("R_LIBS_USER")
-    dir.create(user_library, recursive = TRUE, showWarnings = FALSE)
-    .libPaths(c(user_library, .libPaths()))
-    message("Using R ", getRversion(), "; default package library: ", .libPaths()[[1L]])
-    if (!requireNamespace("here", quietly = TRUE))
-        utils::install.packages("here", dependencies = NA)
-    if (!requireNamespace("here", quietly = TRUE)) stop("Could not install here. See Messages for the download/install error.", call. = FALSE)
-    here::i_am("install/Install_FG_R.R")
-    source(here::here("install", "FG_utils.R"))
-    reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])
-    developer_tests <- length(in_params) > 1L && isTRUE(in_params[[2L]])
-    install_fluvgeo_packages(force = reinstall, developer_tests = developer_tests)
-    return(out_params)
+    fg_install_log({
+        stage <- function(name) message("Stage: ", name)
+        stage("session and repository selection")
+        repository <- fg_cran_repository(if (length(in_params) > 2L) in_params[[3L]] else NULL)
+        old <- options(repos = c(CRAN = repository), pkg.sysreqs = FALSE)
+        on.exit(options(old), add = TRUE)
+        old_sysreqs <- Sys.getenv("PKG_SYSREQS", unset = NA_character_)
+        Sys.setenv(PKG_SYSREQS = "false")
+        on.exit(if (is.na(old_sysreqs)) Sys.unsetenv("PKG_SYSREQS") else
+                    Sys.setenv(PKG_SYSREQS = old_sysreqs), add = TRUE)
+        message("Repository: ", repository, "; R ", getRversion(), "; timeout: ", getOption("timeout"), " seconds (unchanged)")
+        user_library <- strsplit(Sys.getenv("R_LIBS_USER"), .Platform$path.sep, fixed = TRUE)[[1L]]
+        if (!length(user_library) || !nzchar(user_library[[1L]]))
+            stop("R_LIBS_USER has no default user library. Check the selected R installation.", call. = FALSE)
+        user_library <- path.expand(user_library[[1L]])
+        dir.create(user_library, recursive = TRUE, showWarnings = FALSE)
+        if (!dir.exists(user_library) || file.access(user_library, 2L) != 0L)
+            stop("Default R user library is not writable: ", user_library, call. = FALSE)
+        .libPaths(c(user_library, .libPaths()))
+        message("User library: ", .libPaths()[[1L]])
+        stage("Esri Bridge prerequisite")
+        fg_bridge_preflight()
+        stage("repository preflight")
+        fg_repository_preflight(repository)
+        stage("released pak binary bootstrap")
+        fg_bootstrap_pak(.libPaths()[[1L]])
+        stage("installer helper dependencies")
+        pak::pkg_install("here", lib = .libPaths(), dependencies = NA, upgrade = FALSE, ask = FALSE)
+        here::i_am("install/Install_FG_R.R")
+        source(here::here("install", "FG_utils.R"), local = environment())
+        reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])
+        developer_tests <- length(in_params) > 1L && isTRUE(in_params[[2L]])
+        install_fluvgeo_packages(force = reinstall, developer_tests = developer_tests)
+        out_params
+    })
 }
