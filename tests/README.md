@@ -74,6 +74,14 @@ dependency plans against the selected FG references, including legacy Remotes.
 It saves plans and a complete subprocess log in R's user-cache directory; it
 does not install FG packages or qualify Pro execution.
 
+`Rscript --vanilla tests/check-installer-live.R bootstrap` checks the issue #51
+fix with the real pak subprocess, fresh package/metadata caches and an empty
+helper library. It verifies that only the selected CRAN repository is active,
+then installs, retries and reinstalls here and its required dependency. It also
+checks that an inherited enabled Bioconductor setting is restored afterward.
+This component test has no Bridge dependency and does not qualify a complete FG
+installation. Like the other live checks, it retains a complete subprocess log.
+
 `Rscript --vanilla tests/check-installer-live.R install` runs the real installer
 in a new user library in a fresh child process. Use `install-developer` only when
 fixture installation is intended. An optional second argument chooses the result

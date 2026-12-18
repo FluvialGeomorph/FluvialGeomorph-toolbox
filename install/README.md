@@ -4,7 +4,7 @@
    Unzip it into a new folder. Keep your previous version until testing passes.
 2. Add `FluvialGeomorph.atbx` to your Pro project. Keep its accompanying folders.
 3. Close other R applications. In Pro, run **Install > Install R Packages**.
-   Leave **reinstall** and **Include developer test data** unchecked. Read
+   Leave **reinstall** and **Include developer test data** unchecked.
    **CRAN repository** defaults to Posit's `https://cran.rstudio.com`; change it
    only for an organization-approved HTTPS CRAN-compatible endpoint. Blank uses
    that default. Read **Messages** for progress and the persistent run log path.
@@ -59,7 +59,10 @@ and arcgisutils are available on CRAN; arcgisbinding comes separately from Esri.
 Native R bootstraps released binary pak; pak plans and installs the selected FG
 revisions and required reporting dependencies, preferring binaries and retaining
 its normal cache for retries. Unrelated packages are not broadly updated.
-Network access to the selected repository and GitHub is required.
+Network access to the selected repository and GitHub is required. Automatic
+Bioconductor repositories are disabled for this installation, so pak does not
+need to download Bioconductor's configuration to install the FG/report stack.
+Previous settings are restored afterward.
 
 The current fluvgeo source includes native code. Before FG builds, the installer
 uses pkgbuild's real compile check. Missing tools stop with the official

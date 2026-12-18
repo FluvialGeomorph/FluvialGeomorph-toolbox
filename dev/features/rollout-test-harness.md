@@ -168,8 +168,13 @@ metadata is checked again after installation; legacy Remotes cannot silently
 switch the selected FG sources. pak retains its standard cache across retries.
 
 The appended `cran_repository` defaults to `https://cran.rstudio.com`, including
-when old saved calls omit it. Only that repository is selected for this run;
-prior repository options are restored on return or failure. Native R preflights
+when old saved calls omit it. Only that repository is selected for this run.
+Before any pak call, disable its automatic Bioconductor repositories with its
+documented `pkg.use_bioconductor` option and `PKG_USE_BIOCONDUCTOR` setting.
+The required FG/report dependency closure uses CRAN and selected GitHub sources;
+it does not require a Bioconductor configuration download. Restore all prior
+repository options and installer-controlled environment settings on success or
+failure, including an originally unset setting. Native R preflights
 source and Windows-binary indexes before installation and bootstraps a released
 pak binary when absent. Timeout is printed and left unchanged. No repository
 fallback, system-tool installation or Bridge upgrade is attempted.

@@ -44,7 +44,15 @@ the working Bridge. Each installer invocation explicitly selects Posit's
 `https://cran.rstudio.com`, or the optional **CRAN repository** input's approved
 HTTPS CRAN-compatible endpoint. Blank/omitted uses Posit. Prior repository
 options are restored afterward; no mirror fallback or development repository is
-added. See
+added. Before the first pak operation, the installer disables pak's automatic
+Bioconductor repositories for this invocation using its documented
+`pkg.use_bioconductor = FALSE` and `PKG_USE_BIOCONDUCTOR=false`
+[configuration controls](https://pak.r-lib.org/reference/pak-config.html). These
+packages use the selected CRAN repository and FG GitHub sources; Bioconductor
+configuration is unnecessary. Previous options/environment settings are restored
+on success or failure. This fixes the bootstrap lookup reported in
+[issue #51](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51).
+See
 [arcgislayers on CRAN](https://cran.r-project.org/web/packages/arcgislayers/index.html),
 [arcgisutils on CRAN](https://cran.r-project.org/web/packages/arcgisutils/index.html), and
 [Esri installation guidance](https://developers.arcgis.com/r-bridge/installation/).

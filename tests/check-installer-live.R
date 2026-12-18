@@ -1,8 +1,8 @@
 # Optional maintainer checks, from the toolbox root. Never used by analysts.
-# Rscript --vanilla tests/check-installer-live.R probe|install|install-developer [results-folder]
+# Rscript --vanilla tests/check-installer-live.R bootstrap|probe|install|install-developer [results-folder]
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args)) args[[1L]] else "probe"
-if (!mode %in% c("probe", "install", "install-developer", "--child")) stop("Unknown mode")
+if (!mode %in% c("bootstrap", "probe", "install", "install-developer", "--child")) stop("Unknown mode")
 if (mode != "--child") {
     folder <- if (length(args) > 1L) args[[2L]] else
         file.path(tools::R_user_dir("FluvialGeomorph", "cache"),
@@ -22,8 +22,32 @@ if (mode != "--child") {
 
 mode <- args[[2L]]; folder <- args[[3L]]
 source("install/Install_FG_R.R")
-if (mode == "probe") {
-    options(repos = c(CRAN = fg_cran_repository()), pkg.sysreqs = FALSE)
+if (mode == "bootstrap") {
+    # Exercise the real pak subprocess with fresh caches and an empty target
+    # library. This component test does not require or stand in for licensed Pro.
+    library <- file.path(folder, "helper-library")
+    dir.create(library, showWarnings = FALSE)
+    Sys.setenv(PKG_CACHE_DIR = file.path(folder, "cache"),
+               PKG_METADATA_CACHE_DIR = file.path(folder, "metadata-cache"),
+               PKG_PACKAGE_CACHE_DIR = file.path(folder, "package-cache"))
+    # Override an inherited enabled setting, then verify restoration on return.
+    options(pkg.use_bioconductor = TRUE)
+    Sys.setenv(PKG_USE_BIOCONDUCTOR = "true")
+    fg_with_install_repositories(fg_cran_repository(), {
+        repos <- pak::repo_get()
+        print(repos)
+        stopifnot(identical(repos$name, "CRAN"),
+                  identical(repos$url, fg_cran_repository()))
+        pak::pkg_install("here", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+        stopifnot(file.exists(file.path(library, "here", "DESCRIPTION")))
+        pak::pkg_install("here", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+        pak::pkg_install("here?reinstall", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+    })
+    stopifnot(isTRUE(getOption("pkg.use_bioconductor")),
+              identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "true"))
+    message("PASS: real pak helper install, retry and reinstall with CRAN-only repositories and fresh caches. Component test only.")
+} else if (mode == "probe") {
+    fg_with_install_repositories(fg_cran_repository(), {
     fg_repository_preflight(fg_cran_repository())
     source("install/package-refs.R")
     # Load only helper definitions without changing their ordinary here routing.
@@ -43,6 +67,7 @@ if (mode == "probe") {
     }
     saveRDS(records, file.path(folder, "plans.rds"))
     message("PASS: live repository indexes and all four pinned dependency plans. No FG install or Pro qualification.")
+    })
 } else {
     library <- file.path(folder, "user-library")
     dir.create(library, showWarnings = FALSE)

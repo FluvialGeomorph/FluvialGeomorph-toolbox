@@ -72,41 +72,55 @@ fg_install_log <- function(code) {
         error = function(e) stop(conditionMessage(e), "\nInstaller log: ", path, call. = FALSE))
 }
 
+# pak adds Bioconductor by default, independently of options(repos). Keep every
+# pak subprocess on the selected CRAN endpoint for this installer invocation.
+fg_with_install_repositories <- function(repository, code) {
+    old <- options(repos = c(CRAN = repository), pkg.sysreqs = FALSE,
+                   pkg.use_bioconductor = FALSE)
+    on.exit(options(old), add = TRUE)
+    keys <- c("PKG_SYSREQS", "PKG_USE_BIOCONDUCTOR")
+    previous <- Sys.getenv(keys, unset = NA_character_)
+    Sys.setenv(PKG_SYSREQS = "false", PKG_USE_BIOCONDUCTOR = "false")
+    on.exit({
+        Sys.unsetenv(keys[is.na(previous)])
+        if (any(!is.na(previous)))
+            do.call(Sys.setenv, as.list(previous[!is.na(previous)]))
+    }, add = TRUE)
+    message("pak repository policy: selected CRAN only; automatic Bioconductor repositories disabled for this run.")
+    force(code)
+}
+
 # Existing input positions and outputs remain unchanged; CRAN is appended.
 tool_exec <- function(in_params, out_params) {
     fg_install_log({
         stage <- function(name) message("Stage: ", name)
         stage("session and repository selection")
         repository <- fg_cran_repository(if (length(in_params) > 2L) in_params[[3L]] else NULL)
-        old <- options(repos = c(CRAN = repository), pkg.sysreqs = FALSE)
-        on.exit(options(old), add = TRUE)
-        old_sysreqs <- Sys.getenv("PKG_SYSREQS", unset = NA_character_)
-        Sys.setenv(PKG_SYSREQS = "false")
-        on.exit(if (is.na(old_sysreqs)) Sys.unsetenv("PKG_SYSREQS") else
-                    Sys.setenv(PKG_SYSREQS = old_sysreqs), add = TRUE)
-        message("Repository: ", repository, "; R ", getRversion(), "; timeout: ", getOption("timeout"), " seconds (unchanged)")
-        user_library <- strsplit(Sys.getenv("R_LIBS_USER"), .Platform$path.sep, fixed = TRUE)[[1L]]
-        if (!length(user_library) || !nzchar(user_library[[1L]]))
-            stop("R_LIBS_USER has no default user library. Check the selected R installation.", call. = FALSE)
-        user_library <- path.expand(user_library[[1L]])
-        dir.create(user_library, recursive = TRUE, showWarnings = FALSE)
-        if (!dir.exists(user_library) || file.access(user_library, 2L) != 0L)
-            stop("Default R user library is not writable: ", user_library, call. = FALSE)
-        .libPaths(c(user_library, .libPaths()))
-        message("User library: ", .libPaths()[[1L]])
-        stage("Esri Bridge prerequisite")
-        fg_bridge_preflight()
-        stage("repository preflight")
-        fg_repository_preflight(repository)
-        stage("released pak binary bootstrap")
-        fg_bootstrap_pak(.libPaths()[[1L]])
-        stage("installer helper dependencies")
-        pak::pkg_install("here", lib = .libPaths(), dependencies = NA, upgrade = FALSE, ask = FALSE)
-        here::i_am("install/Install_FG_R.R")
-        source(here::here("install", "FG_utils.R"), local = environment())
-        reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])
-        developer_tests <- length(in_params) > 1L && isTRUE(in_params[[2L]])
-        install_fluvgeo_packages(force = reinstall, developer_tests = developer_tests)
-        out_params
+        fg_with_install_repositories(repository, {
+            message("Repository: ", repository, "; R ", getRversion(), "; timeout: ", getOption("timeout"), " seconds (unchanged)")
+            user_library <- strsplit(Sys.getenv("R_LIBS_USER"), .Platform$path.sep, fixed = TRUE)[[1L]]
+            if (!length(user_library) || !nzchar(user_library[[1L]]))
+                stop("R_LIBS_USER has no default user library. Check the selected R installation.", call. = FALSE)
+            user_library <- path.expand(user_library[[1L]])
+            dir.create(user_library, recursive = TRUE, showWarnings = FALSE)
+            if (!dir.exists(user_library) || file.access(user_library, 2L) != 0L)
+                stop("Default R user library is not writable: ", user_library, call. = FALSE)
+            .libPaths(c(user_library, .libPaths()))
+            message("User library: ", .libPaths()[[1L]])
+            stage("Esri Bridge prerequisite")
+            fg_bridge_preflight()
+            stage("repository preflight")
+            fg_repository_preflight(repository)
+            stage("released pak binary bootstrap")
+            fg_bootstrap_pak(.libPaths()[[1L]])
+            stage("installer helper dependencies")
+            pak::pkg_install("here", lib = .libPaths(), dependencies = NA, upgrade = FALSE, ask = FALSE)
+            here::i_am("install/Install_FG_R.R")
+            source(here::here("install", "FG_utils.R"), local = environment())
+            reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])
+            developer_tests <- length(in_params) > 1L && isTRUE(in_params[[2L]])
+            install_fluvgeo_packages(force = reinstall, developer_tests = developer_tests)
+            out_params
+        })
     })
 }

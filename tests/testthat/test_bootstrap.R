@@ -26,6 +26,35 @@ test_that("repository selection replaces inherited mirrors and rejects credentia
         expect_error(env$fg_cran_repository(value), "without credentials")
 })
 
+test_that("pak automatic Bioconductor lookup is disabled only inside the installer scope", {
+    env <- .bootstrap()
+    keys <- c("PKG_SYSREQS", "PKG_USE_BIOCONDUCTOR")
+    withr::local_options(repos = c(CRAN = "https://inherited.example"),
+                        pkg.use_bioconductor = TRUE, pkg.sysreqs = TRUE)
+    for (prior in c(NA_character_, "true", "false")) {
+        withr::local_envvar(setNames(rep(prior, length(keys)), keys))
+        before <- Sys.getenv(keys, unset = NA_character_)
+        check_policy <- function() {
+            expect_identical(getOption("repos"), c(CRAN = "https://approved.example"))
+            expect_false(getOption("pkg.use_bioconductor"))
+            expect_false(getOption("pkg.sysreqs"))
+            expect_identical(unname(Sys.getenv(keys)), rep("false", length(keys)))
+        }
+        expect_true(env$fg_with_install_repositories("https://approved.example", {
+            check_policy(); TRUE
+        }))
+        expect_identical(Sys.getenv(keys, unset = NA_character_), before)
+        expect_true(getOption("pkg.use_bioconductor"))
+        expect_error(env$fg_with_install_repositories("https://approved.example", {
+            check_policy(); stop("original pak failure")
+        }), "original pak failure")
+        expect_identical(Sys.getenv(keys, unset = NA_character_), before)
+        expect_true(getOption("pkg.use_bioconductor"))
+        expect_true(getOption("pkg.sysreqs"))
+        expect_identical(getOption("repos"), c(CRAN = "https://inherited.example"))
+    }
+})
+
 test_that("failed repository probe retains original warning and stops before installation", {
     env <- .bootstrap()
     local_mocked_bindings(available.packages = function(...) {
@@ -62,10 +91,18 @@ test_that("tool preserves inputs/outputs, scopes repository and logs original fa
     original <- getOption("repos"); timeout <- getOption("timeout")
     env$fg_bridge_preflight <- function() TRUE
     env$fg_repository_preflight <- function(repository) {repos <<- c(repos, repository); TRUE}
-    env$fg_bootstrap_pak <- function(...) TRUE
+    env$fg_bootstrap_pak <- function(...) {
+        expect_false(getOption("pkg.use_bioconductor"))
+        expect_identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "false")
+        TRUE
+    }
     env$source <- function(...) NULL
     env$install_fluvgeo_packages <- function(force, developer_tests) flags[[length(flags)+1L]] <<- c(force, developer_tests)
-    local_mocked_bindings(pkg_install = function(...) TRUE, .package = "pak")
+    local_mocked_bindings(pkg_install = function(...) {
+        expect_false(getOption("pkg.use_bioconductor"))
+        expect_identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "false")
+        TRUE
+    }, .package = "pak")
     local_mocked_bindings(i_am = function(...) NULL, .package = "here")
     outputs <- list(sentinel = "unchanged")
     for (inputs in list(list(FALSE), list(TRUE), list(FALSE, TRUE), list(FALSE, FALSE, "https://approved.example"))) {

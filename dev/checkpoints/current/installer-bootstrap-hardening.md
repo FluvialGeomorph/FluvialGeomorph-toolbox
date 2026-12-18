@@ -21,6 +21,9 @@ recorded in the feature, runtime and release-acceptance owners.
   approved HTTPS overrides, no mirror cycling, restored invocation options.
 - Base-R index preflight and durable per-run logs before package bootstrap.
   Native timeout is printed and unchanged; original warning/error context stays.
+- pak's automatic Bioconductor repositories are disabled before the first pak
+  call and previous options/environment settings are restored on success or
+  failure. The same repository scope is used by maintainer bootstrap/probe tests.
 - Native released Windows-binary pak bootstrap; joint required FG/report package
   planning/installation, binary preference, bounded reinstall, normal cache/retry.
 - Planned FG pins and installed GitHub identities checked. Developer data remains
@@ -38,11 +41,18 @@ recorded in the feature, runtime and release-acceptance owners.
 On R 4.6.0, 2026-12-18:
 
 - Focused bootstrap, existing installer diagnostics and rollout-core testthat
-  suites pass: 96 assertions, no skipped checks. Read-only archive validation passes.
+  suites pass: 160 assertions, no skipped checks. Read-only archive validation passes.
 - Python offline suite: 29 passed; updater idempotence passes.
 - Actual Posit source/Windows indexes and all four normal/developer by
   normal/reinstall pak dependency plans pass with exact selected FG refs.
-  Normal plans exclude fluvgeodata despite legacy unpinned Remotes.
+  They pass with automatic Bioconductor repositories disabled; normal plans
+  exclude fluvgeodata despite legacy unpinned Remotes.
+- Issue #51's Pro log (R 4.5.3) passed Bridge and repository preflight, then
+  failed during helper installation while pak fetched Bioconductor config.yaml.
+  The fix uses pak's supported CRAN-only configuration for this invocation.
+  A real pak subprocess with fresh caches and an empty helper library reports
+  only the selected CRAN repository and passes here installation, repeat run and
+  forced reinstall. Inherited enabled Bioconductor settings are restored.
 - pkgbuild real native compile/load probe passed on this workstation.
 - The optional new-library runner invoked the actual installer, detected 236
   ambient third-party packages in R_HOME/library, and stopped at missing Esri
@@ -52,13 +62,14 @@ On R 4.6.0, 2026-12-18:
   elevation API is old. A clean `git archive` of the selected fluvgeo commit was
   used instead of held source edits; package loading then stopped at missing
   `centerline`. No held backend fixes were resumed to bypass these prerequisites.
-- Licensed Pro execution, full fresh/repeated FG installation, and actual FG
+- Successful licensed Pro execution, full fresh/repeated FG installation, and actual FG
   reinstall/recovery remain unverified. Mocked fault checks and live solver plans
   do not substitute for those checks.
 
 Complete live subprocess logs and plan RDS files are under:
 
-- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-probe-20261218-112331/`
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-bootstrap-20261218-121526/`
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-probe-20261218-121601/`
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-install-20261218-112733/`
 
 Logs remain outside Git. The earlier component pander install was not a complete
