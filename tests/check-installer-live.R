@@ -1,9 +1,9 @@
 # Optional maintainer checks, from the toolbox root. Never used by analysts.
-# Rscript --vanilla tests/check-installer-live.R bootstrap|probe|install|install-developer [results-folder]
+# Rscript --vanilla tests/check-installer-live.R bootstrap|binary|probe|install|install-developer [results-folder]
 args <- commandArgs(trailingOnly = TRUE)
 source("install/Install_FG_R.R")
 mode <- if (length(args)) args[[1L]] else "probe"
-if (!mode %in% c("bootstrap", "probe", "install", "install-developer", "--child")) stop("Unknown mode")
+if (!mode %in% c("bootstrap", "binary", "probe", "install", "install-developer", "--child")) stop("Unknown mode")
 if (mode != "--child") {
     folder <- if (length(args) > 1L) args[[2L]] else
         file.path(tools::R_user_dir("FluvialGeomorph", "cache"),
@@ -25,12 +25,15 @@ if (mode != "--child") {
 }
 
 mode <- args[[2L]]; folder <- args[[3L]]
-if (mode == "bootstrap") {
+if (mode %in% c("bootstrap", "binary")) {
     # Exercise the real pak subprocess with fresh caches and an empty target
     # library. This component test does not require or stand in for licensed Pro.
     library <- file.path(folder, "helper-library")
     dir.create(library, showWarnings = FALSE)
     .libPaths(c(library, .libPaths()))
+    if (mode == "binary")
+        utils::install.packages("pak", lib = library, repos = fg_cran_repository(),
+                               type = "win.binary", dependencies = NA)
     message("pak ", utils::packageVersion("pak"), "; R library search paths: ", length(.libPaths()))
     fg_install_session_info()
     Sys.setenv(PKG_CACHE_DIR = file.path(folder, "cache"),
@@ -40,6 +43,7 @@ if (mode == "bootstrap") {
     options(pkg.use_bioconductor = TRUE)
     Sys.setenv(PKG_USE_BIOCONDUCTOR = "true")
     fg_with_install_repositories(fg_cran_repository(), {
+        stopifnot(identical(getOption("Ncpus"), 1L))
         repos <- pak::repo_get()
         print(repos)
         stopifnot(identical(repos$name, "CRAN"),
@@ -51,12 +55,19 @@ if (mode == "bootstrap") {
         # Exercise the actual installer helper with the ordinary multi-library
         # search path: passing that entire vector as pak's target caused #51.
         source("install/FG_utils.R")
-        fg_check_build_tools()
-        stopifnot(file.exists(file.path(library, "pkgbuild", "DESCRIPTION")))
+        if (mode == "binary") {
+            # Native pak owns binary extraction, cache, replacement and locks.
+            pak::pkg_install("sf", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+            pak::pkg_install("sf?reinstall", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+            stopifnot(file.exists(file.path(library, "sf", "DESCRIPTION")))
+        } else {
+            fg_check_build_tools()
+            stopifnot(file.exists(file.path(library, "pkgbuild", "DESCRIPTION")))
+        }
     })
     stopifnot(isTRUE(getOption("pkg.use_bioconductor")),
               identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "true"))
-    message("PASS: real pak helper install/retry/reinstall and pkgbuild compile probe with multiple search libraries, a single user target and CRAN-only repositories. Component test only.")
+    message("PASS: real pak ", mode, " component installation/reinstallation with multiple search libraries, one worker, one user target and CRAN-only repositories. Not a Pro qualification.")
 } else if (mode == "probe") {
     fg_with_install_repositories(fg_cran_repository(), {
     fg_repository_preflight(fg_cran_repository())

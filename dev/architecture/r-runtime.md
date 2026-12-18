@@ -28,6 +28,10 @@ new packages instead of already-loaded namespaces.
 toolbox. Native `install.packages()` bootstraps a released Windows pak binary
 from the selected repository if needed. pak jointly plans and installs FG sources
 and required/reporting dependencies with `upgrade = FALSE`, preferring binaries.
+The invocation sets pak's documented `Ncpus` option to one worker for serial
+Windows library writes and restores it afterward. pak continues to own
+installation, locks, cache reuse and reinstallation; the toolbox adds no custom
+restart/retry/unload/recovery code or additional package manager.
 The installer checks the planned pins and installed source metadata so legacy
 unpinned backend Remotes cannot switch sibling packages. Only required/reporting
 dependencies are requested; unrelated
@@ -67,13 +71,15 @@ Windows binary indexes. Original warnings/errors and R/pak output are retained
 in a unique text log under `tools::R_user_dir("FluvialGeomorph", "cache")`;
 Pro Messages gives the actual local log location. Shareable logs record the
 public repository, R version/platform/architecture, OS family, libcurl availability,
-library count/roles/write access, and package versions/library roles/loaded status
+library count/roles/paths/write access, and package versions/library roles/loaded status
 for pak, here, pkgbuild, the Bridge and FG packages. Valid RemoteSha fields are
 included when present, with pak details refreshed after bootstrap. OS patch/build
-details, absolute paths and machine/account identities are omitted. Both native
-stdout and condition text are redacted before disk writes: local/network paths,
+details and machine/account identities are omitted. Local paths retain cache,
+destination and package structure; profile-account and UNC-server components
+are masked. Both native stdout and condition text are filtered before disk writes:
 private addresses, non-public repository URLs, credentials and URL queries are
-filtered. Environment variables are not dumped. Native
+filtered. Structured error package/cause fields are retained without introducing
+custom recovery behavior. Environment variables are not dumped. Native
 timeout is printed and unchanged. Missing pak binaries stop with the documented
 stable r-lib binary repository as an explicit support option, never a fallback.
 

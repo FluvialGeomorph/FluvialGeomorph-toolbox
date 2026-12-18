@@ -37,7 +37,8 @@ those remaining checks must not be inferred from implementation status.
    standard user-cache directory, while preserving useful Pro Messages output.
    Show the actual log location locally in Pro Messages. Shared logs identify
    the selected public repository, R version, user-library role and stage.
-   Redact local/network paths, workstation/account identities, private addresses,
+   Retain local path structure needed to distinguish caches and install targets;
+   mask profile-account and UNC-server components. Redact workstation/account identities, private addresses,
    non-public repository URLs and credential-bearing URL/header details before
    writing text to disk, including native package/build output. Do not inventory
    OS patches or dump environment variables or credentials. A final missing-package
@@ -46,6 +47,9 @@ those remaining checks must not be inferred from implementation status.
    completed installations. Do not delete active lock files or overwrite loaded
    DLLs with custom repair logic. Do not change report templates or dependency
    classifications while diagnosing repository access.
+   pak owns installation, locking, cache reuse and reinstallation. Do not add
+   custom restart, retry, unload or recovery controllers. Use documented pak/R
+   facilities for package management rather than local substitutes.
 7. Verify with standard testthat/pytest fault cases, an actual R repository probe,
    and an optional maintainer installation test using a new user library and a
    vanilla R installation. The live test must run the real installer and detect
@@ -174,7 +178,12 @@ Every `pkg_install()` call receives the single default user-library destination
 (`.libPaths()[[1L]]`), including here, pkgbuild and FG installation. Do not pass
 the entire R search-path vector as the install destination: pak versions may
 assign it directly into an installation-plan column. Normal R lookup paths are
-retained; logs describe their roles and write access without exposing paths.
+retained; logs describe their roles, path structure and write access with identities masked.
+For Windows installs, pak's documented `Ncpus` option is set to one worker for
+the invocation and restored afterward, keeping package-library writes serial.
+This is native pak configuration, not an installer retry/repair mechanism.
+Structured pak error package/cause fields are retained for diagnostics. A move
+failure alone does not establish a loaded DLL or a specific filesystem cause.
 
 The appended `cran_repository` defaults to `https://cran.rstudio.com`, including
 when old saved calls omit it. Only that repository is selected for this run.
@@ -193,10 +202,12 @@ Base-R logging starts before package bootstrap, writes to
 in Messages and errors. It retains warnings, errors, stages and ordinary R/pak
 output with sensitive details redacted. Allowlisted diagnostics include the R
 version/platform/architecture, OS family, native libcurl availability, library
-count/roles/write access, and bootstrap/Bridge/FG package versions, library roles
+count/roles/paths/write access, and bootstrap/Bridge/FG package versions, library roles
 and loaded namespace status. Valid GitHub commit SHAs are included when present;
-pak information is refreshed after bootstrap. Absolute paths, OS patch/build
-details, host/user identity and environment dumps do not belong in shared logs.
+pak information is refreshed after bootstrap. Local paths retain diagnostic
+structure with profile accounts and UNC servers masked; do not replace entire
+cache and destination paths with identical placeholders. OS patch/build details,
+host/user identity and environment dumps do not belong in shared logs.
 Native stdout is buffered in memory and redacted before log writes; conditions
 are redacted and flushed as they occur. Plans containing compiled source packages
 trigger pkgbuild's real compile

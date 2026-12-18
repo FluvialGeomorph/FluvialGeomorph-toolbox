@@ -50,7 +50,7 @@ fg_bridge_preflight <- function() {
     invisible(TRUE)
 }
 
-# Deliberately allowlisted: no OS patch inventory, absolute paths or identities.
+# Deliberately allowlisted: no OS patch inventory or workstation identities.
 fg_install_package_info <- function(packages) {
     for (package in packages) {
         path <- find.package(package, quiet = TRUE)
@@ -67,6 +67,7 @@ fg_install_package_info <- function(packages) {
         message("Package ", package, ": ",
                 if (is.null(metadata)) "metadata unreadable" else metadata[1L, "Version"],
                 "; location: ", location,
+                "; path: ", normalizePath(path, winslash = "/", mustWork = FALSE),
                 "; namespace loaded: ", isNamespaceLoaded(package))
         if (!is.null(metadata) && !is.na(metadata[1L, "RemoteSha"]) &&
             grepl("^[a-fA-F0-9]{40}$", metadata[1L, "RemoteSha"]))
@@ -83,9 +84,11 @@ fg_install_session_info <- function() {
     message("R library search count: ", length(.libPaths()))
     for (i in seq_along(.libPaths()))
         message("Search library ", i, if (i == 1L) " (install target)" else " (lookup only)",
+                "; path: ", .libPaths()[[i]],
                 "; writable: ", file.access(.libPaths()[[i]], 2L) == 0L)
     fg_install_package_info(c("pak", "here", "pkgbuild", "arcgisbinding",
-                              "RegionalCurve", "fluvgeo", "fluvgeodata"))
+                              "RegionalCurve", "fluvgeo", "fluvgeodata", "sf", "terra",
+                              "Rcpp", "s2", "units"))
     invisible(NULL)
 }
 
@@ -104,17 +107,17 @@ fg_redact_install_text <- function(text) {
         safe_urls <- character(length(urls))
         for (i in seq_along(urls)) {
             url <- sub("^(https?://)[^/@]+@", "\\1", urls[[i]], perl = TRUE, ignore.case = TRUE)
-            host <- sub("^https?://([^/:?#]+).*", "\\1", url, ignore.case = TRUE)
+            host <- sub("^https?://([^/:?#;,)]+).*", "\\1", url, ignore.case = TRUE)
             public <- grepl("(^|\\.)(github\\.com|githubusercontent\\.com|r-project\\.org|rstudio\\.com|posit\\.co|r-pkg\\.org|r\\.esri\\.com|bioconductor\\.org|r-lib\\.org)$",
                             host, ignore.case = TRUE)
             safe_urls[[i]] <- if (public) sub("[?#].*$", "?[redacted]", url) else "[repository-url]"
             line <- sub(urls[[i]], paste0("__FG_URL_", i, "__"), line, fixed = TRUE)
         }
-        line <- gsub("here\\(\\) starts at [^\r\n]+", "here() starts at [toolbox-root]", line, perl = TRUE)
-        line <- gsub("([\"'])(?:[A-Za-z]:[/\\\\]|[/\\\\]{2}|/(?:home|Users|tmp|var|opt|usr|workspace)/)[^\r\n]*?\\1", "\\1[local-path]\\1", line, perl = TRUE)
-        line <- gsub("[A-Za-z]:[/\\\\][^[:space:]\"'<>;,)]*", "[local-path]", line, perl = TRUE)
-        line <- gsub("[/\\\\]{2}[A-Za-z0-9_.-]+[/\\\\][^[:space:]\"'<>;,)]*", "[network-path]", line, perl = TRUE)
-        line <- gsub("(?<![A-Za-z0-9])/(?:home|Users|tmp|var|opt|usr|workspace)/[^[:space:]\"'<>;,)]*", "[local-path]", line, perl = TRUE)
+        # Preserve cache/destination/package structure for filesystem failures.
+        # Replace profile-account and UNC-server components, not entire paths.
+        line <- gsub("([A-Za-z]:[/\\\\]+Users[/\\\\]+)[^/\\\\\r\n\"'<>;,)]*", "\\1[user]", line, perl = TRUE)
+        line <- gsub("(/(?:home|Users)/)[^/\r\n\"'<>;,)]*", "\\1[user]", line, perl = TRUE)
+        line <- gsub("(?<![A-Za-z0-9:])([/\\\\]{2,})[^/\\\\\r\n\"'<>;,)]*([/\\\\]+)", "\\1[host]\\2", line, perl = TRUE)
         line <- gsub("\\b(?:10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}|192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3})\\b", "[private-address]", line, perl = TRUE)
         for (i in seq_along(safe_urls))
             line <- sub(paste0("__FG_URL_", i, "__"), safe_urls[[i]], line, fixed = TRUE)
@@ -122,6 +125,23 @@ fg_redact_install_text <- function(text) {
             line <- gsub(paste0("(?i)\\b\\Q", identity, "\\E\\b"), "[identity]", line, perl = TRUE)
         line
     }, character(1), USE.NAMES = FALSE)
+}
+
+fg_install_error_details <- function(error) {
+    details <- character()
+    current <- error
+    for (depth in seq_len(10L)) {
+        if (!inherits(current, "condition")) break
+        package <- current$package
+        if (is.character(package) && length(package) == 1L && !is.na(package) &&
+            grepl("^[A-Za-z][A-Za-z0-9.]*$", package))
+            details <- c(details, paste0("Failed package: ", package,
+                                        "; namespace loaded in Pro R: ", isNamespaceLoaded(package)))
+        if (depth > 1L && !grepl(conditionMessage(current), conditionMessage(error), fixed = TRUE))
+            details <- c(details, paste0("Cause: ", conditionMessage(current)))
+        current <- current$parent
+    }
+    unique(details)
 }
 
 fg_install_log <- function(code) {
@@ -133,8 +153,8 @@ fg_install_log <- function(code) {
     on.exit(close(log), add = TRUE)
     message("Installer log: ", path)
     writeLines(paste("Installer log file:", basename(path)), log)
-    # Native stdout stays in memory until filtered; raw paths/credentials are
-    # never written to the shareable log. Flush at each condition and on exit.
+    # Native stdout stays in memory until identities/credentials are filtered.
+    # Keep useful path structure. Flush at each condition and on exit.
     output <- textConnection(NULL, "w")
     cursor <- 0L
     drain_output <- function() {
@@ -155,18 +175,21 @@ fg_install_log <- function(code) {
     append_condition <- function(c) {
         drain_output()
         writeLines(fg_redact_install_text(paste0(class(c)[[1L]], ": ", conditionMessage(c))), log)
+        if (inherits(c, "error"))
+            writeLines(fg_redact_install_text(fg_install_error_details(c)), log)
         flush(log)
     }
     tryCatch(withCallingHandlers(force(code), message = append_condition,
                                 warning = append_condition, error = append_condition),
-        error = function(e) stop(fg_redact_install_text(conditionMessage(e)), "\nInstaller log: ", path, call. = FALSE))
+        error = function(e) stop(paste(fg_redact_install_text(c(conditionMessage(e), fg_install_error_details(e))),
+                                       collapse = "\n"), "\nInstaller log: ", path, call. = FALSE))
 }
 
 # pak adds Bioconductor by default, independently of options(repos). Keep every
 # pak subprocess on the selected CRAN endpoint for this installer invocation.
 fg_with_install_repositories <- function(repository, code) {
     old <- options(repos = c(CRAN = repository), pkg.sysreqs = FALSE,
-                   pkg.use_bioconductor = FALSE)
+                   pkg.use_bioconductor = FALSE, Ncpus = 1L)
     on.exit(options(old), add = TRUE)
     keys <- c("PKG_SYSREQS", "PKG_USE_BIOCONDUCTOR")
     previous <- Sys.getenv(keys, unset = NA_character_)
@@ -177,6 +200,7 @@ fg_with_install_repositories <- function(repository, code) {
             do.call(Sys.setenv, as.list(previous[!is.na(previous)]))
     }, add = TRUE)
     message("pak repository policy: selected CRAN only; automatic Bioconductor repositories disabled for this run.")
+    message("pak installation workers: 1 (serial Windows package installation for this run).")
     force(code)
 }
 

@@ -61,6 +61,9 @@ and arcgisutils are available on CRAN; arcgisbinding comes separately from Esri.
 Native R bootstraps released binary pak; pak plans and installs the selected FG
 revisions and required reporting dependencies, preferring binaries and retaining
 its normal cache for retries. Unrelated packages are not broadly updated.
+pak uses one installation worker for this invocation. Installation, locks and
+rerunning/reinstallation remain pak's responsibility; there is no custom
+restart, retry or file-repair mechanism.
 Network access to the selected repository and GitHub is required. Automatic
 Bioconductor repositories are disabled for this installation, so pak does not
 need to download Bioconductor's configuration to install the FG/report stack.
@@ -79,9 +82,11 @@ Messages (the actual local path is not stored in the shared log). Logs are in
 R's standard FluvialGeomorph user-cache directory and
 include the selected repository, R version, library, stages and original warnings
 and errors with sensitive details redacted. They also record R's version/platform/
-architecture, OS family, library count/roles/write access, and relevant package
-versions and loaded status. pak details are refreshed after bootstrap. Local and
-network paths, workstation/account identities, private addresses, credentials,
+architecture, OS family, library count/roles/paths/write access, and relevant package
+versions and loaded status. pak details are refreshed after bootstrap. Path
+structure is retained so cache and install destinations can be distinguished;
+profile account names and network server identities are masked. Workstation/account
+identities, private addresses, credentials,
 URL queries and non-public repository URLs are filtered from native output too.
 OS patch/build details and environment dumps are excluded. The native timeout is printed
 and left unchanged. Distinguish an

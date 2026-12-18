@@ -30,7 +30,7 @@ test_that("pak automatic Bioconductor lookup is disabled only inside the install
     env <- .bootstrap()
     keys <- c("PKG_SYSREQS", "PKG_USE_BIOCONDUCTOR")
     withr::local_options(repos = c(CRAN = "https://inherited.example"),
-                        pkg.use_bioconductor = TRUE, pkg.sysreqs = TRUE)
+                        pkg.use_bioconductor = TRUE, pkg.sysreqs = TRUE, Ncpus = 4L)
     for (prior in c(NA_character_, "true", "false")) {
         withr::local_envvar(setNames(rep(prior, length(keys)), keys))
         before <- Sys.getenv(keys, unset = NA_character_)
@@ -38,6 +38,7 @@ test_that("pak automatic Bioconductor lookup is disabled only inside the install
             expect_identical(getOption("repos"), c(CRAN = "https://approved.example"))
             expect_false(getOption("pkg.use_bioconductor"))
             expect_false(getOption("pkg.sysreqs"))
+            expect_identical(getOption("Ncpus"), 1L)
             expect_identical(unname(Sys.getenv(keys)), rep("false", length(keys)))
         }
         expect_true(env$fg_with_install_repositories("https://approved.example", {
@@ -51,8 +52,29 @@ test_that("pak automatic Bioconductor lookup is disabled only inside the install
         expect_identical(Sys.getenv(keys, unset = NA_character_), before)
         expect_true(getOption("pkg.use_bioconductor"))
         expect_true(getOption("pkg.sysreqs"))
+        expect_identical(getOption("Ncpus"), 4L)
         expect_identical(getOption("repos"), c(CRAN = "https://inherited.example"))
     }
+})
+
+test_that("filesystem error diagnostics retain package and cause without custom recovery", {
+    env <- .bootstrap()
+    cause <- structure(list(message = "Unable to move package from 'C:/Users/example/AppData/Local/R/win-library/4.5/_cache/tmp/sf' to 'C:/Users/example/AppData/Local/R/win-library/4.5/sf'",
+                            package = "sf", call = NULL),
+                       class = c("install_filesystem_error", "error", "condition"))
+    error <- structure(list(message = "error in pak subprocess", parent = cause, call = NULL),
+                       class = c("error", "condition"))
+    details <- paste(env$fg_redact_install_text(env$fg_install_error_details(error)), collapse = "\n")
+    expect_match(details, "Failed package: sf", fixed = TRUE)
+    expect_match(details, "Unable to move package", fixed = TRUE)
+    expect_match(details, "/_cache/tmp/sf", fixed = TRUE)
+    expect_match(details, "/4.5/sf", fixed = TRUE)
+    expect_false(grepl("restart", details, ignore.case = TRUE))
+    expect_false(grepl("retry", details, ignore.case = TRUE))
+    expect_false(grepl("example", details, fixed = TRUE))
+    expect_length(env$fg_install_error_details(simpleError("HTTP 403")), 0L)
+    output <- env$fg_redact_install_text("Repository: https://cran.rstudio.com; R 4.5.3")
+    expect_identical(output, "Repository: https://cran.rstudio.com; R 4.5.3")
 })
 
 test_that("failed repository probe retains original warning and stops before installation", {
@@ -266,12 +288,13 @@ test_that("shareable logs filter native stdout and conditions before writing to 
     log <- paste(readLines(path), collapse = "\n")
     for (private in c("share-user", "share-host", "share-domain", "private-credential",
                        "private-password", "private-token", "private-secret", "mirror.internal.example",
-                       "Private Workspace", "Private Tools", "Restricted Project", "10.11.12.13", "C:/", "C:\\", "/home/"))
+                       "10.11.12.13"))
         expect_false(grepl(private, log, fixed = TRUE), info = private)
     expect_false(grepl(path, log, fixed = TRUE))
     expect_match(log, "https://cran.rstudio.com/src/contrib/file", fixed = TRUE)
     expect_match(log, "HTTP 403", fixed = TRUE)
     expect_match(log, "compile failed", fixed = TRUE)
-    expect_match(log, "[local-path]", fixed = TRUE)
+    expect_match(log, "C:/Users/[user]/Private Workspace/foo.c", fixed = TRUE)
+    expect_match(log, "Private Tools", fixed = TRUE)
     expect_identical(sink.number(), 0L)
 })

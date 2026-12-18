@@ -86,6 +86,12 @@ installation. Like the other live checks, it retains a subprocess log using the
 installer's privacy filter before text is written to disk. Ambient-package
 detection records a count, not the workstation's unrelated package inventory.
 
+`Rscript --vanilla tests/check-installer-live.R binary` installs released binary
+pak from the selected CRAN repository into the disposable test library, then
+uses pak to install and explicitly reinstall the Windows sf binary and required
+dependencies with one worker. It exercises native binary extraction/replacement
+without a custom retry controller or Bridge dependency. It does not qualify Pro.
+
 `Rscript --vanilla tests/check-installer-live.R install` runs the real installer
 in a new user library in a fresh child process. Use `install-developer` only when
 fixture installation is intended. An optional second argument chooses the result

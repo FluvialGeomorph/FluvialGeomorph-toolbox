@@ -31,12 +31,17 @@ recorded in the feature, runtime and release-acceptance owners.
 - All pak install calls receive one default user-library target, rather than the
   complete R search path. The next issue #51 log failed assigning two library
   paths to a seven-row pkgbuild plan; the scalar destination avoids that case.
-- Shareable logs record R/package versions, architecture, library roles/write
-  access and loaded status. Local/network paths, identities, private addresses,
+- Shareable logs record R/package versions, architecture, library roles/paths/write
+  access and loaded status. Useful path structure is retained, with profile
+  account names and UNC server components masked. Identities, private addresses,
   non-public repository URLs and credentials/URL queries are filtered before
   disk writes, including native stdout and maintainer subprocess output. OS
   patch/build details and environment/package-inventory dumps are omitted. The
   actual log location is shown only locally in Pro Messages.
+- pak owns all install/cache/locking/reinstallation behavior; no custom restart,
+  retry, unload or recovery controller is authorized. Native `Ncpus = 1L` is
+  scoped to this installer invocation and restored afterward. Diagnostic code
+  retains package/cause fields but does not attempt filesystem repair.
 - pkgbuild real compile probe before needed compiled-source FG installation;
   no automatic system tools, custom locks/DLL repairs, or fixed R-version gate.
 - Basic R Session Info works before the here/jsonlite/FG stack is installed.
@@ -50,7 +55,7 @@ recorded in the feature, runtime and release-acceptance owners.
 On R 4.6.0, 2026-12-18:
 
 - Focused bootstrap, existing installer diagnostics and rollout-core testthat
-  suites pass: 205 assertions, no skipped checks. Read-only archive validation passes.
+  suites pass: 218 assertions, no skipped checks. Read-only archive validation passes.
 - Python offline suite: 29 passed; updater idempotence passes.
 - Actual Posit source/Windows indexes and all four normal/developer by
   normal/reinstall pak dependency plans pass with exact selected FG refs.
@@ -72,6 +77,16 @@ On R 4.6.0, 2026-12-18:
 - Privacy tests exercise native stdout, warnings/errors, paths containing spaces,
   UNC paths, private addresses, identities, headers and URL credentials/queries;
   failure causes and useful public download URLs remain in the saved log.
+- The latest Pro log (R 4.5.3/pak 0.9.4) passed the compiler probe and installed
+  most requested packages, then failed in native binary staging with "Unable to
+  move package"; sf was the last active install. Entire source/destination paths
+  had been redacted, obscuring evidence. Preserve their useful structure and
+  record pak's structured package/cause fields. The filesystem root cause and
+  whether one-worker installation resolves it on Pro remain unverified.
+- Native binary component test: R 4.6.0, released CRAN pak 0.11.2, one worker,
+  fresh disposable library: sf 1.1-4 installation and pak-requested explicit
+  reinstallation pass with standard cache reuse. This does not reproduce the
+  original Pro filesystem condition or qualify the full FG/Pro installation.
 - pkgbuild real native compile/load probe passed on this workstation.
 - The optional new-library runner invoked the actual installer, detected 236
   ambient third-party packages in R_HOME/library, and stopped at missing Esri
@@ -88,6 +103,7 @@ On R 4.6.0, 2026-12-18:
 Complete live subprocess logs and plan RDS files are under:
 
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-bootstrap-20261218-123214/`
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-binary-20261218-124634/`
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-probe-20261218-121601/`
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-install-20261218-112733/`
 
