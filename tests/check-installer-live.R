@@ -1,6 +1,7 @@
 # Optional maintainer checks, from the toolbox root. Never used by analysts.
 # Rscript --vanilla tests/check-installer-live.R bootstrap|probe|install|install-developer [results-folder]
 args <- commandArgs(trailingOnly = TRUE)
+source("install/Install_FG_R.R")
 mode <- if (length(args)) args[[1L]] else "probe"
 if (!mode %in% c("bootstrap", "probe", "install", "install-developer", "--child")) stop("Unknown mode")
 if (mode != "--child") {
@@ -10,23 +11,28 @@ if (mode != "--child") {
     dir.create(folder, recursive = TRUE, showWarnings = FALSE)
     folder <- normalizePath(folder, winslash = "/", mustWork = TRUE)
     log <- file.path(folder, "subprocess.log")
+    writeLines(character(), log)
     message("Complete subprocess log: ", log)
     result <- tryCatch({
         processx::run(file.path(R.home("bin"), "Rscript.exe"),
                       c("--vanilla", "tests/check-installer-live.R", "--child", mode, folder),
-                      stdout = log, stderr = "2>&1", timeout = 3600)
+                      stdout = "|", stderr_to_stdout = TRUE, timeout = 3600,
+                      stdout_line_callback = function(lines, process)
+                          write(fg_redact_install_text(lines), file = log, append = TRUE))
         TRUE
-    }, error = function(e) {message(conditionMessage(e)); FALSE})
+    }, error = function(e) {message(fg_redact_install_text(conditionMessage(e))); FALSE})
     quit(status = if (result) 0L else 1L)
 }
 
 mode <- args[[2L]]; folder <- args[[3L]]
-source("install/Install_FG_R.R")
 if (mode == "bootstrap") {
     # Exercise the real pak subprocess with fresh caches and an empty target
     # library. This component test does not require or stand in for licensed Pro.
     library <- file.path(folder, "helper-library")
     dir.create(library, showWarnings = FALSE)
+    .libPaths(c(library, .libPaths()))
+    message("pak ", utils::packageVersion("pak"), "; R library search paths: ", length(.libPaths()))
+    fg_install_session_info()
     Sys.setenv(PKG_CACHE_DIR = file.path(folder, "cache"),
                PKG_METADATA_CACHE_DIR = file.path(folder, "metadata-cache"),
                PKG_PACKAGE_CACHE_DIR = file.path(folder, "package-cache"))
@@ -42,10 +48,15 @@ if (mode == "bootstrap") {
         stopifnot(file.exists(file.path(library, "here", "DESCRIPTION")))
         pak::pkg_install("here", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
         pak::pkg_install("here?reinstall", lib = library, dependencies = NA, upgrade = FALSE, ask = FALSE)
+        # Exercise the actual installer helper with the ordinary multi-library
+        # search path: passing that entire vector as pak's target caused #51.
+        source("install/FG_utils.R")
+        fg_check_build_tools()
+        stopifnot(file.exists(file.path(library, "pkgbuild", "DESCRIPTION")))
     })
     stopifnot(isTRUE(getOption("pkg.use_bioconductor")),
               identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "true"))
-    message("PASS: real pak helper install, retry and reinstall with CRAN-only repositories and fresh caches. Component test only.")
+    message("PASS: real pak helper install/retry/reinstall and pkgbuild compile probe with multiple search libraries, a single user target and CRAN-only repositories. Component test only.")
 } else if (mode == "probe") {
     fg_with_install_repositories(fg_cran_repository(), {
     fg_repository_preflight(fg_cran_repository())
@@ -76,11 +87,9 @@ if (mode == "bootstrap") {
     ambient <- utils::installed.packages(lib.loc = .Library)
     ambient <- ambient[is.na(ambient[, "Priority"]) | !ambient[, "Priority"] %in% c("base", "recommended"), , drop = FALSE]
     message("Non-base/recommended packages in R_HOME/library: ", nrow(ambient))
-    if (nrow(ambient)) print(ambient[, c("Package", "Version", "LibPath"), drop = FALSE])
     # The real entry point; no mocked Bridge, build tools or package installer.
     tool_exec(list(FALSE, identical(mode, "install-developer")), list())
-    installed <- utils::installed.packages(lib.loc = library)
-    print(installed[, c("Package", "Version", "LibPath"), drop = FALSE])
+    fg_install_session_info()
     if (nrow(ambient))
         stop("NOT A CLEAN PASS: ambient third-party packages are visible in R_HOME/library. Repeat with vanilla R.")
     message("PASS: actual installer in a clean user library. Licensed Pro execution remains separate.")

@@ -35,8 +35,12 @@ those remaining checks must not be inferred from implementation status.
    report approved source-build prerequisites when a source build is required.
 5. Retain original R warnings/errors in a persistent per-run text log in R's
    standard user-cache directory, while preserving useful Pro Messages output.
-   Print the log location, selected repository, R version, user library and stage.
-   Do not dump environment variables or credentials. A final missing-package
+   Show the actual log location locally in Pro Messages. Shared logs identify
+   the selected public repository, R version, user-library role and stage.
+   Redact local/network paths, workstation/account identities, private addresses,
+   non-public repository URLs and credential-bearing URL/header details before
+   writing text to disk, including native package/build output. Do not inventory
+   OS patches or dump environment variables or credentials. A final missing-package
    message must retain the earlier installation failure context.
 6. Re-running the installer uses R's normal installed-package checks and keeps
    completed installations. Do not delete active lock files or overwrite loaded
@@ -166,6 +170,11 @@ selected FG sources and unchanged report packages. `upgrade = FALSE` prefers
 binaries and limits dependency changes. Pins are checked in the plan and source
 metadata is checked again after installation; legacy Remotes cannot silently
 switch the selected FG sources. pak retains its standard cache across retries.
+Every `pkg_install()` call receives the single default user-library destination
+(`.libPaths()[[1L]]`), including here, pkgbuild and FG installation. Do not pass
+the entire R search-path vector as the install destination: pak versions may
+assign it directly into an installation-plan column. Normal R lookup paths are
+retained; logs describe their roles and write access without exposing paths.
 
 The appended `cran_repository` defaults to `https://cran.rstudio.com`, including
 when old saved calls omit it. Only that repository is selected for this run.
@@ -182,7 +191,15 @@ fallback, system-tool installation or Bridge upgrade is attempted.
 Base-R logging starts before package bootstrap, writes to
 `tools::R_user_dir("FluvialGeomorph", "cache")` and prints the unique run log path
 in Messages and errors. It retains warnings, errors, stages and ordinary R/pak
-output. Plans containing compiled source packages trigger pkgbuild's real compile
+output with sensitive details redacted. Allowlisted diagnostics include the R
+version/platform/architecture, OS family, native libcurl availability, library
+count/roles/write access, and bootstrap/Bridge/FG package versions, library roles
+and loaded namespace status. Valid GitHub commit SHAs are included when present;
+pak information is refreshed after bootstrap. Absolute paths, OS patch/build
+details, host/user identity and environment dumps do not belong in shared logs.
+Native stdout is buffered in memory and redacted before log writes; conditions
+are redacted and flushed as they occur. Plans containing compiled source packages
+trigger pkgbuild's real compile
 probe before FG installation; all-binary plans skip this check. Use R's default
 user library (`R_LIBS_USER`), creating its directory if needed.
 No exact R patch or minor version is required by toolbox policy. Organization

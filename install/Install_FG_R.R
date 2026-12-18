@@ -50,6 +50,80 @@ fg_bridge_preflight <- function() {
     invisible(TRUE)
 }
 
+# Deliberately allowlisted: no OS patch inventory, absolute paths or identities.
+fg_install_package_info <- function(packages) {
+    for (package in packages) {
+        path <- find.package(package, quiet = TRUE)
+        if (!length(path)) {
+            message("Package ", package, ": not installed")
+            next
+        }
+        metadata <- tryCatch(read.dcf(file.path(path, "DESCRIPTION"),
+                                     fields = c("Version", "RemoteSha")),
+                             error = function(e) NULL)
+        library <- dirname(normalizePath(path, winslash = "/", mustWork = FALSE))
+        position <- match(library, .libPaths())
+        location <- if (is.na(position)) "outside current search libraries" else paste("search library", position)
+        message("Package ", package, ": ",
+                if (is.null(metadata)) "metadata unreadable" else metadata[1L, "Version"],
+                "; location: ", location,
+                "; namespace loaded: ", isNamespaceLoaded(package))
+        if (!is.null(metadata) && !is.na(metadata[1L, "RemoteSha"]) &&
+            grepl("^[a-fA-F0-9]{40}$", metadata[1L, "RemoteSha"]))
+            message("  RemoteSha: ", metadata[1L, "RemoteSha"])
+    }
+    invisible(NULL)
+}
+
+fg_install_session_info <- function() {
+    message("R version: ", getRversion())
+    message("R platform: ", R.version$platform, "; architecture: ", R.version$arch)
+    message("OS family: ", .Platform$OS.type)
+    message("Native libcurl available: ", capabilities("libcurl"))
+    message("R library search count: ", length(.libPaths()))
+    for (i in seq_along(.libPaths()))
+        message("Search library ", i, if (i == 1L) " (install target)" else " (lookup only)",
+                "; writable: ", file.access(.libPaths()[[i]], 2L) == 0L)
+    fg_install_package_info(c("pak", "here", "pkgbuild", "arcgisbinding",
+                              "RegionalCurve", "fluvgeo", "fluvgeodata"))
+    invisible(NULL)
+}
+
+fg_redact_install_text <- function(text) {
+    # Apply to native package output as well as our own diagnostics. Public
+    # distribution URLs remain useful, but credentials and URL queries do not.
+    identities <- unique(c(Sys.info()[c("nodename", "user", "login", "effective_user")],
+                           Sys.getenv(c("USERNAME", "COMPUTERNAME", "USERDOMAIN"))))
+    identities <- identities[!is.na(identities) & nchar(identities) >= 3L]
+    vapply(text, function(line) {
+        line <- gsub("(?i)(authorization[[:space:]]*:[[:space:]]*)[^\r\n]+",
+                     "\\1[redacted]", line, perl = TRUE)
+        line <- gsub("(?i)((?:password|passwd|token|api[_-]?key|secret)[[:space:]]*[=:][[:space:]]*)[^[:space:],;]+",
+                     "\\1[redacted]", line, perl = TRUE)
+        urls <- regmatches(line, gregexpr("(?i)https?://[^[:space:]<>\"']+", line, perl = TRUE))[[1L]]
+        safe_urls <- character(length(urls))
+        for (i in seq_along(urls)) {
+            url <- sub("^(https?://)[^/@]+@", "\\1", urls[[i]], perl = TRUE, ignore.case = TRUE)
+            host <- sub("^https?://([^/:?#]+).*", "\\1", url, ignore.case = TRUE)
+            public <- grepl("(^|\\.)(github\\.com|githubusercontent\\.com|r-project\\.org|rstudio\\.com|posit\\.co|r-pkg\\.org|r\\.esri\\.com|bioconductor\\.org|r-lib\\.org)$",
+                            host, ignore.case = TRUE)
+            safe_urls[[i]] <- if (public) sub("[?#].*$", "?[redacted]", url) else "[repository-url]"
+            line <- sub(urls[[i]], paste0("__FG_URL_", i, "__"), line, fixed = TRUE)
+        }
+        line <- gsub("here\\(\\) starts at [^\r\n]+", "here() starts at [toolbox-root]", line, perl = TRUE)
+        line <- gsub("([\"'])(?:[A-Za-z]:[/\\\\]|[/\\\\]{2}|/(?:home|Users|tmp|var|opt|usr|workspace)/)[^\r\n]*?\\1", "\\1[local-path]\\1", line, perl = TRUE)
+        line <- gsub("[A-Za-z]:[/\\\\][^[:space:]\"'<>;,)]*", "[local-path]", line, perl = TRUE)
+        line <- gsub("[/\\\\]{2}[A-Za-z0-9_.-]+[/\\\\][^[:space:]\"'<>;,)]*", "[network-path]", line, perl = TRUE)
+        line <- gsub("(?<![A-Za-z0-9])/(?:home|Users|tmp|var|opt|usr|workspace)/[^[:space:]\"'<>;,)]*", "[local-path]", line, perl = TRUE)
+        line <- gsub("\\b(?:10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}|192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3})\\b", "[private-address]", line, perl = TRUE)
+        for (i in seq_along(safe_urls))
+            line <- sub(paste0("__FG_URL_", i, "__"), safe_urls[[i]], line, fixed = TRUE)
+        for (identity in identities)
+            line <- gsub(paste0("(?i)\\b\\Q", identity, "\\E\\b"), "[identity]", line, perl = TRUE)
+        line
+    }, character(1), USE.NAMES = FALSE)
+}
+
 fg_install_log <- function(code) {
     directory <- tools::R_user_dir("FluvialGeomorph", "cache")
     dir.create(directory, recursive = TRUE, showWarnings = FALSE)
@@ -58,18 +132,34 @@ fg_install_log <- function(code) {
     log <- file(path, "at")
     on.exit(close(log), add = TRUE)
     message("Installer log: ", path)
-    writeLines(paste("Installer log:", path), log)
-    sink(log, split = TRUE)
-    on.exit(sink(), add = TRUE, after = FALSE)
-    append_condition <- function(c) {
+    writeLines(paste("Installer log file:", basename(path)), log)
+    # Native stdout stays in memory until filtered; raw paths/credentials are
+    # never written to the shareable log. Flush at each condition and on exit.
+    output <- textConnection(NULL, "w")
+    cursor <- 0L
+    drain_output <- function() {
+        lines <- textConnectionValue(output)
+        if (length(lines) > cursor) {
+            writeLines(fg_redact_install_text(lines[seq.int(cursor + 1L, length(lines))]), log)
+            cursor <<- length(lines)
+        }
         flush(log)
-        # A separate append connection avoids teeing the condition into Pro
-        # twice; the original condition still reaches its normal handler.
-        cat(class(c)[[1L]], ": ", conditionMessage(c), "\n", file = path, append = TRUE, sep = "")
+    }
+    sink(output, split = TRUE)
+    on.exit({
+        sink()
+        cat("\n", file = output)
+        drain_output()
+        close(output)
+    }, add = TRUE, after = FALSE)
+    append_condition <- function(c) {
+        drain_output()
+        writeLines(fg_redact_install_text(paste0(class(c)[[1L]], ": ", conditionMessage(c))), log)
+        flush(log)
     }
     tryCatch(withCallingHandlers(force(code), message = append_condition,
                                 warning = append_condition, error = append_condition),
-        error = function(e) stop(conditionMessage(e), "\nInstaller log: ", path, call. = FALSE))
+        error = function(e) stop(fg_redact_install_text(conditionMessage(e)), "\nInstaller log: ", path, call. = FALSE))
 }
 
 # pak adds Bioconductor by default, independently of options(repos). Keep every
@@ -104,17 +194,19 @@ tool_exec <- function(in_params, out_params) {
             user_library <- path.expand(user_library[[1L]])
             dir.create(user_library, recursive = TRUE, showWarnings = FALSE)
             if (!dir.exists(user_library) || file.access(user_library, 2L) != 0L)
-                stop("Default R user library is not writable: ", user_library, call. = FALSE)
+                stop("Default R user library is not writable: '", user_library, "'", call. = FALSE)
             .libPaths(c(user_library, .libPaths()))
-            message("User library: ", .libPaths()[[1L]])
+            message("User library: search library 1 (default R user library)")
+            fg_install_session_info()
             stage("Esri Bridge prerequisite")
             fg_bridge_preflight()
             stage("repository preflight")
             fg_repository_preflight(repository)
             stage("released pak binary bootstrap")
             fg_bootstrap_pak(.libPaths()[[1L]])
+            fg_install_package_info("pak")
             stage("installer helper dependencies")
-            pak::pkg_install("here", lib = .libPaths(), dependencies = NA, upgrade = FALSE, ask = FALSE)
+            pak::pkg_install("here", lib = .libPaths()[[1L]], dependencies = NA, upgrade = FALSE, ask = FALSE)
             here::i_am("install/Install_FG_R.R")
             source(here::here("install", "FG_utils.R"), local = environment())
             reinstall <- length(in_params) > 0L && isTRUE(in_params[[1L]])

@@ -28,6 +28,15 @@ recorded in the feature, runtime and release-acceptance owners.
   planning/installation, binary preference, bounded reinstall, normal cache/retry.
 - Planned FG pins and installed GitHub identities checked. Developer data remains
   opt-in; Bridge is retained and checked as an Esri prerequisite.
+- All pak install calls receive one default user-library target, rather than the
+  complete R search path. The next issue #51 log failed assigning two library
+  paths to a seven-row pkgbuild plan; the scalar destination avoids that case.
+- Shareable logs record R/package versions, architecture, library roles/write
+  access and loaded status. Local/network paths, identities, private addresses,
+  non-public repository URLs and credentials/URL queries are filtered before
+  disk writes, including native stdout and maintainer subprocess output. OS
+  patch/build details and environment/package-inventory dumps are omitted. The
+  actual log location is shown only locally in Pro Messages.
 - pkgbuild real compile probe before needed compiled-source FG installation;
   no automatic system tools, custom locks/DLL repairs, or fixed R-version gate.
 - Basic R Session Info works before the here/jsonlite/FG stack is installed.
@@ -41,7 +50,7 @@ recorded in the feature, runtime and release-acceptance owners.
 On R 4.6.0, 2026-12-18:
 
 - Focused bootstrap, existing installer diagnostics and rollout-core testthat
-  suites pass: 160 assertions, no skipped checks. Read-only archive validation passes.
+  suites pass: 205 assertions, no skipped checks. Read-only archive validation passes.
 - Python offline suite: 29 passed; updater idempotence passes.
 - Actual Posit source/Windows indexes and all four normal/developer by
   normal/reinstall pak dependency plans pass with exact selected FG refs.
@@ -53,6 +62,16 @@ On R 4.6.0, 2026-12-18:
   A real pak subprocess with fresh caches and an empty helper library reports
   only the selected CRAN repository and passes here installation, repeat run and
   forced reinstall. Inherited enabled Bioconductor settings are restored.
+- The second Pro log passed helper bootstrap and FG planning, then stopped
+  during pkgbuild installation with `replacement has 2 rows, data has 7`.
+  Scalar-target unit coverage models that failure. A fresh-cache real pak 0.11.1
+  subprocess with multiple R search libraries installs pkgbuild and dependencies
+  in the single user-library target, then passes the real native compile probe.
+  Pro's pak version was not in the earlier log; future logs record it. The exact
+  Pro subprocess error is not independently reproduced with local pak 0.11.1.
+- Privacy tests exercise native stdout, warnings/errors, paths containing spaces,
+  UNC paths, private addresses, identities, headers and URL credentials/queries;
+  failure causes and useful public download URLs remain in the saved log.
 - pkgbuild real native compile/load probe passed on this workstation.
 - The optional new-library runner invoked the actual installer, detected 236
   ambient third-party packages in R_HOME/library, and stopped at missing Esri
@@ -68,7 +87,7 @@ On R 4.6.0, 2026-12-18:
 
 Complete live subprocess logs and plan RDS files are under:
 
-- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-bootstrap-20261218-121526/`
+- `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-bootstrap-20261218-123214/`
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-probe-20261218-121601/`
 - `C:/Users/R1Suser/AppData/Local/R/cache/R/FluvialGeomorph/maintainer-install-20261218-112733/`
 

@@ -78,9 +78,13 @@ does not install FG packages or qualify Pro execution.
 fix with the real pak subprocess, fresh package/metadata caches and an empty
 helper library. It verifies that only the selected CRAN repository is active,
 then installs, retries and reinstalls here and its required dependency. It also
-checks that an inherited enabled Bioconductor setting is restored afterward.
-This component test has no Bridge dependency and does not qualify a complete FG
-installation. Like the other live checks, it retains a complete subprocess log.
+exercises the actual pkgbuild helper install and real compile probe with multiple
+R search libraries and a single user-library target, and checks that an inherited
+enabled Bioconductor setting is restored afterward. This component test requires
+approved build tools but has no Bridge dependency and does not qualify a complete FG
+installation. Like the other live checks, it retains a subprocess log using the
+installer's privacy filter before text is written to disk. Ambient-package
+detection records a count, not the workstation's unrelated package inventory.
 
 `Rscript --vanilla tests/check-installer-live.R install` runs the real installer
 in a new user library in a fresh child process. Use `install-developer` only when

@@ -12,6 +12,11 @@ installation and dependency handling to R/pak. It uses R's default user
 library from `R_LIBS_USER`, creating that directory if necessary so Pro can install
 without an interactive library-creation prompt. R supplies the path and its
 normal R-version-specific directory naming.
+All pak installation calls receive that one user-library destination, rather
+than the complete `.libPaths()` search vector. The remaining R search paths are
+retained for normal package loading; they are not additional install targets.
+This avoids the installation-plan library-column error reported during pkgbuild
+setup in issue #51.
 
 The installer makes no persistent system environment or registry changes and
 adds that default user library to the current session with `.libPaths()`.
@@ -60,7 +65,15 @@ See
 Before installing anything, the selected R reads the repository source and
 Windows binary indexes. Original warnings/errors and R/pak output are retained
 in a unique text log under `tools::R_user_dir("FluvialGeomorph", "cache")`;
-Messages gives its path, repository, R version, user library and stages. Native
+Pro Messages gives the actual local log location. Shareable logs record the
+public repository, R version/platform/architecture, OS family, libcurl availability,
+library count/roles/write access, and package versions/library roles/loaded status
+for pak, here, pkgbuild, the Bridge and FG packages. Valid RemoteSha fields are
+included when present, with pak details refreshed after bootstrap. OS patch/build
+details, absolute paths and machine/account identities are omitted. Both native
+stdout and condition text are redacted before disk writes: local/network paths,
+private addresses, non-public repository URLs, credentials and URL queries are
+filtered. Environment variables are not dumped. Native
 timeout is printed and unchanged. Missing pak binaries stop with the documented
 stable r-lib binary repository as an explicit support option, never a fallback.
 

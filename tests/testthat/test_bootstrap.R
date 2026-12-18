@@ -98,7 +98,8 @@ test_that("tool preserves inputs/outputs, scopes repository and logs original fa
     }
     env$source <- function(...) NULL
     env$install_fluvgeo_packages <- function(force, developer_tests) flags[[length(flags)+1L]] <<- c(force, developer_tests)
-    local_mocked_bindings(pkg_install = function(...) {
+    local_mocked_bindings(pkg_install = function(pkg, lib, ...) {
+        expect_identical(lib, .libPaths()[[1L]])
         expect_false(getOption("pkg.use_bioconductor"))
         expect_identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "false")
         TRUE
@@ -120,6 +121,8 @@ test_that("tool preserves inputs/outputs, scopes repository and logs original fa
     log <- paste(readLines(path), collapse = "\n")
     expect_match(log, "original proxy download failure")
     expect_match(log, "Stage: repository preflight")
+    expect_match(log, "R platform:", fixed = TRUE)
+    expect_match(log, "Package pak:", fixed = TRUE)
     expect_match(log, "repository failed")
     expect_true(file.exists(path))
     expect_identical(getOption("repos"), original)
@@ -157,7 +160,7 @@ test_that("joint pak plan retains FG pins, binary preference and bounded reinsta
         expect_identical(call[[1L]][seq_along(refs)], if (force) paste0(unname(refs), "?reinstall") else unname(refs))
         expect_true(all(c("pander", "rmarkdown", "maptiles") %in% call[[1L]]))
         expect_false(call$upgrade); expect_false(call$ask); expect_identical(call$dependencies, NA)
-        expect_identical(call$lib, .libPaths())
+        expect_identical(call$lib, .libPaths()[[1L]])
     }
     expect_identical(checks, 4L)
     refs <- .fg_refs()
@@ -197,4 +200,78 @@ test_that("missing build tools fails a real compile check before FG installation
     expect_error(.bootstrap()$fg_cran_repository(NA_character_), "single HTTPS")
     bridge <- .bootstrap(); bridge$requireNamespace <- function(...) FALSE
     expect_error(bridge$fg_bridge_preflight(), "install-from-file")
+})
+
+test_that("helper installation passes one user target with multiple R search libraries", {
+    local_mocked_bindings(i_am = function(...) NULL, here = function(...) file.path(.bootstrap_root, ...), .package = "here")
+    target <- withr::local_tempdir()
+    withr::local_libpaths(c(target, .libPaths()))
+    expect_gt(length(.libPaths()), 1L)
+    env <- .fg_utils()
+    env$loadNamespace <- function(...) TRUE
+    local_mocked_bindings(pkg_install = function(pkg, lib, ...) {
+        expect_identical(pkg, "pkgbuild")
+        expect_identical(lib, normalizePath(target, winslash = "/"))
+        # Model pak versions that assign lib directly into a seven-row plan.
+        plan <- data.frame(package = letters[1:7])
+        plan$library <- lib
+        expect_true(all(plan$library == lib))
+        TRUE
+    }, .package = "pak")
+    expect_true(env$install_needed_packages("pkgbuild"))
+    local_mocked_bindings(pkg_install = function(...) stop("original helper installation failure"), .package = "pak")
+    expect_error(env$install_needed_packages("pkgbuild"), "original helper installation failure")
+})
+
+test_that("installer diagnostics include runtime/library details without identity or environment dumps", {
+    env <- .bootstrap()
+    withr::local_envvar(FG_TEST_SECRET = "do-not-print-environment-secret")
+    env$Sys.info <- function() c(sysname = "Windows", release = "do-not-print-os-release", version = "do-not-print-os-build",
+                                machine = "test-machine", nodename = "do-not-print-host",
+                                user = "do-not-print-user")
+    messages <- character()
+    withCallingHandlers(env$fg_install_session_info(), message = function(m) {
+        messages <<- c(messages, conditionMessage(m))
+        invokeRestart("muffleMessage")
+    })
+    output <- paste(messages, collapse = "\n")
+    for (field in c("R version:", "R platform:", "architecture:",
+                    "OS family:", "Native libcurl available:", "R library search count:",
+                    "writable:", "Package pak:", "namespace loaded:"))
+        expect_match(output, field, fixed = TRUE)
+    expect_false(grepl("do-not-print", output, fixed = TRUE))
+    env$find.package <- function(...) character()
+    expect_message(env$fg_install_package_info("missing-helper"), "not installed")
+    env$find.package <- function(...) tempdir()
+    env$read.dcf <- function(...) stop("corrupt metadata")
+    expect_message(env$fg_install_package_info("corrupt-helper"), "metadata unreadable")
+})
+
+test_that("shareable logs filter native stdout and conditions before writing to disk", {
+    env <- .bootstrap()
+    withr::local_envvar(c(USERNAME = "share-user", COMPUTERNAME = "share-host", USERDOMAIN = "share-domain"))
+    err <- suppressWarnings(tryCatch(env$fg_install_log({
+        cat("compiler -IC:/Users/share-user/include/foo.h failed\n")
+        cat("command 'C:\\Program Files\\Private Tools\\tool.exe'\n")
+        cat("network \\\\share-host\\private\\foo and /home/share-user/private/foo\n")
+        message("here() starts at C:/Users/share-user/Private Workspace/Restricted Project")
+        message("connection to 10.11.12.13 failed")
+        message("share-user on share-host in share-domain")
+        message("Authorization: Bearer private-credential")
+        warning("download https://user:private-password@cran.rstudio.com/src/contrib/file?token=private-token failed with HTTP 403")
+        message("mirror https://mirror.internal.example/private?secret=private-secret unavailable")
+        stop("compile failed in 'C:/Users/share-user/Private Workspace/foo.c'")
+    }), error = identity))
+    path <- sub(".*Installer log: ", "", conditionMessage(err))
+    log <- paste(readLines(path), collapse = "\n")
+    for (private in c("share-user", "share-host", "share-domain", "private-credential",
+                       "private-password", "private-token", "private-secret", "mirror.internal.example",
+                       "Private Workspace", "Private Tools", "Restricted Project", "10.11.12.13", "C:/", "C:\\", "/home/"))
+        expect_false(grepl(private, log, fixed = TRUE), info = private)
+    expect_false(grepl(path, log, fixed = TRUE))
+    expect_match(log, "https://cran.rstudio.com/src/contrib/file", fixed = TRUE)
+    expect_match(log, "HTTP 403", fixed = TRUE)
+    expect_match(log, "compile failed", fixed = TRUE)
+    expect_match(log, "[local-path]", fixed = TRUE)
+    expect_identical(sink.number(), 0L)
 })

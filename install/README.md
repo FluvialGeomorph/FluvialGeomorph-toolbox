@@ -51,6 +51,8 @@ Source: [Esri Bridge installation](https://developers.arcgis.com/r-bridge/instal
 Packages go into R's default user library (`R_LIBS_USER`); its directory is
 created if needed. No administrator installation is required. R determines the
 path for the installed R version.
+pak is given this single destination; other R library search paths remain
+available for normal package loading.
 
 The installer selects the Posit default or your explicit approved override for
 this run, checks its source and Windows binary indexes, and restores previous
@@ -73,9 +75,16 @@ support can review the documented [stable pak binary repository option](https://
 it is never selected automatically.
 
 For failures, retain the complete per-run text log whose location is printed in
-Messages. Logs are in R's standard FluvialGeomorph user-cache directory and
+Messages (the actual local path is not stored in the shared log). Logs are in
+R's standard FluvialGeomorph user-cache directory and
 include the selected repository, R version, library, stages and original warnings
-and errors. The native timeout is printed and left unchanged. Distinguish an
+and errors with sensitive details redacted. They also record R's version/platform/
+architecture, OS family, library count/roles/write access, and relevant package
+versions and loaded status. pak details are refreshed after bootstrap. Local and
+network paths, workstation/account identities, private addresses, credentials,
+URL queries and non-public repository URLs are filtered from native output too.
+OS patch/build details and environment dumps are excluded. The native timeout is printed
+and left unchanged. Distinguish an
 unreadable repository index, an unavailable/incompatible package and a build/load
 failure. Retry after resolving the reported cause; completed installations and
 pak's cache remain available. An approved repository can be entered explicitly;

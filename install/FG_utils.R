@@ -29,7 +29,7 @@ load_packages <- function(need_pkgs) {
 #' @return Installs the requested packages.
 #' 
 install_needed_packages <- function(need_pkgs) {
-    pak::pkg_install(need_pkgs, lib = .libPaths(), dependencies = NA,
+    pak::pkg_install(need_pkgs, lib = .libPaths()[[1L]], dependencies = NA,
                      upgrade = FALSE, ask = FALSE)
     invisible(lapply(need_pkgs, loadNamespace))
     invisible(TRUE)
@@ -71,7 +71,7 @@ install_fluvgeo_packages <- function(force = FALSE, developer_tests = FALSE) {
                             (isTRUE(force) & plan$package %in% packages))
     if (any(native, na.rm = TRUE)) fg_check_build_tools()
     message("Stage: pak package installation")
-    pak::pkg_install(targets, lib = .libPaths(), dependencies = NA,
+    pak::pkg_install(targets, lib = .libPaths()[[1L]], dependencies = NA,
                      upgrade = FALSE, ask = FALSE)
     message("Stage: installed FG source verification and loading")
     for (package in packages) {
