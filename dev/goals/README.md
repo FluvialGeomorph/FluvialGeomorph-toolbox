@@ -1,8 +1,14 @@
 # Goals
 
 Start with [project purpose and rollout boundaries](project-purpose.md).
-The current increment implements the local elevation-report rollout harness, not a general
-toolbox rewrite or resumption of the held backend fixes.
+The owner identified tool-generated diagnostics and issue-driven support as the
+highest-priority improvement on 2026-12-18. The
+[accepted Reports diagnostics contract](../features/tool-diagnostics-and-issue-support.md)
+starts with Level 1 Report and extends only within the Reports toolset after
+pilot verification. Levels and other toolsets are deferred. The broader
+inventory remains background; this does not resume held backend fixes or
+authorize a general toolbox rewrite. The elevation-report rollout harness
+remains the local verification foundation.
 
 Help project experts express and review the written specification that governs
 the work. Tooling supports their authorship; experts retain authority over intent.

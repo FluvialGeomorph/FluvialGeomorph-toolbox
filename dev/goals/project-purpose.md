@@ -37,6 +37,9 @@ the **base** profile; it is not being converted into an R package.
 
 - Implement a bounded local harness and release acceptance checks for the
   elevation-report rollout and its installer/backend boundary.
+- Develop the accepted diagnostics and issue-support pattern first on Level 1
+  Report, then on the Reports toolset only. Defer Levels while its functions
+  evolve through fgstudio/fluvgeo; Graphs and other toolsets are also deferred.
 - Preserve native elevation values and existing feet/NAVD88 defaults. Report
   units and datum text are explicit declarations, not source/datum conversions.
 - Preserve established feature names, field names/case, logical types, units and
@@ -55,6 +58,13 @@ candidate installation and the supported native-unit scenarios. It does not
 promise every historical tool is covered or certify all 52 commits accumulated
 since the prior backend release. Broader release changes require their own review.
 
+The separately accepted diagnostics increment covers the Reports toolset's five
+registered entries, starting with `LevelOneReportb`. A missing source or
+unverified execution copy must be recorded explicitly before claiming full
+coverage. The four-tool elevation test suite does not expand production logging
+scope into the separate Graphs toolset. User guidance and issue-entry support
+are part of the Reports diagnostics work.
+
 New reusable replacement methods belong in `fluvgeo`; existing toolbox-specific
 ArcPy derivations remain supported here until a qualified cutover. This increment
 tests orchestration, definitions, version selection, ArcGIS execution and delivery.
@@ -62,6 +72,27 @@ Accepted FGDB compatibility contracts constrain output assertions. Unresolved
 physical schemas remain unresolved, rather than becoming inferred requirements.
 
 ## Deliverables and acceptance
+
+### Highest-priority capability: Reports diagnostics and issue support
+
+The owner identified this as the project's highest-priority improvement on
+2026-12-18: extend the tool-log -> GitHub issue -> maintainer/agent investigation
+-> identifiable fix -> user retest workflow demonstrated by issue #51 to all
+supported tools over time. On 2026-12-18 the owner accepted the
+[diagnostics contract](../features/tool-diagnostics-and-issue-support.md) with a
+Level 1 Report pilot and implementation restricted to Reports for this phase.
+Verify the logging procedure there, then retain the pattern for later toolsets.
+The owner plans to repoint many Levels tools to functions proved through
+fgstudio in fluvgeo, so their logging overhaul is deferred. Provide advice and
+the accepted simple guidance for users submitting issues. The owner reaffirmed
+the two-computer issue/log/retest workflow at session close and wants it reused.
+The earlier 71-tool audit is
+background, not authorization for an all-tool rollout. This does not resume
+held backend fixes, authorize automated issue posting or change scientific/data
+contracts. Acceptance is recorded; Reports instrumentation remains to be built
+and verified under the accepted contract.
+
+### Existing elevation-rollout deliverables
 
 1. [Current test inventory](../architecture/test-inventory.md) with actual
    entry points, coverage limits and remaining gaps.

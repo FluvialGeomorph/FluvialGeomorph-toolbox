@@ -108,5 +108,8 @@ Bridge. Opt-in `record_test_runtime()` records the packages actually used by eac
 case. Ordinary tools neither write those test records nor alter library paths.
 
 This workstation has no licensed Pro installation. Offline tests verify source,
-archive structure and orchestration; actual toolbox open/run confirmation remains
-required on the target Pro computer.
+archive structure and orchestration. The owner has confirmed successful normal
+and developer-data installation and all twelve registered elevation cases on
+the separate licensed Pro computer. C-stack messages and remaining clean-install,
+recovery and manual checks are distinguished in the
+[release acceptance evidence](../workflows/rollout-release-acceptance.md).

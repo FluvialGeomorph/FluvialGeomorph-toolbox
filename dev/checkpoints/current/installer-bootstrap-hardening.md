@@ -1,7 +1,7 @@
 # Checkpoint: Installer bootstrap hardening
 
 - Updated: 2026-12-18
-- Status: installer and feet/meters Level 1 b verified on Pro; issue #52 repairs ready for retest, clean-install pending
+- Status: installer and all twelve elevation cases verified on Pro; C-stack messages unresolved, clean-install pending
 
 ## Authority and scope
 
@@ -123,9 +123,16 @@ On R 4.6.0, 2026-12-18:
   or custom restart/retry logic. Offline checks: 32 Python tests, 226 focused R
   assertions and 264 wrapper assertions against the selected committed backend
   function definitions; archive checks/idempotence pass. See the release matrix
-  for the old installed-backend limitation and remaining licensed retest.
+  for the old installed-backend limitation and the licensed retest below.
+- The [latest issue #52 log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/52#issuecomment-7855575509)
+  confirms all twelve cases passed after `2108acf`: pytest 4:35, total tool 5:27.
+  Graph timeouts and blank-datum assertion failure did not recur. The owner
+  confirms useful live progress. C-stack errors still appear in the three report
+  cases; their cause/severity remains unresolved despite passing output checks.
+  The accepted Reports diagnostics pilot must preserve that evidence. Do not
+  infer clean-install qualification or an error-free backend from the suite pass.
 - Fresh-library FG installation, explicit reinstall/recovery, approved endpoint
-  override and remaining registered-tool/manual acceptance remain pending. Mocked fault
+  override and ordinary dialog/saved-call manual acceptance remain pending. Mocked fault
   checks, live solver plans and installer success do not substitute for them.
 
 Complete live subprocess logs and plan RDS files are under:
@@ -149,8 +156,14 @@ FG install; pander and original report dependencies/templates remain in place.
   Its held DESCRIPTION/NAMESPACE/R/test edits were not changed or staged. A held
   authorization-test HEAD contains a legacy credential: never print whole diffs.
 - Read `.agents/workstation.md` before R. Resolve Rscript from HKCU registry and
-  run substantial R jobs sequentially. OSGeo4W Python requires its Python312
-  directory as PYTHONHOME for this workstation's offline Python checks.
+  run substantial R jobs sequentially. Use a working Python with pytest for
+  offline checks; the latest checks used Miniforge Python, with pytest in a
+  disposable external test-dependency directory. Do not assume OSGeo4W is present.
+- The installer/test repair increment is complete for the owner's existing
+  licensed workstation; do not repeat that troubleshooting or mark the separate
+  release-qualification gaps as passed. Next priority is implementation of the
+  accepted [Reports diagnostics contract](../../features/tool-diagnostics-and-issue-support.md),
+  beginning with Level 1 Report. Its resume section owns the next task.
 - On a vanilla approved R/Bridge installation, use the optional maintainer
   `tests/check-installer-live.R install` runner (developer fixtures off). Its
   ambient-package check must not be bypassed to claim a clean pass.

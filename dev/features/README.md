@@ -1,5 +1,8 @@
 # Features
 
+- [Tool diagnostics and issue support](tool-diagnostics-and-issue-support.md):
+  accepted highest-priority contract; pilot Level 1 Report, then Reports only.
+  Levels and other toolsets are deferred; implementation/verification pending.
 - [Local rollout harness](rollout-test-harness.md): installation and test
   contract; licensed execution remains a separate verification step.
 

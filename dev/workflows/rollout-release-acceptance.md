@@ -29,8 +29,9 @@ fluvgeo 2026.11.12.9074 at `660b30b15550ef89e7584dd56e4eda7f83090f51`,
 verified RegionalCurve 2026.12.11 at `907d36432c6dedeb17b62c6ca6301af79ecbb21e`,
 then passed selected FG source verification/loading and reported installation
 complete. This confirms the retry on that existing workstation. Fresh-library
-isolation, explicit reinstall/recovery, approved-repository override and the
-remaining registered-tool/manual acceptance checks remain pending. The exact Pro
+isolation, explicit reinstall/recovery, approved-repository override and ordinary
+dialog/saved-call manual checks remain pending; the licensed suite result is
+recorded below. The exact Pro
 product version is not present in this log. The prior filesystem move failure
 did not recur; its specific cause is not established by the successful retry.
 
@@ -74,6 +75,22 @@ held source edits or changing installed packages. Read-only archive checks and
 updater idempotence pass. Only six archive help/resource entries changed; tool
 definitions, defaults, links and unrelated payloads remain unchanged. These
 checks do not qualify licensed execution or resolve the observed C-stack errors.
+
+Licensed retest after `2108acf`, 2026-12-18: the
+[latest issue #52 log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/52#issuecomment-7855575509)
+records **12 passed in 275.94 seconds (4:35)**; total Pro tool time was **5:27**.
+All nine graph cases returned successfully, the blank-datum report case passed,
+and fixture payload checks passed. The owner confirms live progress is much more
+informative. This supersedes the pending retest for those repairs. C-stack error
+messages still appear during all three report cases despite successful GP
+returns and output/runtime assertions. Preserve that unresolved diagnostic
+finding; passing the twelve assertions does not prove an error-free run or a
+known cause. The accepted
+[Reports diagnostics pilot](../features/tool-diagnostics-and-issue-support.md)
+must distinguish that native-error evidence from successful output checks.
+Existing feet/meters visual acceptance remains recorded above. Ordinary dialog
+clearing, saved-call compatibility, fresh-install/recovery checks and broader
+release qualification remain separate acceptance work.
 
 Local execution and licensed testing are separate claims. This workstation cannot
 execute Pro. Known broader backend failures remain on hold and prevent claiming
