@@ -21,6 +21,60 @@ optional for users, while maintainers retain the release checks below.
 | Recovery | Keep prior toolbox/source references and tested package-version inventory; demonstrate reinstalling the prior FG versions and running a representative feet report. Shared dependencies may also require recovery. |
 | Publication | After separate owner authorization, publish immutable paired releases, update source references and test the downloaded toolbox through the normal installer. Never move a published tag. |
 
+Observed installer success, 2026-12-18: the owner's
+[issue #51 success log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850288671)
+records completion in ArcGIS Pro after toolbox `13ef600`, using R 4.5.3 x64,
+pak 0.9.4, arcgisbinding 1.0.1.311 and one pak worker. It built and installed
+fluvgeo 2026.11.12.9074 at `660b30b15550ef89e7584dd56e4eda7f83090f51`,
+verified RegionalCurve 2026.12.11 at `907d36432c6dedeb17b62c6ca6301af79ecbb21e`,
+then passed selected FG source verification/loading and reported installation
+complete. This confirms the retry on that existing workstation. Fresh-library
+isolation, explicit reinstall/recovery, approved-repository override and the
+remaining registered-tool/manual acceptance checks remain pending. The exact Pro
+product version is not present in this log. The prior filesystem move failure
+did not recur; its specific cause is not established by the successful retry.
+
+The [subsequent developer-data install log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850430522)
+also reports successful installation. It built/installed fluvgeodata 2025.04.12
+at `f6bc262bd2e0d5501af7174b476d8fcec5e87d0b` and verified/loaded all three
+selected FG revisions under the same R/pak/Bridge versions.
+
+Licensed report evidence, 2026-12-18: the owner confirms that Level 1 b report
+outputs look correct and elevation labels correctly handle DEMs in feet and
+meters. The [issue #52 test log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/52#issuecomment-7855012345)
+records passing `feet/LevelOneReportb` and `meters/LevelOneReportb` cases, but
+the full suite failed: 2 passed, 10 failed in 3:02:34 (Pro tool elapsed 3:03:03).
+All nine standalone graph cases exceeded their 1200-second worker timeout.
+The blank-datum report generated a DOCX, then failed the worker assertion
+`Actual report settings differ`; its captured output also contains C-stack
+limit errors. Root causes are not established. Python was 3.13.7 with pytest
+8.4.2; the log does not give the Pro product version. Feet/meters Level 1 b
+execution and owner visual review are confirmed; blank-datum behavior and the
+standalone graph suite remain unqualified. Preserve the saved reports, PNGs,
+runtime receipts and logs; a visible output is not a full-suite pass.
+
+Issue #52 repair prepared for retesting: opt-in graph capture no longer prints
+to the interactive device before writing its PNG. That was the shared interactive
+operation in all graph cases; the original logs contain no graph-worker output
+to establish where those workers stalled, so licensed confirmation is required.
+The explicit `NONE` keyword now reaches the R wrapper as a real String and is
+normalized to a blank datum, avoiding ArcPy's empty-argument default semantics.
+Live redacted preparation/case output, case numbers, 30-second elapsed messages
+and partial timeout logs replace end-of-suite-only reporting. Time limits and
+all twelve cases remain required; no restart/retry behavior was added.
+
+Offline verification on 2026-12-18: 32 Python tests and 226 focused R assertions
+passed, including real subprocess streaming/timeout tests and real PNG rendering
+with an interactive device configured to fail. Wrapper checks passed 264
+assertions against function definitions read from committed fluvgeo `660b30b`.
+Calls remain mocked as designed; this workstation's installed backend predates
+the elevation API and its signatures fail the suite. The passing wrapper check
+temporarily supplied the five committed definitions in memory, without loading
+held source edits or changing installed packages. Read-only archive checks and
+updater idempotence pass. Only six archive help/resource entries changed; tool
+definitions, defaults, links and unrelated payloads remain unchanged. These
+checks do not qualify licensed execution or resolve the observed C-stack errors.
+
 Local execution and licensed testing are separate claims. This workstation cannot
 execute Pro. Known broader backend failures remain on hold and prevent claiming
 that a production release is ready; they do not prevent testing this elevation

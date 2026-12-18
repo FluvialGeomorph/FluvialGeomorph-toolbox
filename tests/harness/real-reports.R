@@ -59,7 +59,8 @@ fg_real_case <- function(root, fixture_source, scenario, directory, standard = F
     # PDF intercepts the b report's composite figures and creates a false failure.
     if(tool != "LevelOneReportb") grDevices::pdf(NULL)
     # Only the interactive device is substituted; dataset/backend/report calls
-    # remain real. Bridge tests use actual ArcGIS graphics with no substitution.
+    # remain real. Bridge tests call the registered tools; opt-in graph capture
+    # writes directly to PNG rather than opening an interactive display.
     testthat::with_mocked_bindings(env$tool_exec(args,list()),
        dev.new=function(...)grDevices::pdf(NULL), .package="fluvgeo")
     if (tool == "LevelOneReportb") {

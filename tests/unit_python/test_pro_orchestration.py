@@ -26,15 +26,20 @@ def test_pytest_case_invokes_the_actual_registered_tool_in_a_fresh_worker(tmp_pa
     paths["fixtures"].mkdir()
     write(paths["fixtures"] / "fixtures.json", dict(payloads=[]))
     calls = []
-    def execute(args, **kwargs):
+    def execute(args, log, **kwargs):
         calls.append(args)
         assert args[0] == sys.executable
         assert args[args.index("--scenario") + 1] + "/" + args[args.index("--tool") + 1] == case_id
-        return SimpleNamespace(returncode=0, stdout="", stderr="")
-    monkeypatch.setattr(suite.subprocess, "run", execute)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("completed", encoding="utf-8")
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(suite, "run_logged", execute)
     suite.test_registered_tool(case_id, paths)
     assert len(calls) == 1
-    monkeypatch.setattr(suite.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1, stdout="failed", stderr=""))
+    def failure(args, log, **kwargs):
+        log.write_text("failed", encoding="utf-8")
+        return SimpleNamespace(returncode=1)
+    monkeypatch.setattr(suite, "run_logged", failure)
     with pytest.raises(AssertionError, match="failed"):
         suite.test_registered_tool(case_id, paths)
 
@@ -52,20 +57,24 @@ def test_pro_entry_point_uses_native_pytest_results(tmp_path, monkeypatch, mode)
     (tmp_path / "python.exe").touch()
     monkeypatch.setattr(sys, "exec_prefix", str(tmp_path))
     monkeypatch.setenv("RSTUDIO_PANDOC", "original")
-    def execute(args, **kwargs):
+    def execute(args, log, **kwargs):
         calls.append(args)
+        log.write_text("live output", encoding="utf-8")
+        kwargs["message"]("live output")
         assert kwargs["env"]["R_LIBS"] == session["library_paths"][0]
         if "--vanilla" in args:
             assert args[0] == str(rhome / "bin" / "Rscript.exe")
             write(Path(args[-1]) / "session.json", dict(session, pandoc_directory="auto-discovered"))
             return SimpleNamespace(returncode=1 if mode == "preparation" else 0, stdout="preparation", stderr="")
-        assert args[1:3] == ["-m", "pytest"]
+        assert args[1:4] == ["-u", "-m", "pytest"]
+        assert "-s" in args and "--tb=short" in args
         assert kwargs["env"]["RSTUDIO_PANDOC"] == "auto-discovered"
         result = Path(args[args.index("--junitxml") + 1])
         if mode != "missing-report":
             result.write_text('<testsuites><testsuite tests="12" failures="0" errors="0" skipped="' + ("1" if mode == "skip" else "0") + '"/></testsuites>')
         return SimpleNamespace(returncode=1 if mode == "pytest" else 0, stdout="pytest result", stderr="")
-    monkeypatch.setattr(entry.subprocess, "run", execute)
+    import fg_process
+    monkeypatch.setattr(fg_process, "run_logged", execute)
     if mode == "pass":
         entry.main()
         assert len(calls) == 2 and len(outputs) == 1
@@ -99,5 +108,11 @@ def test_archive_updater_is_idempotent_and_bounded():
     assert installer["params"]["developer_tests"]["value"] == "false"
     assert installer["params"]["developer_tests"]["type"] == "optional"
     assert installer["params"]["reinstall"]["value"] == "false"
+    for tool in ("LevelOneReportb", "LongitudinalProfileCompare", "XSComparePlotL1", "XSMetricsPlotL1"):
+        folder = tool + ".tool/"
+        definition = json.loads(after[folder + "tool.content"])
+        assert definition["params"]["vertical_datum"]["value"] == "NAVD88"
+        key = definition["params"]["vertical_datum"]["description"].removeprefix("$rc:")
+        assert "Enter NONE" in json.loads(after[folder + "tool.content.rc"])["map"][key]
     for tool in ("InstallFGRpackages", "RInstallInfo", "TestElevationReports"):
         assert not any(n.startswith(tool + ".tool/tool.script.execute.") and n.endswith((".R", ".py")) for n in after)

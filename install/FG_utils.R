@@ -244,6 +244,10 @@ level_1_elevation_settings <- function(in_params, legacy_count) {
     if (!is.character(vertical_datum) || length(vertical_datum) != 1L ||
         is.na(vertical_datum))
         stop("Vertical datum must be a single string or blank.", call. = FALSE)
-    fg_record_settings(vert_units, trimws(vertical_datum))
-    list(vert_units = vert_units, vertical_datum = trimws(vertical_datum))
+    vertical_datum <- trimws(vertical_datum)
+    # ArcPy uses ""/None/# to request an optional parameter's default. A real
+    # String keyword is needed to deliberately omit the reference in saved calls.
+    if (toupper(vertical_datum) == "NONE") vertical_datum <- ""
+    fg_record_settings(vert_units, vertical_datum)
+    list(vert_units = vert_units, vertical_datum = vertical_datum)
 }

@@ -25,7 +25,10 @@ are registered in the current `FluvialGeomorph.atbx`:
 The wrapper edits append settings and pass them by name to fluvgeo. Existing
 parameter positions and outputs are retained. The shared utility reads named
 or trailing positional settings; absent settings preserve `ft`/`NAVD88`.
-Supplied blank/NULL datum becomes an omitted label. Missing/blank units use
+Supplied blank/NULL datum becomes an omitted label. The explicit `NONE` datum
+keyword (case-insensitive, trimmed) also omits the label. Use it for ArcPy and
+saved calls: an empty optional GP argument requests the NAVD88 default before
+the wrapper receives it. Missing/blank units use
 `ft`; nonblank units must be exactly `ft` or `m`. Invalid settings fail before
 feature-class reads or report generation. Parameter diagnostics compare the
 existing parameter prefix so the added inputs do not break the old table.
@@ -73,7 +76,7 @@ direction settings, toolsets and validators are preserved.
 | Type / direction | Optional / Input | Optional / Input |
 | Default | `ft` | `NAVD88` |
 | Filter | Value List: `ft`, `m` | None; allow blank and free text |
-| Help | Native units of project DEM and sampled elevations; match dimensions input units. No source-value conversion. | Elevation reference label only. Clear to omit an unknown datum; no datum transformation. |
+| Help | Native units of project DEM and sampled elevations; match dimensions input units. No source-value conversion. | Elevation reference label only. Enter NONE to omit an unknown datum, including in saved calls; no datum transformation. |
 
 The archive uses external report scripts and appended optional settings.
 `tests/check-level-1-atbx.R` validates definitions read-only. The
@@ -121,17 +124,22 @@ On the licensed workstation, smoke-test all four updated tools:
    independent remote overview while its rendering defect is on hold.
 2. Correctly derived native-metre inputs: select `m` and an accurate reference;
    raw elevations stay native and the metrics elevation facets agree in metres.
-3. Clear the datum: output must omit NAVD88. Confirm the Bridge passes the empty
-   input, rather than restoring the UI default. Test a custom datum containing
-   spaces as well.
+3. Enter `NONE` for the datum: output must omit NAVD88. The automated blank case
+   uses this explicit keyword. Separately test clearing the ordinary dialog and
+   record whether Pro restores its default. Test a custom datum containing spaces.
 4. Existing saved calls/models with the new optional arguments omitted: retain
    feet/NAVD88 behavior. Confirm the selected ArcGIS R runtime loads the patched
    installed package.
 
 The source and archive work can be reviewed here. Offline verification proves
 the intended edits and preserved unrelated payloads; it cannot prove ArcGIS Pro
-opens/executes the toolbox. Licensed open/run confirmation remains the acceptance
-step. Readable JSON alone does not establish full format/runtime compatibility.
+opens/executes the toolbox. Licensed confirmation is partial: the owner's
+2026-12-18 [issue #52 run](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/52#issuecomment-7855012345)
+passed the feet/meters Level 1 b cases, and the owner visually confirmed correct
+elevation labels. Nine graph cases timed out and the blank-datum report failed
+its actual-settings assertion; full-suite acceptance remains open. See the
+[release matrix](rollout-release-acceptance.md) for details. Readable JSON alone
+does not establish full format/runtime compatibility.
 
 Offline wrapper evidence: **217 assertions passed, zero failures/errors/skips**.
 The read-only archive verifier also checks installer/diagnostic external links.

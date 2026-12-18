@@ -11,7 +11,10 @@ If **R Session Info** works, Bridge setup is complete.
    checked; leave **reinstall** unchecked.
 3. Restart Pro normally.
 4. Run **Install > Test Elevation Reports (Developer)**. The results folder is optional.
-5. Watch **Messages**. A successful run reports **PASS: all 12 tool/scenario cases**.
+5. Watch **Messages** for case numbers, tool stages and elapsed-time messages
+   every 30 seconds while a child is quiet. A successful run reports
+   **PASS: all 12 tool/scenario cases**. Each case has a 20-minute limit;
+   these limits are safeguards, not expected runtimes.
 6. Open the generated Word reports and PNGs. Then check an existing project with
    the new settings left at their defaults.
 
@@ -31,8 +34,20 @@ never installs or updates packages. The existing Pro Python environment supplies
 pytest. A failed preparation or case is reported as a failure;
 missing Pro/licensing cannot count as a pass.
 
+Graph cases save directly to `plot.png` without opening transient graphics
+windows. Ordinary graph tools still display their plots normally. The automated
+blank-datum case passes the explicit `NONE` keyword: ArcPy treats `""`, `None`
+and `"#"` as requests for an optional parameter's default. You can also enter
+`NONE` in the normal datum field to omit an unknown reference; the old default
+remains NAVD88. Verify ordinary dialog clearing separately.
+
 Results include `preparation.log`, `session.json`, `test-results.xml`, and
 per-case logs, runtime records, DOCX/PNG outputs. The tool prints their location.
+Preparation, pytest and case logs are flushed as output arrives, including
+partial output and timeout context when a child fails. A datum mismatch includes
+expected and actual settings. The first `Results:` message identifies the run
+folder; preserve it outside Pro's scratch folder when needed. Review copies of
+completed Word reports while a run is active to avoid locking its output files.
 Keep the whole result folder when reporting a problem. Figures and representative
 values still need human review; execution is not scientific certification.
 Also confirm the datum can be cleared in the normal tool dialog and an existing

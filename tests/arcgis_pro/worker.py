@@ -13,7 +13,8 @@ def main():
     for name in ("toolbox", "expected", "fixtures", "output", "scenario", "tool"): p.add_argument("--" + name, required=True)
     a = p.parse_args()
     root, output = Path(a.toolbox).resolve(), Path(a.output).resolve()
-    output.mkdir(parents=True, exist_ok=False)
+    # The parent creates this case directory to start execution.log before us.
+    output.mkdir(parents=True, exist_ok=True)
     case_id = f"{a.scenario}/{a.tool}"
     (output / ".fg-case").write_text(case_id, encoding="utf-8")
     receipt = output / "runtime.json"
@@ -23,15 +24,25 @@ def main():
     arcpy.env.workspace = str(output)
     toolbox = arcpy.ImportToolbox(str(root / "FluvialGeomorph.atbx"), "fg_rollout")
     args, unit, datum, fixture = case_parameters(a.fixtures, a.scenario, a.tool, output)
-    getattr(toolbox, a.tool)(**args)
+    print(f"{case_id}: calling registered tool; units={unit}, datum={datum!r}", flush=True)
+    try:
+        result = getattr(toolbox, a.tool)(**args)
+        print(result.getMessages(), flush=True)
+    except Exception:
+        print(arcpy.GetMessages(), flush=True)
+        raise
+    print(f"{case_id}: tool returned; checking runtime and saved outputs", flush=True)
     runtime = read(receipt)
     verify_runtime(runtime, read(a.expected), case_id)
     if a.tool == "LevelOneReportb":
-        assert runtime["vert_units"] == unit and runtime["vertical_datum"] == datum, "Actual report settings differ"
+        assert runtime["vert_units"] == unit and runtime["vertical_datum"] == datum, (
+            f"Actual report settings differ: expected {(unit, datum)!r}, "
+            f"received {(runtime.get('vert_units'), runtime.get('vertical_datum'))!r}")
         verify_docx(output / "Cole_Creek_R1_level_1_report_b.docx")
     else:
         verify_plot(runtime, fixture, a.tool, unit, datum, output)
     arcpy.management.ClearWorkspaceCache()
+    print(f"{case_id}: verification complete", flush=True)
 
 if __name__ == "__main__":
     try: main()

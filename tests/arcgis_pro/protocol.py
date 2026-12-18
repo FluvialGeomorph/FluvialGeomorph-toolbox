@@ -107,5 +107,7 @@ def case_parameters(fixtures, scenario, tool, output):
             args[f"survey_name_{i}"] = y
             if tool != "XSComparePlotL1": args[f"flowline_points_{i}"] = fc(y, "flowline_points")
             if tool != "LongitudinalProfileCompare": args[f"xs_points_{i}"] = fc(y, "xs_50_points")
-    if scenario != "feet": args.update(vert_units=unit, vertical_datum=datum)
+    # An empty optional GP argument requests its default, rather than clearing
+    # NAVD88. NONE is an explicit String understood by the R wrapper.
+    if scenario != "feet": args.update(vert_units=unit, vertical_datum=datum or "NONE")
     return args, unit, datum, f

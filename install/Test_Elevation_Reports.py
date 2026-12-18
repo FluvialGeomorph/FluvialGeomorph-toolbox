@@ -12,7 +12,8 @@ def main():
     import arcpy
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "tests" / "arcgis_pro"))
-    from protocol import write, read, redact
+    from protocol import write, read
+    from fg_process import run_logged
     destination = arcpy.GetParameterAsText(0) or arcpy.env.scratchFolder
     output = Path(destination) / ("FG elevation tests " + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     output.mkdir(parents=True, exist_ok=False)
@@ -25,15 +26,13 @@ def main():
                        R_LIBS_USER=os.pathsep.join(session["library_paths"]), PYTHONDONTWRITEBYTECODE="1")
     arcpy.AddMessage("Preparing disposable feet/metre fixtures with R " + session["r_version"] + "...")
     try:
-        run = subprocess.run([str(rscript), "--vanilla", str(root / "tests" / "prepare-pro-tests.R"),
+        run = run_logged([str(rscript), "--vanilla", str(root / "tests" / "prepare-pro-tests.R"),
                               str(root), str(output / "pro-session.json"), str(output)],
-                             cwd=str(root), capture_output=True, text=True, env=environment, timeout=1800)
+                             output / "preparation.log", cwd=root, env=environment, timeout=1800,
+                             message=arcpy.AddMessage, label="Fixture preparation")
     except subprocess.TimeoutExpired as error:
         raise RuntimeError("Test data preparation exceeded 30 minutes. Results: " + str(output)) from error
-    log = redact(run.stdout + run.stderr)
-    (output / "preparation.log").write_text(log, encoding="utf-8")
     if run.returncode:
-        arcpy.AddError(log)
         raise RuntimeError("Test preparation failed. See " + str(output / "preparation.log"))
     prepared = read(output / "session.json")
     python = Path(sys.exec_prefix) / "python.exe"
@@ -42,15 +41,14 @@ def main():
     environment.update(RSTUDIO_PANDOC=prepared["pandoc_directory"],
                        PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="")
     result = output / "test-results.xml"
-    arcpy.AddMessage("Running 12 cases with pytest. Reports and maps may take several minutes.")
-    run = subprocess.run([str(python), "-m", "pytest", "-p", "no:cacheprovider",
+    arcpy.AddMessage("Running 12 cases sequentially; each has a 20-minute limit. Live output follows.")
+    run = run_logged([str(python), "-u", "-m", "pytest", "-p", "no:cacheprovider",
         str(root / "tests/arcgis_pro/test_level_1_tools.py"), "--fg-toolbox", str(root),
         "--fg-output", str(output / "licensed"), "--fg-fixtures", str(output / "fixtures"),
-        "--fg-expected", str(output / "session.json"), "--junitxml", str(result), "-v"],
-        cwd=str(root), capture_output=True, text=True, env=environment, timeout=15000)
-    log = redact(run.stdout + run.stderr)
-    (output / "pytest.log").write_text(log, encoding="utf-8")
-    arcpy.AddMessage(log)
+        "--fg-expected", str(output / "session.json"), "--junitxml", str(result),
+        "-v", "-s", "--tb=short"], output / "pytest.log",
+        cwd=root, env=environment, timeout=15000, message=arcpy.AddMessage,
+        label="Elevation suite")
     arcpy.SetParameterAsText(1, str(result))
     if run.returncode or not result.exists():
         raise RuntimeError("Elevation tests did not pass. See " + str(result))

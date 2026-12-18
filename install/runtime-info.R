@@ -35,9 +35,14 @@ fg_record_settings <- function(vert_units, vertical_datum) {
     invisible(NULL)
 }
 fg_print_plot <- function(plot) {
-    print(plot)
     receipt <- Sys.getenv("FG_ROLLOUT_RECEIPT", unset = "")
-    if (!nzchar(receipt)) return(invisible(plot))
+    if (!nzchar(receipt)) {
+        print(plot)
+        return(invisible(plot))
+    }
+    # Unattended Bridge workers must not open an interactive graphics device.
+    # ggsave below renders the actual plot directly to the persistent PNG.
+    message("Test capture: rendering graph directly to plot.png")
     record_test_runtime()
     if (!inherits(plot, "ggplot")) stop("Expected a real plot for graph acceptance.", call. = FALSE)
     x <- jsonlite::fromJSON(receipt, simplifyVector = FALSE)
@@ -58,5 +63,6 @@ fg_print_plot <- function(plot) {
                    device = grDevices::png, type = "cairo")
     x$image_sha256 <- digest::digest(file = image, algo = "sha256", serialize = FALSE)
     jsonlite::write_json(x, receipt, auto_unbox = TRUE, pretty = TRUE, null = "null", digits = NA)
+    message("Test capture: graph and runtime receipt saved")
     invisible(plot)
 }

@@ -232,6 +232,21 @@ publication remain separately authorized work.
 
 ## Optional developer verification contract
 
+Issue #52 follow-up, owner-authorized 2026-12-18: repair the unattended graph
+timeouts and explicit blank-datum case, provide live preparation/case/stage
+messages with elapsed time, and commit/push for licensed retesting. Preserve
+the twelve-case assertions and existing time limits; do not hide failures by
+extending timeouts. Capture test graphs directly through R's PNG device without
+opening the interactive display; ordinary analyst printing stays unchanged.
+Accept the explicit `NONE` datum keyword as an omitted label, retaining old
+NAVD88 defaults. ArcPy treats an empty optional string as a default request,
+so automated blank cases must pass `NONE` and verify the resulting empty label.
+Stream redacted child stdout/stderr into durable logs and Pro Messages, including
+quiet-period elapsed messages and partial logs on timeout. Use standard Python
+subprocess/pytest and R graphics facilities, with no restart/retry machinery.
+This authorizes this test-tool repair, not the proposed all-tool rollout or
+held backend work. Licensed retesting remains required to confirm the diagnosis.
+
 Test Elevation Reports (Developer) has an optional output-folder input and derived results
 file. It discovers Pro's actual R/libraries through R Session Info's additive
 derived output, prepares test-only data, and invokes four registered tools across

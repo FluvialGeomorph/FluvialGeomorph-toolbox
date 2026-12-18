@@ -1,11 +1,11 @@
 """Licensed integration cases; pytest owns test selection and result reporting."""
 from pathlib import Path
-import subprocess
 import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
-from protocol import CASE_IDS, read, sha, redact
+from protocol import CASE_IDS, read, sha
+from fg_process import run_logged
 
 
 @pytest.mark.arcgis_pro
@@ -17,12 +17,13 @@ def test_registered_tool(case_id, fg_paths):
             "--toolbox", str(fg_paths["toolbox"]), "--expected", str(fg_paths["expected"]),
             "--fixtures", str(fg_paths["fixtures"]), "--output", str(output),
             "--scenario", scenario, "--tool", tool]
-    result = subprocess.run(args, capture_output=True, text=True, timeout=1200,
-                            cwd=str(fg_paths["toolbox"]))
-    message = redact(result.stdout + result.stderr)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "execution.log").write_text(message, encoding="utf-8")
-    assert result.returncode == 0, message
+    index = CASE_IDS.index(case_id) + 1
+    log = output / "execution.log"
+    result = run_logged(args, log, timeout=1200, cwd=fg_paths["toolbox"],
+                        label=f"Case {index}/12 {case_id}",
+                        message=lambda text: print(text, flush=True))
+    assert result.returncode == 0, log.read_text(encoding="utf-8")
     fixtures = fg_paths["fixtures"]
     for entry in read(fixtures / "fixtures.json")["payloads"]:
         assert sha(fixtures / entry["path"]) == entry["sha256"], "Test fixture input changed"
+    print(f"PASS case {index}/12 {case_id}; fixture inputs unchanged", flush=True)

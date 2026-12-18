@@ -1,7 +1,7 @@
 # Checkpoint: Installer bootstrap hardening
 
 - Updated: 2026-12-18
-- Status: implemented for Pro testing; clean-install and licensed Pro acceptance pending
+- Status: installer and feet/meters Level 1 b verified on Pro; issue #52 repairs ready for retest, clean-install pending
 
 ## Authority and scope
 
@@ -77,12 +77,13 @@ On R 4.6.0, 2026-12-18:
 - Privacy tests exercise native stdout, warnings/errors, paths containing spaces,
   UNC paths, private addresses, identities, headers and URL credentials/queries;
   failure causes and useful public download URLs remain in the saved log.
-- The latest Pro log (R 4.5.3/pak 0.9.4) passed the compiler probe and installed
+- The preceding Pro log (R 4.5.3/pak 0.9.4) passed the compiler probe and installed
   most requested packages, then failed in native binary staging with "Unable to
   move package"; sf was the last active install. Entire source/destination paths
   had been redacted, obscuring evidence. Preserve their useful structure and
-  record pak's structured package/cause fields. The filesystem root cause and
-  whether one-worker installation resolves it on Pro remain unverified.
+  record pak's structured package/cause fields. The specific filesystem root
+  cause remains unverified. A subsequent one-worker
+  Pro run completed successfully; see the recorded acceptance evidence below.
 - Native binary component test: R 4.6.0, released CRAN pak 0.11.2, one worker,
   fresh disposable library: sf 1.1-4 installation and pak-requested explicit
   reinstallation pass with standard cache reuse. This does not reproduce the
@@ -96,9 +97,36 @@ On R 4.6.0, 2026-12-18:
   elevation API is old. A clean `git archive` of the selected fluvgeo commit was
   used instead of held source edits; package loading then stopped at missing
   `centerline`. No held backend fixes were resumed to bypass these prerequisites.
-- Successful licensed Pro execution, full fresh/repeated FG installation, and actual FG
-  reinstall/recovery remain unverified. Mocked fault checks and live solver plans
-  do not substitute for those checks.
+- The owner confirmed successful Pro installation in the
+  [latest issue #51 log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850288671):
+  R 4.5.3 x64, pak 0.9.4, arcgisbinding 1.0.1.311, one pak worker. The log shows
+  fluvgeo 2026.11.12.9074 built/installed at the selected `660b30b` commit,
+  RegionalCurve 2026.12.11 verified at `907d364`, selected FG namespaces loaded,
+  and "Installation completed." Developer data was excluded. This was a retry
+  on an existing workstation, not a clean-library qualification. The Pro product
+  version is not in the log. The previous move failure did not recur; causality
+  is not proven. Full details are owned by the release acceptance matrix.
+- Developer-data installation also completed successfully in the
+  [next issue #51 log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850430522):
+  fluvgeodata 2025.04.12 at the selected `f6bc262` revision, with all three FG
+  packages verified/loaded.
+- The [issue #52 result](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/52#issuecomment-7855012345)
+  records 2 passed and 10 failed in 3:02:34. Feet/meters Level 1 b cases passed;
+  the owner confirms correct-looking outputs and native-unit elevation labels.
+  Nine graph cases timed out at 1200 seconds each. The blank-datum report failed
+  `Actual report settings differ` after generating a DOCX; C-stack limit errors
+  also appear. Causes remain unverified. See the release matrix for acceptance
+  boundaries. Lack of live progress concealed these failures during execution.
+- Issue #52 follow-up removes interactive printing from opt-in graph capture,
+  adds an explicit `NONE` datum keyword and streams redacted child output with
+  case numbers/elapsed messages and partial timeout logs. No increased timeouts
+  or custom restart/retry logic. Offline checks: 32 Python tests, 226 focused R
+  assertions and 264 wrapper assertions against the selected committed backend
+  function definitions; archive checks/idempotence pass. See the release matrix
+  for the old installed-backend limitation and remaining licensed retest.
+- Fresh-library FG installation, explicit reinstall/recovery, approved endpoint
+  override and remaining registered-tool/manual acceptance remain pending. Mocked fault
+  checks, live solver plans and installer success do not substitute for them.
 
 Complete live subprocess logs and plan RDS files are under:
 

@@ -1,4 +1,4 @@
-"""Maintain the three Install tools' ZIP/JSON definitions; no ArcGIS dependency.
+"""Maintain Install definitions and Level 1 datum help; no ArcGIS dependency.
 
 Run with --apply to replace the archive. Other entry payloads remain unchanged.
 """
@@ -76,6 +76,24 @@ def update_payloads(payloads):
     if name not in tools:
         tools.append(name)
     put("toolbox.content", definition)
+    # Keep parameter order/defaults and external execution links unchanged.
+    datum_help = ("Project elevation reference label only. Defaults to NAVD88 for compatibility. "
+                  "Enter NONE to omit an unknown datum, including in Python/ModelBuilder calls "
+                  "where an empty argument requests the default. Does not transform elevations "
+                  "or establish a datum from units.")
+    for tool in ("LevelOneReportb", "LongitudinalProfileCompare", "XSComparePlotL1", "XSMetricsPlotL1"):
+        folder = tool + ".tool/"
+        definition = read(folder + "tool.content")
+        key = definition["params"]["vertical_datum"]["description"].removeprefix("$rc:")
+        rc = read(folder + "tool.content.rc")
+        rc["map"][key] = datum_help
+        put(folder + "tool.content.rc", rc)
+        if folder + "tool.metadata.xml" in result:
+            tree = ET.fromstring(result[folder + "tool.metadata.xml"])
+            node = tree.find("tool/parameters/param[@name='vertical_datum']/dialogReference")
+            if node is not None:
+                node.text = datum_help
+                result[folder + "tool.metadata.xml"] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     return result
 
 

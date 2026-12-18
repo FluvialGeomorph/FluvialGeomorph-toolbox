@@ -55,7 +55,7 @@ def test_default_parameters_are_omitted_and_blank_is_explicit(tmp_path,tool):
     feet,*_=case_parameters(tmp_path,"feet",tool,tmp_path/"out")
     assert "vert_units" not in feet and "vertical_datum" not in feet
     blank,*_=case_parameters(tmp_path,"blank",tool,tmp_path/"out")
-    assert blank["vert_units"]=="m" and blank["vertical_datum"]==""
+    assert blank["vert_units"]=="m" and blank["vertical_datum"]=="NONE"
 
 def test_unavailable_arcpy_fails_the_licensed_worker(tmp_path, monkeypatch):
     import builtins

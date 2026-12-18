@@ -18,7 +18,7 @@ test_that("optional trailing inputs distinguish old defaults from omitted datum"
     expect_identical(read(old, 5L), list(vert_units = "ft", vertical_datum = "NAVD88"))
     expect_identical(read(c(old, list("m")), 5L),
                      list(vert_units = "m", vertical_datum = "NAVD88"))
-    for (blank in list(NULL, "", "  "))
+    for (blank in list(NULL, "", "  ", "NONE", " none "))
         expect_identical(read(c(old, list("m", blank)), 5L),
                          list(vert_units = "m", vertical_datum = ""))
     expect_identical(read(c(old, list(NULL, "Local reference")), 5L),
@@ -73,12 +73,12 @@ test_that("all five R wrappers preserve old inputs and forward elevation setting
                   list(.package = "fluvgeo")))
         }
         for (settings in list(list(), list("m", "Local reference"), list("m", NULL),
-                              list("ft", ""))) {
+                              list("ft", ""), list("m", "NONE"))) {
             expect_output(expect_message(result <- exercise(c(old, settings))))
             expect_identical(result, outputs, info = file)
             expected_unit <- if (length(settings)) settings[[1]] else "ft"
             expected_datum <- if (!length(settings)) "NAVD88" else
-                if (is.null(settings[[2]])) "" else settings[[2]]
+                if (is.null(settings[[2]]) || identical(settings[[2]], "NONE")) "" else settings[[2]]
             expect_identical(received$vert_units, expected_unit, info = file)
             expect_identical(received$vertical_datum, expected_datum, info = file)
             if (spec$target %in% c("level_1_report", "level_1_report_b"))
