@@ -42,7 +42,7 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Attach the reviewed log or Pro Messages
-      description: Attach the file named in Messages. For Test Elevation Reports, use pytest.log (preparation.log if preparation failed). test-results.xml is only a summary; do not upload the whole folder. If no log exists, attach Pro Messages. See Getting help above for details.
+      label: Attach the reviewed logs or Pro Messages
+      description: Attach the file named in Messages. For Test Reports or Test Elevation Reports, attach BOTH pytest.log and preparation.log (only preparation.log if setup failed before tests). Report diagnostic logs are included in pytest.log; no separate Report logs are needed. test-results.xml is only a summary; do not upload the whole folder. If no log exists, attach Pro Messages. See Getting help above for details.
     validations:
       required: false

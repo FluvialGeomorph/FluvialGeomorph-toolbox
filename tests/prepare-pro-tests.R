@@ -1,6 +1,8 @@
-# Internal helper invoked by the Test Elevation Reports ArcGIS tool.
+# Internal fixture preparation for the Test Reports and Test Elevation Reports tools.
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 3L)
+stopifnot(length(args) %in% c(3L, 4L))
+reports <- length(args) == 4L && identical(args[[4L]], "reports")
+if (length(args) == 4L && !reports) stop("Unknown fixture profile", call. = FALSE)
 root <- normalizePath(args[[1L]], mustWork = TRUE)
 session <- jsonlite::fromJSON(args[[2L]], simplifyVector = FALSE)
 .libPaths(unlist(session$library_paths))
@@ -10,7 +12,7 @@ source("tests/harness/fixtures.R")
 source("install/FG_utils.R")
 if (!requireNamespace("fluvgeodata", quietly = TRUE))
     stop("Developer test data is not installed. Run Install R Packages with Include developer test data checked, restart Pro, then run this optional developer test tool.", call. = FALSE)
-fg_runtime()
+fg_runtime(elevation = !reports)
 set_pandoc()
 source("install/package-refs.R")
 for (package in names(fg_package_refs)) {
@@ -20,7 +22,8 @@ for (package in names(fg_package_refs)) {
                   paste("Installed", package, "does not match this toolbox. Run Install R Packages and restart Pro."))
 }
 directory <- normalizePath(args[[3L]], mustWork = TRUE)
-invisible(fg_prepare_fixtures(file.path(directory, "fixtures"), session$packages$fluvgeodata))
+invisible(fg_prepare_fixtures(file.path(directory, "fixtures"), session$packages$fluvgeodata,
+    units = if (reports) "ft" else c("ft", "m"), reports = reports))
 session$pandoc_directory <- rmarkdown::find_pandoc()$dir
 fg_write_json(session, file.path(directory, "session.json"))
-cat("Disposable elevation fixtures ready.\n")
+cat(if (reports) "Disposable Reports fixtures ready.\n" else "Disposable elevation fixtures ready.\n")

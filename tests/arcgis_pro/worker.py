@@ -19,6 +19,7 @@ def main():
     (output / ".fg-case").write_text(case_id, encoding="utf-8")
     receipt = output / "runtime.json"
     os.environ["FG_ROLLOUT_RECEIPT"] = str(receipt)
+    os.environ["R_USER_CACHE_DIR"] = str(output / "cache")
     import arcpy
     arcpy.env.overwriteOutput = False
     arcpy.env.workspace = str(output)

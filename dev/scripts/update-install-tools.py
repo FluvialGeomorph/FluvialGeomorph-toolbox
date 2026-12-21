@@ -71,10 +71,51 @@ def update_payloads(payloads):
     tree.find("tool/summary").text = description
     tree.find("dataIdInfo/idCitation/resTitle").text = title
     result[folder + "tool.metadata.xml"] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+    # New Reports smoke-check tool; execution always links to external Python.
+    reports_folder = "TestReports.tool/"
+    reports_title = "Test Reports"
+    reports_description = ("Runs the supported L1 b, L2 b, L3 and Estimate Bankfull Reports with preset disposable "
+        "developer data. Choose all or one report. Requires Include developer test data during installation. "
+        "Baseline Word outputs have optional maps off. Messages streams progress. For an issue attach BOTH pytest.log "
+        "and preparation.log after tests start, or only preparation.log if setup fails first. Report logs are included "
+        "in pytest.log; no separate Report logs are needed. No packages are installed by this tool.")
+    result[reports_folder] = b""
+    choices = ("All Reports", "Report - L1", "Report - L2", "Report - L3", "Estimate Bankfull")
+    params = {
+        "output_folder": dict(type="optional", displayname="$rc:output_folder.title", datatype=dict(type="DEFolder")),
+        "report": dict(type="optional", displayname="$rc:report.title", datatype=dict(type="GPString"),
+            value="All Reports", domain=dict(type="GPCodedValueDomain", items=[
+                dict(value=label, code=f"$rc:report.choice.{i}") for i, label in enumerate(choices)])),
+        "test_results": dict(type="derived", direction="out", displayname="$rc:test_results.title", datatype=dict(type="DEFile"))}
+    put(reports_folder + "tool.content", dict(type="ScriptTool", displayname="$rc:title", app_ver="13.2",
+        description="$rc:description", product="100", params=params))
+    resources = {"title": reports_title, "description": reports_description, "summary": reports_description,
+        "output_folder.title": "Results folder (optional)", "report.title": "Report to test", "test_results.title": "Test results"}
+    resources.update({f"report.choice.{i}": label for i, label in enumerate(choices)})
+    put(reports_folder + "tool.content.rc", {"map": resources})
+    result[reports_folder + "tool.script.execute.link"] = b"../../install/Test_Reports.py"
+    result[reports_folder + "tool.script.validate.py"] = payloads[info + "tool.script.validate.py"]
+    tree = ET.fromstring(payloads[info + "tool.metadata.xml"])
+    tree.find("tool").set("name", "TestReports")
+    tree.find("tool").set("displayname", reports_title)
+    tree.find("tool/summary").text = reports_description
+    tree.find("dataIdInfo/idCitation/resTitle").text = reports_title
+    parameters = tree.find("tool/parameters")
+    if parameters is not None:
+        tree.find("tool").remove(parameters)
+    parameters = ET.SubElement(tree.find("tool"), "parameters")
+    for key, label, datatype, direction, kind, help_text in (
+        ("output_folder", "Results folder (optional)", "DEFolder", "Input", "Optional", "Parent folder for a new run; blank uses Pro's scratch folder. Original test data is not edited."),
+        ("report", "Report to test", "GPString", "Input", "Optional", "All Reports runs all four supported report tools. Select one for a focused retest. Optional map and tile-service checks are excluded from this baseline."),
+        ("test_results", "Test results", "DEFile", "Output", "Derived", "Automated XML summary. For a new issue attach BOTH pytest.log and preparation.log after tests start, or only preparation.log if setup fails first. Report logs are included in pytest.log. If no log exists export Pro Messages.")):
+        parameter = ET.SubElement(parameters, "param", dict(name=key, displayname=label, datatype=datatype, direction=direction, type=kind))
+        ET.SubElement(parameter, "dialogReference").text = help_text
+    result[reports_folder + "tool.metadata.xml"] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     definition = read("toolbox.content")
     tools = next(s["tools"] for s in definition["toolsets"].values() if "InstallFGRpackages" in s["tools"])
-    if name not in tools:
-        tools.append(name)
+    for entry in (name, "TestReports"):
+        if entry not in tools:
+            tools.append(entry)
     put("toolbox.content", definition)
     # Keep parameter order/defaults and external execution links unchanged.
     datum_help = ("Project elevation reference label only. Defaults to NAVD88 for compatibility. "

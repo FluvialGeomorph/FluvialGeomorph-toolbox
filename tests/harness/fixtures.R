@@ -1,4 +1,6 @@
-fg_prepare_fixtures <- function(directory, source_info) {
+fg_prepare_fixtures <- function(directory, source_info, units = c("ft", "m"), reports = FALSE) {
+  fg_assert(length(units) > 0L && all(units %in% c("ft", "m")) && !anyDuplicated(units), "Choose supported fixture units.")
+  fg_assert(!reports || identical(units, "ft"), "Reports baseline uses native feet only.")
   fg_assert(!dir.exists(directory), "Fixture destination already exists.")
   fg_assert(isTRUE(sf::st_drivers()$write[match("OpenFileGDB", sf::st_drivers()$name)]), "GDAL OpenFileGDB write capability is required for disposable fixtures.")
   dir.create(directory, recursive = TRUE)
@@ -12,6 +14,15 @@ fg_prepare_fixtures <- function(directory, source_info) {
   data <- lapply(source, function(p) setNames(lapply(layers, function(n) sf::st_read(p, n, quiet = TRUE)), layers))
   for (n in c("xs_50_dims_L1", "features", "channel_103", "floodplain_112"))
     data[[1]][[n]] <- sf::st_read(source[[1]], n, quiet = TRUE)
+  if (reports) {
+    for (n in c("xs_50_dims_L2", "xs_50_dims_L3"))
+      data[[1]][[n]] <- sf::st_read(source[[1]], n, quiet = TRUE)
+    required <- c("xs_50", "xs_50_dims_L2", "xs_50_dims_L3", "banklines",
+                  "riffle_channel_dims_L2", "riffle_channel_points", "riffle_floodplain_points")
+    fg_assert(all(required %in% sf::st_layers(source[[1]])$name), "Required legacy Reports layers are missing.")
+    for (p in source[-1]) fg_assert(all(c("riffle_channel_points", "riffle_floodplain_points") %in%
+      sf::st_layers(p)$name), "Required historical riffle points are missing.")
+  }
   fg_assert(all(vapply(data, function(x) nrow(x$flowline_points) == 2205L && nrow(x$xs_50_points) == 21248L, logical(1))), "Legacy survey fixture counts changed; review provenance.")
   fg_assert(nrow(data[[1]]$xs_50_dims_L1) == 128L, "Expected 128 legacy cross sections.")
   # The backend dimensions validator requires a contiguous Seq interval.
@@ -21,7 +32,7 @@ fg_prepare_fixtures <- function(directory, source_info) {
   # Original packages are read-only. Each unit case is a new test-only project;
   # only native vertical fields change, never stationing or feet working fields.
   result <- list()
-  for (unit in c("ft", "m")) {
+  for (unit in units) {
     folder <- file.path(directory, if (unit == "ft") "feet" else "meters")
     dir.create(folder)
     multiplier <- if (unit == "m") 0.3048 else 1
@@ -37,6 +48,10 @@ fg_prepare_fixtures <- function(directory, source_info) {
         # Keep the legacy working fields: they are already feet.
         # This is a reporting fixture, not a new scientific dimensions producer.
         d$xs_50_dims_L1 <- d$xs_50_dims_L1[d$xs_50_dims_L1$Seq %in% sections, ]
+        if (reports) for (n in c("xs_50_dims_L2", "xs_50_dims_L3")) {
+          d[[n]] <- d[[n]][d[[n]]$Seq %in% sections, ]
+          fg_assert(identical(sort(as.numeric(d[[n]]$Seq)), sections), paste("Missing Reports sections:", n))
+        }
       }
       gdb <- file.path(folder, paste0("survey-", y, ".gdb"))
       dir.create(gdb)
@@ -45,13 +60,19 @@ fg_prepare_fixtures <- function(directory, source_info) {
       fg_assert(all(file.copy(original_files, gdb, recursive = TRUE)), "Cannot copy source GDB into disposable project.")
       # Keep untouched annotation/terrain layers byte-for-byte. In particular,
       # their undefined M ordinates need no lossy round-trip through GDAL.
-      for (n in intersect(names(d), c("flowline_points", "xs_50_points", "xs_50_dims_L1"))) {
+      for (n in intersect(names(d), c("flowline_points", "xs_50_points", "xs_50_dims_L1", "xs_50_dims_L2", "xs_50_dims_L3"))) {
         sf::st_write(d[[n]], gdb, layer = n, driver = "OpenFileGDB",
                      layer_options = c("FEATURE_DATASET=feature_dataset",
                        paste0("GEOMETRY_NAME=", attr(d[[n]], "sf_column"))),
                      delete_layer = TRUE, quiet = TRUE)
         reread <- sf::st_read(gdb, n, quiet = TRUE)
         fg_assert(identical(names(d[[n]]), names(reread)), paste("Fixture field names changed:", n))
+        if (reports) {
+          before <- sf::st_drop_geometry(d[[n]])
+          after <- sf::st_drop_geometry(reread)
+          fg_assert(isTRUE(all.equal(before, after, check.attributes = FALSE, tolerance = 0)), paste("Fixture values changed:", n))
+          fg_assert(identical(lapply(before, typeof), lapply(after, typeof)), paste("Fixture field types changed:", n))
+        }
       }
       paths[[y]] <- gdb
       expected$flowline <- c(expected$flowline, d$flowline_points$Z)
@@ -75,6 +96,7 @@ fg_prepare_fixtures <- function(directory, source_info) {
   m <- list(schema_version = 1L, source = source_info, sections = sections,
             source_rows = list(flowline = 2205L, station_points = 21248L, dimensions = 128L),
             vertical_reference = "Test declaration; source datum is not inferred or transformed",
+            profile = if (reports) "Reports native feet baseline" else "Level 1 elevation scenarios",
             units = result, payloads = lapply(names(hashes), function(p) list(path = p, sha256 = hashes[[p]])))
   fg_write_json(m, file.path(directory, "fixtures.json"))
   m

@@ -94,3 +94,12 @@ are retained. Their audit now names the active `tool` explicitly and compares
 only that tool's entries. Unexpected embedded execution payloads fail the
 runtime comparison. All four wrapper files are fingerprinted as shipped source;
 this does not claim that all four were loaded in one run.
+
+Test Reports sets R's standard `R_USER_CACHE_DIR` inside each fresh case and
+sets the existing optional parent-case marker. It does not change the schema.
+Both test tools include available per-run R logs inside pytest.log. Their
+issue guidance requests both pytest.log and preparation.log after tests start,
+or only preparation.log if setup fails first; separate Report logs are not needed. Test-source files are also included in the shipped content manifest.
+A whole-archive difference remains recorded; if every active Report entry and
+all individual source files match, the smoke check may pass for that Report
+without claiming the rest of the toolbox archive is identical.

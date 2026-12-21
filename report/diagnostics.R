@@ -112,7 +112,7 @@ fg_report_runtime <- function() {
         x <- tryCatch(arcgisbinding::arc.check_product(), error = function(e) NULL)
         if (!is.null(x)) product[names(x)[names(x) %in% names(product)]] <- unclass(x)[names(x) %in% names(product)]
     }
-    list(r_version = as.character(getRversion()), platform = R.version$platform, r_home = R.home(),
+    list(r_version = as.character(getRversion()), platform = R.version$platform, r_home = normalizePath(R.home(), winslash = "/", mustWork = FALSE),
          architecture = R.version$arch, pro = product,
          libraries = lapply(.libPaths(), function(path) list(path = path,
              role = if (identical(path, .libPaths()[[1L]])) "first/default target" else "R search library")),

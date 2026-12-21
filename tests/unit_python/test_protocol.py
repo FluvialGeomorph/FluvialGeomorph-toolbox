@@ -68,6 +68,7 @@ def test_unavailable_arcpy_fails_the_licensed_worker(tmp_path, monkeypatch):
         return original(name, *args, **kwargs)
     monkeypatch.setattr(builtins, "__import__", unavailable)
     monkeypatch.setenv("FG_ROLLOUT_RECEIPT", "")
+    monkeypatch.setenv("R_USER_CACHE_DIR", "")
     monkeypatch.setattr(sys, "argv", ["worker.py", "--toolbox", str(tmp_path),
         "--fixtures", str(tmp_path / "fixtures"), "--expected", str(tmp_path / "session.json"),
         "--output", str(tmp_path / "case"), "--scenario", "feet", "--tool", "LevelOneReportb"])
@@ -80,3 +81,13 @@ def test_evidence_redacts_pat_and_url_credentials(monkeypatch):
     monkeypatch.setenv("FG_TEST_PAT","fake-pat-for-tests-123")
     redacted=redact("fake-pat-for-tests-123 https://example:fakepassword@example.org/path")
     assert "fake-pat" not in redacted and "fakepassword" not in redacted
+
+
+def test_test_logs_mask_windows_accounts_and_unc_hosts_but_retain_useful_paths():
+    from protocol import redact
+    source = (r"C:\Users\Fixture Account\R\library C:/Users/Fixture Account/R/library "
+              r"\\private-server\project\dem.tif https://github.com/org/repo?token=fictional-token")
+    actual = redact(source)
+    assert "Fixture Account" not in actual and "private-server" not in actual
+    assert "fictional-token" not in actual
+    assert "library" in actual and "project" in actual and "dem.tif" in actual

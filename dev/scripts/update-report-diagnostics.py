@@ -22,7 +22,12 @@ REPORTS = {
 }
 FILES = ("FluvialGeomorph.atbx", "report/_Level_1_Report_b.R", "report/diagnostics.R",
          "install/FG_utils.R", "install/runtime-info.R", "install/package-refs.R",
-         "report/_Level_2_Report_b.R", "report/_Level_3_Report.R", "report/_Estimate_Bankfull.R")
+         "report/_Level_2_Report_b.R", "report/_Level_3_Report.R", "report/_Estimate_Bankfull.R",
+         "install/Test_Reports.py", "install/Test_Elevation_Reports.py", "tests/prepare-pro-tests.R",
+         "tests/harness/fixtures.R", "tests/harness/core.R", "tests/arcgis_pro/report_protocol.py",
+         "tests/arcgis_pro/report_worker.py", "tests/arcgis_pro/test_reports.py",
+         "tests/arcgis_pro/protocol.py", "tests/arcgis_pro/fg_process.py",
+         "tests/arcgis_pro/worker.py", "tests/arcgis_pro/test_level_1_tools.py")
 MANIFEST = ROOT / "report/diagnostics-manifest.json"
 HELP = ("Creates a Level 1 report. Writes a per-run diagnostic log and shows its path "
         "in Messages, with stage progress and relevant runtime/source information. "

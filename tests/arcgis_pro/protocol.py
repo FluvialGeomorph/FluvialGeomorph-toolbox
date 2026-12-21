@@ -17,7 +17,13 @@ def redact(text):
         if value and len(value)>=4 and re.search(r"TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY|API_KEY|ACCESS_KEY|AUTHORIZATION|(^|_)PAT($|_)",name,re.I):
             text=text.replace(value,"<redacted>")
     text=re.sub(r"(https?://)[^ /:@]+:[^ /@]+@",lambda m:m.group(1)+"<redacted>@",text)
-    return text.replace(str(Path.home()),"<home>")
+    text = text.replace(str(Path.home()), "<home>").replace(Path.home().as_posix(), "<home>")
+    text = re.sub(r"(?i)([a-z]:[/\\]+Users[/\\]+)[^/\\\r\n]+", r"\1[user]", text)
+    text = re.sub(r"(/(?:home|Users)/)[^/\r\n]+", r"\1[user]", text)
+    text = re.sub(r"(?<![a-zA-Z0-9:])([/\\]{2,})[^/\\\r\n]+([/\\]+)", r"\1[host]\2", text)
+    text = re.sub(r"(?i)(https?://[^\s<>\"'?#]+)[?#][^\s<>\"']*", r"\1?[redacted]", text)
+    text = re.sub(r"(?i)((?:password|token|secret|authorization)\s*[=:]\s*)[^\r\n,;]+", r"\1[secret]", text)
+    return text
 
 def sha(path):
     h = hashlib.sha256()

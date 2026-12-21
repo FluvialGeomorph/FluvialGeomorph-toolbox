@@ -1,5 +1,43 @@
 # Optional developer deployment tests in ArcGIS Pro
 
+## Test Reports
+
+Pull the checkout and refresh/reopen the toolbox in Pro. Run **Install > Test
+Reports**, leave **Report to test** set to **All Reports**, and optionally choose
+a results folder. This runs the real L1 b, L2 b, L3 and Estimate Bankfull tools
+with preset disposable data, so no report parameters need to be entered.
+Select one report in the dropdown for a focused retest.
+
+The optional developer data must already be installed (Install R Packages >
+Include developer test data). The test tool never installs packages. If that
+data is already present, no package reinstall is required for this new tool.
+
+Messages shows the active case, live output and elapsed heartbeats while quiet.
+Cases run sequentially, each with a 20-minute limit. A new results folder is
+created every time. PASS requires all selected cases, valid Word reports with
+body figures, completed diagnostics from the expected code/runtime and unchanged
+fixture files. No skipped or missing required cases can pass.
+
+For troubleshooting or a new issue, review and attach **both `pytest.log` and
+`preparation.log`** from that run's Results folder. `pytest.log` includes the
+available per-report R logs, including partial logs when a case fails; no
+separate Report logs are needed. If preparation failed before tests started,
+attach **only `preparation.log`**. If no log exists, export **Pro Messages**.
+**`test-results.xml` is only the automated summary; do not upload the whole folder.**
+Retests belong in the existing issue.
+
+Review Word products under `licensed/cases/Reports/<tool>/` within the Results
+folder. The baseline uses native feet, three historical surveys and the existing
+report-test presets. Optional aerial, elevation and cross-section maps are off;
+the full original riffle data is retained for Estimate Bankfull. This checks
+routine execution/logging, not all options or scientific correctness. Keep the
+existing Test Elevation Reports tool for metre/datum and graph checks. Manual
+output, controlled failure and cancellation checks remain separate.
+
+Licensed execution of this new tool is pending. Offline orchestration/source/
+output assertions and real local fixture preparation are verified; that does
+not establish that Pro has rendered these four products successfully.
+
 ## Level 1 Report diagnostics pilot
 
 Pull the current toolbox and refresh its catalog connection. No new packages or
@@ -94,8 +132,9 @@ expected and actual settings. The first `Results:` message identifies the run
 folder; preserve it outside Pro's scratch folder when needed. Review copies of
 completed Word reports while a run is active to avoid locking its output files.
 Keep the whole result folder locally. For troubleshooting, review and attach
-**pytest.log**, or **preparation.log** if fixture preparation failed before tests
-started. **test-results.xml is an automated summary, not the primary diagnostic
+**both pytest.log and preparation.log**, or **only preparation.log** if
+fixture preparation failed before tests started. Available per-report R
+diagnostics are included in pytest.log; no separate Report logs are needed. **test-results.xml is an automated summary, not the primary diagnostic
 log.** Do not upload session JSON, fixture folders or generated reports unless
 the maintainer asks for a specific additional file. If no log exists, export Pro
 Messages. Figures and representative
@@ -116,11 +155,13 @@ no package reinstall is required for this logging change. Pull the complete
 checkout, including the `.atbx` and `report/` folder, and refresh/reopen the
 toolbox so Pro reads the changed archive and external execution links.
 
-The existing **Test Elevation Reports** tool exercises L1 and three Graphs,
-not L2, L3 or Estimate Bankfull. To qualify the three additions in licensed Pro:
+The existing **Test Elevation Reports** tool exercises L1 and three Graphs.
+The new **Test Reports** tool exercises all four supported Reports. To qualify
+the three additions in licensed Pro:
 
-1. Use a small, known project and run each normal Reports tool with a previously
-   successful configuration. Reuse Geoprocessing History to avoid retyping it.
+1. Run **Install > Test Reports** for the repeatable preset baseline described
+   above. Also use a small, known project for representative normal tool runs;
+   reuse Geoprocessing History to avoid retyping their parameters.
 2. Confirm a run ID, stage messages and **Diagnostic log:** path appear. Review
    the output, then attach **that one `.log` file** with the result to the issue.
    Keep other outputs locally unless a specific file is requested.

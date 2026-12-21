@@ -174,3 +174,14 @@ FG install; pander and original report dependencies/templates remain in place.
   override checks, restart, then the optional developer acceptance suite and
   saved-call/manual report checks. Follow the maintained release matrix; no
   release readiness claim or backend release publication is authorized here.
+
+## Routine Reports check
+
+Owner requested Install > Test Reports on 2026-12-21. It runs all four supported
+Reports, or one selected Report, with preset disposable native-feet data and
+optional maps off. The owning diagnostics feature and tests/README.md specify
+scope and exact attachments: both pytest.log and preparation.log once tests
+start; only preparation.log if setup fails first. Available Report logs are
+included in pytest.log; neither test tool needs separate Report log attachments.
+Existing Test Elevation Reports remains separate. New tool licensed execution
+is pending; unrelated Windows-binary release planning is not part of this change.

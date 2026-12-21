@@ -58,10 +58,12 @@ candidate installation and the supported native-unit scenarios. It does not
 promise every historical tool is covered or certify all 52 commits accumulated
 since the prior backend release. Broader release changes require their own review.
 
-The separately accepted diagnostics increment covers the Reports toolset's five
-registered entries, starting with `LevelOneReportb`. A missing source or
-unverified execution copy must be recorded explicitly before claiming full
-coverage. The four-tool elevation test suite does not expand production logging
+The separately accepted diagnostics increment covers the four supported Reports
+entries, starting with `LevelOneReportb`. Level 1 and Level 2 use their newer b
+scripts; obsolete ReachMetrics is removed with owner approval. Install > Test
+Reports now provides the preset smoke/logging check for these four tools;
+licensed execution is still pending. The four-tool elevation test suite does
+not expand production logging
 scope into the separate Graphs toolset. User guidance and issue-entry support
 are part of the Reports diagnostics work.
 

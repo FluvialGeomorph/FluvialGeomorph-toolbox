@@ -86,9 +86,9 @@ def test_pro_entry_point_uses_native_pytest_results(tmp_path, monkeypatch, mode)
         assert "Review and attach" in str(error.value) and expected_log in str(error.value)
     assert entry.os.environ["RSTUDIO_PANDOC"] == "original"
     assert any("test-results.xml is an automated summary" in text for text in messages)
-    assert any("pytest.log if tests started" in text and "preparation.log" in text for text in messages)
+    assert any("BOTH pytest.log and preparation.log" in text for text in messages)
     if mode == "pass":
-        assert "review and attach" in messages[-1] and "pytest.log" in messages[-1]
+        assert "Review and attach BOTH" in messages[-1] and "pytest.log" in messages[-1] and "preparation.log" in messages[-1]
 
 
 def test_archive_updater_is_idempotent_and_bounded():

@@ -34,7 +34,7 @@ fg_step <- function(id, fn, args, directory, timeout = 1200, libpath = .libPaths
        started_utc = started, finished_utc = fg_time(), log = basename(log),
        log_sha256 = fg_sha(log), value = if (inherits(value, "error")) NULL else value)
 }
-fg_runtime <- function() {
+fg_runtime <- function(elevation = TRUE) {
   packages <- c("fluvgeo", "RegionalCurve", "fluvgeodata")
   details <- lapply(packages, function(p) {
     d <- utils::packageDescription(p)
@@ -42,8 +42,12 @@ fg_runtime <- function() {
     list(package = p, version = d$Version, sha = d$RemoteSha %||% NA_character_)
   })
   ns <- asNamespace("fluvgeo")
-  for (f in c("level_1_report", "level_1_report_b", "compare_long_profile", "xs_compare_plot_L1", "xs_metrics_plot_L1"))
-    fg_assert(all(c("vert_units", "vertical_datum") %in% names(formals(get(f, ns)))), paste("Backend API too old:", f))
+  required <- if (elevation) c("level_1_report", "level_1_report_b", "compare_long_profile", "xs_compare_plot_L1", "xs_metrics_plot_L1") else
+    c("level_1_report_b", "level_2_report_b", "level_3_report", "estimate_bankfull")
+  for (f in required) {
+    fg_assert(exists(f, ns, inherits = FALSE) && is.function(get(f, ns)), paste("Backend API missing:", f))
+    if (elevation) fg_assert(all(c("vert_units", "vertical_datum") %in% names(formals(get(f, ns)))), paste("Backend API too old:", f))
+  }
   list(r_version = as.character(getRversion()), platform = R.version$platform, packages = details)
 }
 `%||%` <- function(x, y) if (is.null(x)) y else x

@@ -2,15 +2,37 @@
   "schema_version": 1,
   "source_repository": "FluvialGeomorph/fluvgeodata",
   "source_sha": "f6bc262bd2e0d5501af7174b476d8fcec5e87d0b",
-  "surveys": ["2016", "2010", "2006"],
-  "source_rows_per_survey": {"flowline_points": 2205, "xs_50_points": 21248},
+  "surveys": [
+    "2016",
+    "2010",
+    "2006"
+  ],
+  "source_rows_per_survey": {
+    "flowline_points": 2205,
+    "xs_50_points": 21248
+  },
   "source_dimensions_2016": 128,
-  "selected_sections": [63, 64, 65],
+  "selected_sections": [
+    63,
+    64,
+    65
+  ],
   "selection_reason": "Contiguous Seq interval required by the dimensions validator; original IDs are never renumbered",
-  "native_fields": ["flowline_points.Z", "xs_50_points.DEM_Z", "xs_50_dims_L1.Z"],
+  "native_fields": [
+    "flowline_points.Z",
+    "xs_50_points.DEM_Z",
+    "xs_50_dims_L1.Z"
+  ],
   "working_fields": "Preserve feet-valued Z_smooth and all non-native dimensions fields",
   "meter_preparation": "Multiply only native fields and the separate supplied DEM by 0.3048; retain feet working fields. This is a reporting fixture, not a dimensions producer.",
   "datum": "NAVD88 / Test project reference / blank are test declarations; no source datum is inferred or transformed",
   "untouched_layers": "Original GDB layers not consumed as native elevations remain unchanged, including its unused embedded feet DEM. Reports receive native-dem.tif explicitly.",
-  "output_manifest": "Builder writes fixtures.json containing actual file checksums and full expected elevation series"
+  "output_manifest": "Builder writes fixtures.json containing actual file checksums and full expected elevation series",
+  "reports_profile": {
+    "units": "Native feet only; no unit/datum conversions or new vertical parameters",
+    "dimensions": "Subset existing xs_50_dims_L1/L2/L3 to original Seq 63-65; preserve all field names, logical types and values. xs_50 geometry remains copied unchanged.",
+    "riffles": "Preserve complete original riffle_channel_dims_L2, riffle_channel_points and riffle_floodplain_points; do not apply xs_50 Seq selection to them",
+    "presets": "Existing backend tests: L2 bankfull 103.5, L3 108, Estimate 105 and sensitivity 104-106 by 0.2; USA/Eastern United States",
+    "limits": "Baseline Word smoke/logging checks, optional aerial/elevation/xs maps off; not scientific certification or all-options coverage"
+  }
 }

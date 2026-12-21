@@ -6,16 +6,17 @@ One problem per issue helps us keep fixes and retests together.
 
 ## Which file should I attach?
 
-| Tool or situation | First attachment |
+| Tool or situation | Files to attach |
 | --- | --- |
-| **Test Elevation Reports (Developer)**: tests started, including failed tests | **`pytest.log`** in the run's Results folder. This contains the detailed test output and failures. |
+| **Test Reports** or **Test Elevation Reports (Developer)**: tests started, including failed tests | **Both `pytest.log` and `preparation.log`** in the run's Results folder. These contain test output/failures and setup context. Available Report diagnostic logs are included in `pytest.log`; do not attach those separately. |
 | That tool failed while preparing fixtures, before tests started | **`preparation.log`** in the Results folder. |
 | **Reports tools** (L1, L2, L3, Estimate Bankfull) | The one `.log` file named by **Diagnostic log:** in Messages. |
 | No diagnostic log exists | Export or copy the tool's **Pro Messages**. |
 
-For Test Elevation Reports, **`test-results.xml` is an automated test summary**.
-It is useful to maintainers but is not the detailed log to submit first. Keep
-the Results folder locally; you do not need to upload it all. Additional files
+For either test tool, **`test-results.xml` is an automated test summary**.
+It is useful to maintainers but does not replace the requested logs.
+Both test tools include the available per-report R logs inside `pytest.log`. Keep
+the Results folder locally; you do not need to upload it all. Other files
 such as `session.json`, `pro-session.json`, per-case logs, reports or screenshots
 will be requested by name if needed. No need to choose among them yourself.
 

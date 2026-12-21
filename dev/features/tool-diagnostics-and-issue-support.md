@@ -43,6 +43,62 @@ failed, what evidence is missing, and which fix the user tested. Tools remain
 deterministic ArcGIS applications; analysts require no AI service, command-line
 launcher, Git installation or automatic connection to GitHub.
 
+## Routine Test Reports check
+
+Owner request, 2026-12-21: add **Install > Test Reports** to routinize the four
+supported Reports checks without repeatedly entering their many parameters.
+This extends the accepted local Pro harness and Reports qualification procedure;
+it does not expand production logging to other toolsets or resume backend fixes.
+
+- Run the actual registered `LevelOneReportb`, `Level2Reportb`, `Level3Report`
+  and `EstimateBankfull` tools in fresh sequential Python/Bridge workers, using
+  the selected Pro R/libraries and existing optional fluvgeodata fixtures.
+- Provide an optional results folder and a report selector defaulting to All
+  Reports; a single report may be selected for a focused retest. Expose a
+  derived test-results file. No report parameters must be typed by the user.
+- Reuse the existing fixture builder with an opt-in feet-only Reports profile.
+  Select original contiguous xs sections 63-65 and their L1/L2/L3 dimensions;
+  preserve names, types, original identifiers and values. Preserve the full
+  original riffle channel/floodplain inputs for Estimate Bankfull (20 base-year
+  riffles, not the unrelated xs section IDs). Source package data stays read-only.
+- Presets come from the selected backend's existing report tests: bankfull
+  103.5 for L2, 108 for L3 and 105 for Estimate, with Estimate's 104-106 by 0.2
+  sensitivity sequence and USA/Eastern United States regions. Use Word output,
+  three surveys and existing native feet values. Disable optional aerial,
+  elevation and xs maps for a bounded baseline without tile-service dependence.
+  This is a smoke/logging check, not map, metre/datum or scientific certification.
+- Require fresh valid Word products with body figures, completed per-run Report
+  diagnostics, matching active-tool/source identity, actual loaded Pro/Bridge/FG
+  versions and unchanged fixture bytes. Failed, timed-out, missing or skipped
+  required cases cannot pass. Retain native warnings/errors even when the
+  wrapper returns; known native C-stack output remains an unresolved observation.
+- Reuse standard subprocess/pytest, existing live streaming/heartbeat and
+  per-case time limits. Add no package installation, custom restart/retry or
+  alternate package-management path. Preserve Test Elevation Reports' twelve
+  cases and scientific assertions while sharing log collection/guidance.
+- Put the R diagnostic cache inside each disposable case through R's standard
+  cache environment setting. Include each available per-run R log in the primary
+  **pytest.log**, including partial logs on failure. At the owner's clarification,
+  request **both pytest.log and preparation.log**, with full paths, when tests
+  start; only **preparation.log** when setup fails first; Pro Messages when no
+  log exists. Explicitly state that no separate Report logs are needed. Apply
+  this collection/guidance to the existing elevation suite as well. Reports
+  remain in the results folder for visual review.
+
+Offline tests must verify real tool/parameter selection, metadata/output/fixture
+assertions, error paths, exact attachment guidance and bounded archive changes.
+Licensed execution is explicitly pending on the separate Pro computer.
+
+Local verification on 2026-12-21: 75 Python tests, 388 diagnostics/core R
+assertions, 264 existing wrapper assertions against immutable selected-backend
+signatures, archive checks and manifest validation pass. Real fixture preparation
+from local legacy GDBs also passes: all source bytes remain unchanged, dimension
+subsets retain their values/types, and all three surveys' riffle point layers
+remain identical. This is fixture/component evidence, not installed-data-package
+or licensed Report execution qualification. The archive comparison shows only
+the new TestReports payloads and Install membership changed; existing tool
+payloads remain byte-identical.
+
 ## Latest installer and licensed-test evidence
 
 The [developer-data success log in issue #51](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850430522)
