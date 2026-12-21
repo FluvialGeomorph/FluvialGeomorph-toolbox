@@ -132,6 +132,26 @@ fg_report_inputs <- function(inputs, settings) {
     list(parameters = values, effective_elevation = settings)
 }
 
+# Explicit read-only GDAL metadata. Native ArcGIS dataset opens may maintain
+# FileGDB indexes even when the caller only asks for header information.
+fg_report_vector_header <- function(path) {
+    if (!isNamespaceLoaded("sf") || !requireNamespace("jsonlite", quietly = TRUE) ||
+        !"read_only" %in% names(formals(sf::gdal_utils)))
+        stop("Explicit read-only vector metadata API unavailable; report execution is unchanged", call. = FALSE)
+    source <- dirname(dirname(path))
+    if (tolower(tools::file_ext(source)) != "gdb")
+        stop("Vector metadata requires a FileGDB feature-dataset path", call. = FALSE)
+    text <- sf::gdal_utils("ogrinfo", source = source, read_only = TRUE, quiet = TRUE,
+        options = c("-so", "-nocount", "-noextent", "-nomd", "-json", basename(path)))
+    layers <- jsonlite::fromJSON(text, simplifyVector = FALSE)$layers
+    if (length(layers) != 1L) stop("Expected one vector metadata layer", call. = FALSE)
+    layer <- layers[[1L]]
+    list(reader = "GDAL ogrinfo read-only summary", fields = lapply(layer$fields, function(field)
+             field[intersect(names(field), c("name", "type", "subType", "width", "precision", "nullable"))]),
+         geometry_fields = lapply(layer$geometryFields, function(field)
+             list(name = field$name, type = field$type, crs_wkt = field$coordinateSystem$wkt)))
+}
+
 # Header-only inspection: no feature selection, data scans or scientific checks.
 fg_report_data_context <- function(inputs) {
     roles <- c(flowline = 2L, dimensions = 3L,
@@ -146,11 +166,7 @@ fg_report_data_context <- function(inputs) {
             return(list(rows = nrow(r), columns = ncol(r), cell_size = as.list(terra::res(r)),
                         crs = terra::crs(r, proj = TRUE)))
         }
-        if (!isNamespaceLoaded("arcgisbinding")) return(list(status = "Bridge metadata unavailable"))
-        d <- arcgisbinding::arc.open(path)
-        shape <- if ("shapeinfo" %in% methods::slotNames(d)) methods::slot(d, "shapeinfo") else list()
-        list(dataset_class = class(d), fields = methods::slot(d, "fields"),
-             shapeinfo = shape[intersect(names(shape), c("type", "hasM", "hasZ", "WKID", "WKT"))])
+        fg_report_vector_header(path)
     }, error = function(e) list(status = "unavailable", cause = conditionMessage(e))))
 }
 

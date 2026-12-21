@@ -207,3 +207,43 @@ test_that("runtime fingerprints match the shipped manifest and detect modified s
     writeLines("changed code", script)
     expect_false(e$fg_report_identity(root)$actual[[1L]]$matches_manifest)
 })
+
+test_that("vector metadata is read-only and leaves real FileGDB payloads unchanged", {
+    expect_true(requireNamespace("sf", quietly = TRUE))
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    gdb <- file.path(directory, "probe.gdb")
+    points <- sf::st_as_sf(data.frame(id = 1:2,
+        label = c("sentinel-attribute-not-for-logs", "another-private-value"),
+        x = c(12345.67891, 23456.78912), y = c(34567.89123, 45678.91234)),
+        coords = c("x", "y"), crs = 3857)
+    sf::st_write(points, gdb, layer = "metadata_probe", driver = "OpenFileGDB",
+                 layer_options = "FEATURE_DATASET=feature_dataset", quiet = TRUE)
+    fingerprint <- function() {
+        files <- sort(list.files(gdb, recursive = TRUE, all.files = TRUE, full.names = TRUE))
+        stats::setNames(vapply(files, function(p) digest::digest(file = p, algo = "sha256", serialize = FALSE), character(1)),
+                        basename(files))
+    }
+    before <- fingerprint()
+    expect_true(any(grepl("[.]spx$", names(before))))
+    path <- file.path(gdb, "feature_dataset", "metadata_probe")
+    header <- e$fg_report_vector_header(path)
+    expect_identical(fingerprint(), before)
+    expect_setequal(vapply(header$fields, `[[`, character(1), "name"), c("id", "label"))
+    expect_match(header$geometry_fields[[1L]]$type, "Point", ignore.case = TRUE)
+    expect_match(header$geometry_fields[[1L]]$crs_wkt, "3857")
+    exported <- jsonlite::toJSON(header, auto_unbox = TRUE)
+    expect_false(grepl("sentinel-attribute|another-private-value|12345[.]67891|23456[.]78912", exported))
+    expect_false(any(c("featureCount", "extent", "features") %in% names(header)))
+})
+
+test_that("vector metadata requires the explicit read-only API and never falls back to ArcGIS", {
+    expect_true(requireNamespace("sf", quietly = TRUE))
+    e <- .diagnostic_env()
+    local_mocked_bindings(gdal_utils = function(util, source, options, quiet) stop("must not call legacy API"), .package = "sf")
+    expect_error(e$fg_report_vector_header("project.gdb/feature_dataset/points"), "read-only vector metadata API unavailable")
+    inputs <- rep(list(NULL), 19L)
+    inputs[[2L]] <- "project.gdb/feature_dataset/points"
+    result <- e$fg_report_data_context(inputs)
+    expect_identical(result$flowline$status, "unavailable")
+    expect_match(result$flowline$cause, "read-only vector metadata API unavailable")
+})

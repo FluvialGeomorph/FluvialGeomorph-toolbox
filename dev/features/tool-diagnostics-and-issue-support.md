@@ -454,8 +454,11 @@ Implementation choices resolved on 2026-12-21:
   unknown when not recoverable. Relevant packages are allowlisted.
 - Effective stream/survey text and custom datum text are omitted; native units,
   NAVD88/blank distinction, options and useful dataset/output paths are retained.
-  All public text/JSON snapshots share one redactor. Bridge/Terra header-only
-  metadata replaces full data inspection. Rendering-progress/error stdout is
+  All public text/JSON snapshots share one redactor. Explicit read-only sf/GDAL
+  vector summaries and Terra raster headers replace full data inspection.
+  Vector counts, extents, metadata domains and feature listings are disabled;
+  unsupported read-only APIs are labelled unavailable without an ArcGIS fallback.
+  Rendering-progress/error stdout is
   filtered; arbitrary printed rows, geometries and full commands are omitted.
 - One log per run, with durable start/context/final JSON snapshots. No automatic
   rotation/deletion during the pilot: measure licensed log sizes before setting
@@ -468,6 +471,20 @@ Implementation choices resolved on 2026-12-21:
   commit; actual runtime files are compared with the expected fingerprints.
 - `.github/SUPPORT.md`, one issue form and a chooser preserving general issues
   are shipped with the pilot. Neither issues nor comments are posted by tools.
+
+The [issue #54 logs](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54)
+show all twelve workers returning zero after output/runtime checks, then all
+twelve cases failing on a missing `feet/survey-2006.gdb/a00000024.spx` in the
+shared fixture-integrity check. Preparation succeeded in a new run directory;
+there is no evidence of stale preparation/session reuse. The original native
+ArcGIS header probe is the leading explanation for index maintenance during
+inspection, but the exact deletion cannot be reproduced without licensed Pro.
+It is replaced with explicit read-only GDAL summaries. A real disposable
+FileGDB regression verifies every file, including its `.spx`, remains byte-for-
+byte unchanged and no record values/geometry enter the header export. Keep
+the full fixture hash check: do not ignore missing indexes or weaken assertions
+to hide this failure. Licensed rerun remains required. C-stack output is still
+a separate unresolved observation.
 
 Offline verification covers privacy, early/missing-package evidence, nested
 errors, log creation/write failures, interrupts, repeated runs, lgr restoration,

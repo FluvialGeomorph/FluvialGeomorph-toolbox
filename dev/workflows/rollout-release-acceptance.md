@@ -123,6 +123,30 @@ The pilot preserves the unresolved C-stack evidence and does not claim a fix
 for those messages. No clean-install, recovery or production-release claim is
 added by these offline diagnostics checks.
 
+Issue #54 follow-up, 2026-12-21: preparation completed in a fresh run directory
+and all twelve registered-tool workers returned zero with output/runtime checks
+complete. The suite nevertheless correctly failed all twelve cases because a
+recorded `feet/survey-2006.gdb/a00000024.spx` file was missing during the shared
+fixture hash check. This is post-execution fixture-integrity failure, not a
+report rendering exception or evidence of reused stale session files. Native
+C-stack messages also remain in the attached console output.
+
+The new diagnostic `arc.open` calls are the leading source of index maintenance
+on input FileGDBs. Remove those dataset opens and use sf/GDAL `ogrinfo` with
+explicit read-only access and summary/no-count/no-extent/no-metadata-domain
+options. Unsupported APIs report unavailable metadata; analysis never installs
+or upgrades packages to collect it. A real synthetic FileGDB regression confirms
+all payload hashes and filenames, including `.spx`, remain unchanged by the new
+probe, and attribute values/coordinates are excluded. The actual Pro deletion
+mechanism is not independently reproduced here. All existing fixture hash and
+output checks remain enforced; licensed rerun is pending.
+
+Follow-up verification: 300 focused R assertions and 35 Python tests pass,
+including the real FileGDB byte-preservation regression and unsupported-API
+behavior. The updated source manifest passes both R runtime and packaging
+checks. The registered-tool wrapper, archive, installer, package references and
+shared fixture integrity assertion are unchanged by this fix.
+
 Keep concise test results, actual versions and report review with the release
 work. A pass is evidence for the tested scope/environment, not a guarantee across
 all R versions or all historical tools. Failed prerequisites or unavailable

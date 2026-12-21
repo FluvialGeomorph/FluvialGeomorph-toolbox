@@ -13,6 +13,10 @@ For the licensed pilot test:
 1. Run a representative feet/default report and a meters/`NONE` report. Review
    the DOCX/figures and confirm inputs/output paths remain compatible. Messages
    should identify the run, loaded fluvgeo version, stages and log path.
+   For the issue #54 retest, rerun the existing twelve-case developer suite as
+   well: its original full fixture hash check must pass. A missing `.spx` is not
+   ignored. Vector diagnostics now use explicit read-only GDAL summaries, with
+   unavailable metadata recorded when that API is unsupported.
 2. Open each log. Look for the source manifest and current-file matches, start/
    loaded/final package identities, safe settings, header metadata and the END
    record. Check useful paths remain while accounts, servers and project/survey

@@ -41,10 +41,15 @@ C-stack output in issue #52.
 The pilot allowlist retains dataset/output paths, numeric/Boolean/enumerated
 options and native units. Stream and survey labels are omitted. Custom datum
 text is classified as custom/omitted rather than exported; NAVD88 and blank
-remain distinguishable. Header metadata uses Bridge field/type/shape-reference
-information and Terra raster dimensions, cell size and CRS, without reading
+remain distinguishable. Header metadata uses sf/GDAL `ogrinfo` in explicit
+read-only summary mode for vector field/type/CRS information and Terra raster
+dimensions, cell size and CRS, without reading
 feature values or raster cells. Failures in header inspection do not change
-the report's outcome. All text/JSON exports share the same redaction function;
+the report's outcome. Vector inspection disables feature counts, extents and
+metadata domains as well as feature listings. If the installed sf API cannot
+guarantee explicit read-only access, vector headers are labelled unavailable;
+do not fall back to ArcGIS dataset opens or upgrade packages during analysis.
+All text/JSON exports share the same redaction function;
 user review remains necessary. Only rendering-progress/error stdout lines are
 retained; arbitrary printed data and full command lines are omitted.
 
