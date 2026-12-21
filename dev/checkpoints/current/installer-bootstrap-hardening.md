@@ -183,5 +183,5 @@ optional maps off. The owning diagnostics feature and tests/README.md specify
 scope and exact attachments: both pytest.log and preparation.log once tests
 start; only preparation.log if setup fails first. Available Report logs are
 included in pytest.log; neither test tool needs separate Report log attachments.
-Existing Test Elevation Reports remains separate. New tool licensed execution
-is pending; unrelated Windows-binary release planning is not part of this change.
+Existing Test Elevation Reports remains separate. The first baseline passes
+L1/L3; L2 line/point fixture and Estimate dependency repairs await retest; unrelated Windows-binary release planning is not part of this change.

@@ -13,6 +13,8 @@ source("install/FG_utils.R")
 if (!requireNamespace("fluvgeodata", quietly = TRUE))
     stop("Developer test data is not installed. Run Install R Packages with Include developer test data checked, restart Pro, then run this optional developer test tool.", call. = FALSE)
 fg_runtime(elevation = !reports)
+if (reports && !length(find.package("kableExtra", quiet = TRUE)))
+    stop("Reporting package kableExtra is missing. Run Install R Packages (Reinstall FG packages can remain unchecked), restart Pro, then run Test Reports again. Existing developer data can be reused.", call. = FALSE)
 set_pandoc()
 source("install/package-refs.R")
 for (package in names(fg_package_refs)) {

@@ -89,7 +89,7 @@ fg_report_scrub <- function(value, redact) {
 fg_report_packages <- function() {
     packages <- c("fluvgeo", "RegionalCurve", "arcgisbinding", "here", "lgr", "sessioninfo",
                   "jsonlite", "digest", "rmarkdown", "knitr", "pander", "sf", "terra",
-                  "raster", "tmap", "terrainr", "maptiles", "ggplot2", "purrr", "tibble")
+                  "raster", "tmap", "terrainr", "maptiles", "ggplot2", "purrr", "tibble", "kableExtra", "Metrics", "reshape2")
     stats::setNames(lapply(packages, function(p) {
         loaded <- isNamespaceLoaded(p)
         path <- find.package(p, lib.loc = .libPaths(), quiet = TRUE)

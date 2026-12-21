@@ -87,6 +87,7 @@ def test_test_logs_mask_windows_accounts_and_unc_hosts_but_retain_useful_paths()
     from protocol import redact
     source = (r"C:\Users\Fixture Account\R\library C:/Users/Fixture Account/R/library "
               r"\\private-server\project\dem.tif https://github.com/org/repo?token=fictional-token")
+    source += " " + repr([r"C:\Users\Fixture Account\R\library"])
     actual = redact(source)
     assert "Fixture Account" not in actual and "private-server" not in actual
     assert "fictional-token" not in actual

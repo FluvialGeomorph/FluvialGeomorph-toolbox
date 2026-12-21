@@ -180,7 +180,7 @@ test_that("joint pak plan retains FG pins, binary preference and bounded reinsta
         expect_true(env$install_fluvgeo_packages(force, developer))
         call <- tail(calls, 1)[[1L]]
         expect_identical(call[[1L]][seq_along(refs)], if (force) paste0(unname(refs), "?reinstall") else unname(refs))
-        expect_true(all(c("pander", "rmarkdown", "maptiles") %in% call[[1L]]))
+        expect_true(all(c("pander", "rmarkdown", "maptiles", "kableExtra") %in% call[[1L]]))
         expect_false(call$upgrade); expect_false(call$ask); expect_identical(call$dependencies, NA)
         expect_identical(call$lib, .libPaths()[[1L]])
     }

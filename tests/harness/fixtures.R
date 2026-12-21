@@ -1,3 +1,13 @@
+fg_select_report_sections <- function(data, sections) {
+  for (name in c("xs_50", "xs_50_dims_L1", "xs_50_dims_L2", "xs_50_dims_L3")) {
+    x <- data[[name]]
+    fg_assert(!is.null(x) && "Seq" %in% names(x), paste("Required Reports sections missing:", name))
+    data[[name]] <- x[x$Seq %in% sections, ]
+    fg_assert(identical(sort(as.numeric(data[[name]]$Seq)), sections), paste("Missing Reports sections:", name))
+  }
+  data
+}
+
 fg_prepare_fixtures <- function(directory, source_info, units = c("ft", "m"), reports = FALSE) {
   fg_assert(length(units) > 0L && all(units %in% c("ft", "m")) && !anyDuplicated(units), "Choose supported fixture units.")
   fg_assert(!reports || identical(units, "ft"), "Reports baseline uses native feet only.")
@@ -15,7 +25,7 @@ fg_prepare_fixtures <- function(directory, source_info, units = c("ft", "m"), re
   for (n in c("xs_50_dims_L1", "features", "channel_103", "floodplain_112"))
     data[[1]][[n]] <- sf::st_read(source[[1]], n, quiet = TRUE)
   if (reports) {
-    for (n in c("xs_50_dims_L2", "xs_50_dims_L3"))
+    for (n in c("xs_50", "xs_50_dims_L2", "xs_50_dims_L3"))
       data[[1]][[n]] <- sf::st_read(source[[1]], n, quiet = TRUE)
     required <- c("xs_50", "xs_50_dims_L2", "xs_50_dims_L3", "banklines",
                   "riffle_channel_dims_L2", "riffle_channel_points", "riffle_floodplain_points")
@@ -48,10 +58,7 @@ fg_prepare_fixtures <- function(directory, source_info, units = c("ft", "m"), re
         # Keep the legacy working fields: they are already feet.
         # This is a reporting fixture, not a new scientific dimensions producer.
         d$xs_50_dims_L1 <- d$xs_50_dims_L1[d$xs_50_dims_L1$Seq %in% sections, ]
-        if (reports) for (n in c("xs_50_dims_L2", "xs_50_dims_L3")) {
-          d[[n]] <- d[[n]][d[[n]]$Seq %in% sections, ]
-          fg_assert(identical(sort(as.numeric(d[[n]]$Seq)), sections), paste("Missing Reports sections:", n))
-        }
+        if (reports) d <- fg_select_report_sections(d, sections)
       }
       gdb <- file.path(folder, paste0("survey-", y, ".gdb"))
       dir.create(gdb)
@@ -60,7 +67,7 @@ fg_prepare_fixtures <- function(directory, source_info, units = c("ft", "m"), re
       fg_assert(all(file.copy(original_files, gdb, recursive = TRUE)), "Cannot copy source GDB into disposable project.")
       # Keep untouched annotation/terrain layers byte-for-byte. In particular,
       # their undefined M ordinates need no lossy round-trip through GDAL.
-      for (n in intersect(names(d), c("flowline_points", "xs_50_points", "xs_50_dims_L1", "xs_50_dims_L2", "xs_50_dims_L3"))) {
+      for (n in intersect(names(d), c("flowline_points", "xs_50_points", "xs_50", "xs_50_dims_L1", "xs_50_dims_L2", "xs_50_dims_L3"))) {
         sf::st_write(d[[n]], gdb, layer = n, driver = "OpenFileGDB",
                      layer_options = c("FEATURE_DATASET=feature_dataset",
                        paste0("GEOMETRY_NAME=", attr(d[[n]], "sf_column"))),

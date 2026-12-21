@@ -30,7 +30,7 @@
   "output_manifest": "Builder writes fixtures.json containing actual file checksums and full expected elevation series",
   "reports_profile": {
     "units": "Native feet only; no unit/datum conversions or new vertical parameters",
-    "dimensions": "Subset existing xs_50_dims_L1/L2/L3 to original Seq 63-65; preserve all field names, logical types and values. xs_50 geometry remains copied unchanged.",
+    "dimensions": "Subset xs_50 lines and existing xs_50_dims_L1/L2/L3 to original Seq 63-65, matching points in all surveys. Preserve all field names, logical types, geometry and values.",
     "riffles": "Preserve complete original riffle_channel_dims_L2, riffle_channel_points and riffle_floodplain_points; do not apply xs_50 Seq selection to them",
     "presets": "Existing backend tests: L2 bankfull 103.5, L3 108, Estimate 105 and sensitivity 104-106 by 0.2; USA/Eastern United States",
     "limits": "Baseline Word smoke/logging checks, optional aerial/elevation/xs maps off; not scientific certification or all-options coverage"

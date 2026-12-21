@@ -59,7 +59,7 @@ install_fluvgeo_packages <- function(force = FALSE, developer_tests = FALSE) {
     targets <- unname(refs$fg_package_refs)
     if (isTRUE(force)) targets <- paste0(targets, "?reinstall")
     targets <- c(targets, "here", "jsonlite", "digest", "rmarkdown", "knitr",
-                 "raster", "tmap", "terrainr", "maptiles", "pander", "ggrepel")
+                 "raster", "tmap", "terrainr", "maptiles", "pander", "ggrepel", "kableExtra")
     message("Stage: joint FG dependency plan (required dependencies; prefer binaries)")
     plan <- pak::pkg_deps(targets, dependencies = NA, upgrade = FALSE)
     fg_check_plan(plan, refs$fg_package_refs)

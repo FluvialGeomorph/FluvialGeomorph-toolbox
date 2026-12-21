@@ -49,7 +49,8 @@ successful execution and correct scientific output are separate checks.
 
 Reports diagnostics covers **Report - L1, Report - L2, Report - L3 and
 Estimate Bankfull**. The obsolete ReachMetrics entry has been removed.
-The three additions await licensed verification. A completed log
+The first automated baseline passes for L1/L3; L2 and Estimate fixes await
+retesting. Manual output/failure/cancellation review remains. A completed log
 means the wrapper returned; it is not a scientific certification. Retain any
 error messages in Pro even if the wrapper returned successfully—native messages
 outside R condition handling may require the Pro Messages export as well.

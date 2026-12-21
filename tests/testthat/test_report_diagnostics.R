@@ -395,3 +395,27 @@ test_that("remaining Report wrappers forward original inputs and preserve backen
         expect_true(any(vapply(states, function(x) identical(x$last_stage, "Load toolbox utilities"), logical(1))))
     }
 })
+
+
+test_that("Reports fixtures pair every rendered line with the selected survey sections", {
+    e <- new.env(parent = globalenv())
+    sys.source(file.path(.diagnostic_root, "tests/harness/core.R"), e)
+    sys.source(file.path(.diagnostic_root, "tests/harness/fixtures.R"), e)
+    lines <- sf::st_sf(Seq = as.integer(1:128), value = as.double(1:128) / 10,
+        geometry = sf::st_sfc(lapply(1:128, function(i)
+            sf::st_linestring(matrix(c(i, 0, i, 1), ncol = 2, byrow = TRUE))), crs = 26914))
+    roles <- c("xs_50", "xs_50_dims_L1", "xs_50_dims_L2", "xs_50_dims_L3")
+    data <- stats::setNames(rep(list(lines), length(roles)), roles)
+    data$riffle_channel_dims_L2 <- lines[1:20, ]
+    selected <- c(63, 64, 65)
+    result <- e$fg_select_report_sections(data, selected)
+    for (role in roles) {
+        expect_identical(result[[role]], lines[lines$Seq %in% selected, ], info = role)
+        # This is the set the L2 template actually iterates; it must match
+        # the station-point selection rather than all 128 source lines.
+        expect_identical(sort(as.numeric(result[[role]]$Seq)), selected, info = role)
+    }
+    expect_identical(result$riffle_channel_dims_L2, data$riffle_channel_dims_L2)
+    data$xs_50 <- data$xs_50[data$xs_50$Seq != 64, ]
+    expect_error(e$fg_select_report_sections(data, selected), "Missing Reports sections: xs_50")
+})
