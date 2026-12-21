@@ -1,12 +1,47 @@
+# Parameter contracts are tool-specific: survey/path positions differ between Reports.
+fg_report_profile <- function(tool = "LevelOneReportb") {
+    parameters <- switch(tool,
+        LevelOneReportb = c("stream", "flowline_fc", "xs_dimensions_fc", "flowline_points_1",
+            "flowline_points_2", "flowline_points_3", "flowline_points_4", "xs_points_1", "xs_points_2",
+            "xs_points_3", "xs_points_4", "survey_name_1", "survey_name_2", "survey_name_3",
+            "survey_name_4", "features_fc", "channel_fc", "floodplain_fc", "dem", "show_xs_map",
+            "profile_units", "aerial", "elevation", "xs_label_freq", "exaggeration", "extent_factor",
+            "output_dir", "output_format", "vert_units", "vertical_datum"),
+        Level2Reportb = c("stream", "flowline_fc", "xs_fc", "xs_dims_fc", "xs_points_1", "xs_points_2",
+            "xs_points_3", "xs_points_4", "survey_name_1", "survey_name_2", "survey_name_3",
+            "survey_name_4", "features_fc", "channel_fc", "floodplain_fc", "dem", "bf_estimate",
+            "regions", "label_xs", "show_xs_map", "profile_units", "aerial", "elevation",
+            "xs_label_freq", "exaggeration", "extent_factor", "output_dir", "output_format"),
+        Level3Report = c("stream", "flowline_fc", "xs_fc", "xs_dims_fc", "xs_points_1", "xs_points_2",
+            "xs_points_3", "xs_points_4", "survey_name_1", "survey_name_2", "survey_name_3",
+            "survey_name_4", "dem", "banklines_fc", "features_fc", "bf_estimate", "regions", "label_xs",
+            "show_xs_map", "profile_units", "aerial", "elevation", "xs_label_freq", "exaggeration",
+            "extent_factor", "output_dir", "output_format"),
+        EstimateBankfull = c("stream", "flowline_fc", "xs_dims_fc", "xs_points_ch_1", "xs_points_ch_2",
+            "xs_points_ch_3", "xs_points_ch_4", "xs_points_fp_1", "xs_points_fp_2", "xs_points_fp_3",
+            "xs_points_fp_4", "survey_name_1", "survey_name_2", "survey_name_3", "survey_name_4",
+            "features_fc", "dem", "show_xs_map", "regions", "from_elevation", "to_elevation",
+            "by_elevation", "bf_estimate", "stat", "label_xs", "profile_units", "aerial", "elevation",
+            "xs_label_freq", "exaggeration", "extent_factor", "output_dir", "output_format"),
+        stop("Unsupported Reports diagnostics tool: ", tool, call. = FALSE))
+    datasets <- which(grepl("_fc$|^(flowline_points|xs_points)_|^dem$", parameters))
+    roles <- sub("_fc$", "", parameters[datasets])
+    roles[roles %in% c("xs_dimensions", "xs_dims")] <- "dimensions"
+    list(parameters = parameters, private = which(grepl("^stream$|^survey_name_|^vertical_datum$", parameters)),
+         datasets = stats::setNames(datasets, roles),
+         label = switch(tool, LevelOneReportb = "Level 1 Report", Level2Reportb = "Level 2 Report",
+                        Level3Report = "Level 3 Report", EstimateBankfull = "Estimate Bankfull"))
+}
+
 # Reports-only context/privacy adapter. Native R conditions and lgr own logging;
 # this module never installs packages or changes an analysis method.
-fg_report_redactor <- function(inputs) {
+fg_report_redactor <- function(inputs, tool = "LevelOneReportb") {
     identities <- unique(c(Sys.info()[c("nodename", "user", "login", "effective_user")],
                            Sys.getenv(c("USERNAME", "COMPUTERNAME", "USERDOMAIN"))))
     secrets <- Sys.getenv()
     secrets <- unname(secrets[grepl("TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY|API_KEY|ACCESS_KEY|AUTHORIZATION|(^|_)PAT($|_)",
                                    names(secrets), ignore.case = TRUE)])
-    private_text <- unlist(inputs[intersect(c(1L, 12:15, 30L), seq_along(inputs))], use.names = FALSE)
+    private_text <- unlist(inputs[intersect(fg_report_profile(tool)$private, seq_along(inputs))], use.names = FALSE)
     if ("vertical_datum" %in% names(inputs)) private_text <- c(private_text, inputs[["vertical_datum"]])
     private_text <- private_text[is.character(private_text) & !is.na(private_text) & nchar(private_text) >= 3L]
     private_text <- private_text[!toupper(trimws(private_text)) %in% c("NAVD88", "NONE")]
@@ -54,7 +89,7 @@ fg_report_scrub <- function(value, redact) {
 fg_report_packages <- function() {
     packages <- c("fluvgeo", "RegionalCurve", "arcgisbinding", "here", "lgr", "sessioninfo",
                   "jsonlite", "digest", "rmarkdown", "knitr", "pander", "sf", "terra",
-                  "raster", "tmap", "terrainr", "maptiles", "ggplot2")
+                  "raster", "tmap", "terrainr", "maptiles", "ggplot2", "purrr", "tibble")
     stats::setNames(lapply(packages, function(p) {
         loaded <- isNamespaceLoaded(p)
         path <- find.package(p, lib.loc = .libPaths(), quiet = TRUE)
@@ -87,7 +122,7 @@ fg_report_runtime <- function() {
          spatial_libraries = if (isNamespaceLoaded("sf")) as.list(sf::sf_extSoftVersion()) else NULL)
 }
 
-fg_report_identity <- function(root) {
+fg_report_identity <- function(root, tool = "LevelOneReportb") {
     path <- file.path(root, "report", "diagnostics-manifest.json")
     if (!requireNamespace("jsonlite", quietly = TRUE) || !file.exists(path))
         return(list(status = "manifest unavailable", release = "unknown"))
@@ -104,18 +139,21 @@ fg_report_identity <- function(root) {
         list(file = name, sha256 = hash,
              matches_manifest = if (identical(hash, "unknown")) NA else identical(hash, x$files[[name]]))
     })
-    x$pilot_archive_audit <- tryCatch(fg_report_archive_identity(root, x$pilot_archive_entries),
+    baseline <- x$report_archive_entries[[tool]]
+    if (is.null(baseline) && tool == "LevelOneReportb") baseline <- x$pilot_archive_entries
+    x$pilot_archive_audit <- tryCatch(fg_report_archive_identity(root, baseline, tool),
         error = function(e) list(status = "unavailable", cause = conditionMessage(e)))
     x
 }
 
-fg_report_archive_identity <- function(root, expected) {
+fg_report_archive_identity <- function(root, expected, tool = "LevelOneReportb") {
     if (!length(expected) || !requireNamespace("digest", quietly = TRUE))
         return(list(status = "entry baseline or digest unavailable"))
     archive <- file.path(root, "FluvialGeomorph.atbx")
     entries <- utils::unzip(archive, list = TRUE)
     if (anyDuplicated(entries$Name)) stop("Duplicate archive entries prevent reliable source identity", call. = FALSE)
-    present <- entries$Name[startsWith(entries$Name, "LevelOneReportb.tool/") & !endsWith(entries$Name, "/")]
+    prefix <- paste0(tool, ".tool/")
+    present <- entries$Name[startsWith(entries$Name, prefix) & !endsWith(entries$Name, "/")]
     names <- unique(c(base::names(expected), present))
     actual <- lapply(names, function(name) {
         exists <- name %in% present
@@ -126,27 +164,24 @@ fg_report_archive_identity <- function(root, expected) {
             digest::digest(content, algo = "sha256", serialize = FALSE)
         } else "missing"
         list(file = name, present = exists, expected = name %in% base::names(expected),
-             runtime = identical(name, "LevelOneReportb.tool/tool.content") ||
-                       startsWith(name, "LevelOneReportb.tool/tool.script."),
+             runtime = identical(name, paste0(prefix, "tool.content")) ||
+                       startsWith(name, paste0(prefix, "tool.script.")),
              sha256 = hash, matches_manifest = exists && identical(hash, expected[[name]]))
     })
     runtime <- vapply(actual, `[[`, logical(1), "runtime")
     matches <- vapply(actual, `[[`, logical(1), "matches_manifest")
-    list(status = "compared pilot entries", all_pilot_entries_match = all(matches),
+    list(status = "compared active Report entries", tool = tool, all_pilot_entries_match = all(matches),
          pilot_runtime_entries_match = all(matches[runtime]), entries = actual,
-         note = "Whole-archive hash differences remain recorded; this comparison covers only LevelOneReportb entries")
+         note = paste("Whole-archive hash differences remain recorded; this comparison covers only", tool, "entries"))
 }
 
-fg_report_inputs <- function(inputs, settings) {
-    names <- c("stream", "flowline_fc", "xs_dimensions_fc", paste0("flowline_points_", 1:4),
-        paste0("xs_points_", 1:4), paste0("survey_name_", 1:4), "features_fc", "channel_fc",
-        "floodplain_fc", "dem", "show_xs_map", "profile_units", "aerial", "elevation",
-        "xs_label_freq", "exaggeration", "extent_factor", "output_dir", "output_format",
-        "vert_units", "vertical_datum")
-    roles <- c(2:11, 16:19, 27)
+fg_report_inputs <- function(inputs, settings = NULL, tool = "LevelOneReportb") {
+    profile <- fg_report_profile(tool)
+    names <- profile$parameters
+    roles <- c(unname(profile$datasets), match("output_dir", names))
     values <- lapply(seq_along(names), function(i) {
         position <- i
-        if (i >= 29L) {
+        if (names[[i]] %in% c("vert_units", "vertical_datum")) {
             if (names[[i]] %in% base::names(inputs)) position <- match(names[[i]], base::names(inputs)) else
                 if (i <= length(inputs) && !is.null(base::names(inputs)) &&
                     !is.na(base::names(inputs)[[i]]) && nzchar(base::names(inputs)[[i]])) position <- length(inputs) + 1L
@@ -155,12 +190,14 @@ fg_report_inputs <- function(inputs, settings) {
         x <- if (supplied) inputs[[position]] else NULL
         list(name = names[[i]], state = if (!supplied) "absent/default" else if (is.null(x)) "NULL" else
             if (identical(x, "")) "blank" else "supplied", type = typeof(x),
-            value = if (i %in% c(1, 12:15)) "[project-text omitted]" else
-                if (i == 30L && !is.null(x) && !toupper(trimws(x)) %in% c("", "NONE", "NAVD88"))
+            value = if (names[[i]] == "stream" || startsWith(names[[i]], "survey_name_")) "[project-text omitted]" else
+                if (names[[i]] == "vertical_datum" && !is.null(x) && !toupper(trimws(x)) %in% c("", "NONE", "NAVD88"))
                     "[custom reference text omitted]" else x,
             role = if (i %in% roles) "dataset/output path" else "setting")
     })
-    if (!settings$vertical_datum %in% c("", "NAVD88")) settings$vertical_datum <- "[custom reference text omitted]"
+    if (is.null(settings)) settings <- list(vert_units = "unknown/not declared by this tool",
+        vertical_datum = "unknown/not declared by this tool")
+    if (!is.null(settings$vertical_datum) && !settings$vertical_datum %in% c("", "NAVD88", "unknown/not declared by this tool")) settings$vertical_datum <- "[custom reference text omitted]"
     list(parameters = values, effective_elevation = settings)
 }
 
@@ -188,15 +225,13 @@ fg_report_vector_header <- function(path) {
 }
 
 # Header-only inspection: no feature selection, data scans or scientific checks.
-fg_report_data_context <- function(inputs) {
-    roles <- c(flowline = 2L, dimensions = 3L,
-               stats::setNames(4:7, paste0("flowline_points_", 1:4)),
-               stats::setNames(8:11, paste0("xs_points_", 1:4)),
-               features = 16L, channel = 17L, floodplain = 18L, dem = 19L)
+fg_report_data_context <- function(inputs, tool = "LevelOneReportb") {
+    profile <- fg_report_profile(tool)
+    roles <- profile$datasets
     lapply(as.list(roles), function(i) tryCatch({
-        path <- inputs[[i]]
+        path <- if (i <= length(inputs)) inputs[[i]] else NULL
         if (is.null(path) || !is.character(path) || length(path) != 1L) return(list(status = "not supplied"))
-        if (i == 19L && isNamespaceLoaded("terra")) {
+        if (profile$parameters[[i]] == "dem" && isNamespaceLoaded("terra")) {
             r <- terra::rast(path)
             return(list(rows = nrow(r), columns = ncol(r), cell_size = as.list(terra::res(r)),
                         crs = terra::crs(r, proj = TRUE)))
@@ -205,14 +240,17 @@ fg_report_data_context <- function(inputs) {
     }, error = function(e) list(status = "unavailable", cause = conditionMessage(e))))
 }
 
-fg_report_run <- function(root, inputs, code, directory = tools::R_user_dir("FluvialGeomorph", "cache")) {
+fg_report_run <- function(root, inputs, code, directory = tools::R_user_dir("FluvialGeomorph", "cache"),
+                          tool = "LevelOneReportb") {
     started <- Sys.time()
-    id <- basename(tempfile(paste0("report-l1-", format(started, "%Y%m%dT%H%M%S", tz = "UTC"), "-")))
+    profile <- fg_report_profile(tool)
+    prefix <- if (tool == "LevelOneReportb") "report-l1-" else paste0("report-", tolower(tool), "-")
+    id <- basename(tempfile(paste0(prefix, format(started, "%Y%m%dT%H%M%S", tz = "UTC"), "-")))
     path <- file.path(directory, paste0(id, ".log"))
-    redact <- fg_report_redactor(inputs)
+    redact <- fg_report_redactor(inputs, tool)
     stage <- "startup"; outcome <- "incomplete"; warnings <- 0L; logging_ok <- TRUE
     logger <- NULL; restore_logger <- function() NULL
-    metadata <- list(schema = "fg.report.diagnostics/1", run_id = id, tool = "LevelOneReportb",
+    metadata <- list(schema = "fg.report.diagnostics/1", run_id = id, tool = tool,
                      started_utc = format(started, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
                      outcome = "incomplete", wrapper_returned = FALSE)
     receipt <- Sys.getenv("FG_ROLLOUT_RECEIPT", unset = "")
@@ -237,8 +275,8 @@ fg_report_run <- function(root, inputs, code, directory = tools::R_user_dir("Flu
             cat("Diagnostic log write failed; native tool result is preserved.\n", file = stderr()) })
         invisible(NULL)
     }
-    emit("info", paste("START", id, "LevelOneReportb schema=fg.report.diagnostics/1; no END record means incomplete"))
-    message("Level 1 Report run: ", id, "\nDiagnostic log: ", if (!is.null(open)) path else "unavailable")
+    emit("info", paste("START", id, tool, "schema=fg.report.diagnostics/1; no END record means incomplete"))
+    message(profile$label, " run: ", id, "\nDiagnostic log: ", if (!is.null(open)) path else "unavailable")
     on.exit({ restore_logger(); if (!is.null(open)) close(open) }, add = TRUE)
     # lgr is optional: the base-R boundary must survive missing report packages.
     if (requireNamespace("lgr", quietly = TRUE) && logging_ok) tryCatch({
@@ -337,7 +375,7 @@ fg_report_run <- function(root, inputs, code, directory = tools::R_user_dir("Flu
         cat("Diagnostic finalization incomplete; native tool result is preserved.\n", file = stderr())),
         add = TRUE, after = FALSE)
     tryCatch(withCallingHandlers({
-        metadata$identity <- safe(function() fg_report_identity(root))
+        metadata$identity <- safe(function() fg_report_identity(root, tool))
         metadata$runtime_start <- safe(fg_report_runtime)
         snapshot(metadata, "METADATA")
         r <- metadata$runtime_start

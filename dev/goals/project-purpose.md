@@ -89,8 +89,9 @@ the two-computer issue/log/retest workflow at session close and wants it reused.
 The earlier 71-tool audit is
 background, not authorization for an all-tool rollout. This does not resume
 held backend fixes, authorize automated issue posting or change scientific/data
-contracts. The Level 1 Report diagnostics pilot is implemented for licensed
-testing; verify it before extending instrumentation to other Reports entries.
+contracts. Following successful Level 1 fixture/log review, the owner authorized
+extension on 2026-12-21. All four supported Reports are instrumented; qualify
+the three additions in licensed Pro. Remaining pilot acceptance gaps stay open.
 
 ### Existing elevation-rollout deliverables
 

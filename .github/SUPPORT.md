@@ -10,7 +10,7 @@ One problem per issue helps us keep fixes and retests together.
 | --- | --- |
 | **Test Elevation Reports (Developer)**: tests started, including failed tests | **`pytest.log`** in the run's Results folder. This contains the detailed test output and failures. |
 | That tool failed while preparing fixtures, before tests started | **`preparation.log`** in the Results folder. |
-| **Report - L1** | The one `.log` file named by **Diagnostic log:** in Messages. |
+| **Reports tools** (L1, L2, L3, Estimate Bankfull) | The one `.log` file named by **Diagnostic log:** in Messages. |
 | No diagnostic log exists | Export or copy the tool's **Pro Messages**. |
 
 For Test Elevation Reports, **`test-results.xml` is an automated test summary**.
@@ -21,7 +21,7 @@ will be requested by name if needed. No need to choose among them yourself.
 
 ## Report logs and retests
 
-**Report - L1** now shows a run ID and **Diagnostic log:** path in ArcGIS Pro's
+Each supported **Reports** tool shows a run ID and **Diagnostic log:** path in ArcGIS Pro's
 Messages, on success as well as failure. Open that `.log` file, review it for
 restricted project information, and attach it to the issue. The log includes
 relevant software versions, settings, stages and failure context, so you do not
@@ -38,7 +38,7 @@ transfer route first.
 If no log was created, choose that option in the form and attach or paste the
 available Pro Messages. Failures before script entry, missing helper files, or
 an unwritable log location may prevent a custom log. Other tools do not yet
-have this pilot's logging; they can still be reported through the same form or
+have Reports logging; they can still be reported through the same form or
 the general issue option.
 
 For a fix retest, pull the identified revision, rerun the tool, and add the new
@@ -46,12 +46,14 @@ log and outcome **as a comment on the existing issue**. Keep the previous log
 so we can compare attempts. Please confirm whether the output now looks right;
 successful execution and correct scientific output are separate checks.
 
-Reports diagnostics currently covers **Report - L1 only**. A completed log
+Reports diagnostics covers **Report - L1, Report - L2, Report - L3 and
+Estimate Bankfull**. The obsolete ReachMetrics entry has been removed.
+The three additions await licensed verification. A completed log
 means the wrapper returned; it is not a scientific certification. Retain any
 error messages in Pro even if the wrapper returned successfully—native messages
 outside R condition handling may require the Pro Messages export as well.
 
-Logs are stored in R's per-user FluvialGeomorph cache, one file per run. The
-pilot does not automatically purge logs; keep logs associated with open issues
+Logs are stored in R's per-user FluvialGeomorph cache, one file per run. There is
+no automatic purge of logs; keep logs associated with open issues
 and remove unneeded old logs manually. Do not share internal runtime JSON files
 or whole developer result folders without reviewing their contents separately.

@@ -1,4 +1,4 @@
-"""Update only Level 1 Report help, then fingerprint the pilot's runtime files.
+"""Update supported Reports help/execution links and fingerprint their runtime files.
 
 Run locally with --apply before committing; --check validates shipped content.
 The manifest identifies content and its Git base, never claims its own commit.
@@ -14,8 +14,15 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
+REPORTS = {
+    "LevelOneReportb": ("Level 1 report", "_Level_1_Report_b.R"),
+    "Level2Reportb": ("Level 2 report", "_Level_2_Report_b.R"),
+    "Level3Report": ("Level 3 report", "_Level_3_Report.R"),
+    "EstimateBankfull": ("bankfull estimation report", "_Estimate_Bankfull.R"),
+}
 FILES = ("FluvialGeomorph.atbx", "report/_Level_1_Report_b.R", "report/diagnostics.R",
-         "install/FG_utils.R", "install/runtime-info.R", "install/package-refs.R")
+         "install/FG_utils.R", "install/runtime-info.R", "install/package-refs.R",
+         "report/_Level_2_Report_b.R", "report/_Level_3_Report.R", "report/_Estimate_Bankfull.R")
 MANIFEST = ROOT / "report/diagnostics-manifest.json"
 HELP = ("Creates a Level 1 report. Writes a per-run diagnostic log and shows its path "
         "in Messages, with stage progress and relevant runtime/source information. "
@@ -24,15 +31,31 @@ HELP = ("Creates a Level 1 report. Writes a per-run diagnostic log and shows its
 
 
 def update_help(payloads):
-    result = dict(payloads)
-    name = "LevelOneReportb.tool/tool.content.rc"
-    value = json.loads(result[name])
-    value["map"].update(description=HELP, summary=HELP)
-    result[name] = (json.dumps(value, indent=2) + "\n").encode()
-    name = "LevelOneReportb.tool/tool.metadata.xml"
-    tree = ET.fromstring(result[name])
-    tree.find("tool/summary").text = HELP
-    result[name] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+    # ReachMetrics source was deliberately retired in 028b1e8; owner approved
+    # removal of its stale entry. Do not touch other toolsets or parameter maps.
+    result = {n: data for n, data in payloads.items() if not n.startswith("ReachMetrics.tool/")}
+    content = json.loads(result["toolbox.content"])
+    reports = content["toolsets"]["$rc:toolset6.name"]["tools"]
+    if "ReachMetrics" in reports:
+        reports.remove("ReachMetrics")
+        result["toolbox.content"] = (json.dumps(content, indent=2) + "\n").encode()
+    assert set(reports) == set(REPORTS), "Review changed Reports membership before packaging"
+    for tool, (label, script) in REPORTS.items():
+        prefix = tool + ".tool/"
+        # The external wrapper matches the registered interface; discard stale
+        # embedded copies only in supported Reports (not Graphs or Levels).
+        result.pop(prefix + "tool.script.execute.R", None)
+        assert result[prefix + "tool.script.execute.link"].decode().strip().replace("\\", "/").endswith("report/" + script)
+        help_text = HELP.replace("a Level 1 report", "a " + label)
+        name = prefix + "tool.content.rc"
+        value = json.loads(result[name])
+        value["map"].update(description=help_text, summary=help_text)
+        result[name] = (json.dumps(value, indent=2) + "\n").encode()
+        name = prefix + "tool.metadata.xml"
+        if name in result:
+            tree = ET.fromstring(result[name])
+            tree.find("tool/summary").text = help_text
+            result[name] = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     return result
 
 
@@ -45,13 +68,13 @@ def fingerprint(root=ROOT):
     return hashes, source_id
 
 
-def pilot_archive_fingerprints(root=ROOT):
+def pilot_archive_fingerprints(root=ROOT, tool="LevelOneReportb"):
     # Decompressed entries distinguish an altered report definition from a ZIP
     # container rewrite. The full archive fingerprint is retained separately.
     with zipfile.ZipFile(root / "FluvialGeomorph.atbx") as archive:
         return {entry.filename: hashlib.sha256(archive.read(entry)).hexdigest()
                 for entry in archive.infolist()
-                if entry.filename.startswith("LevelOneReportb.tool/") and not entry.is_dir()}
+                if entry.filename.startswith(tool + ".tool/") and not entry.is_dir()}
 
 
 def main():
@@ -65,31 +88,34 @@ def main():
         before = {e.filename: z.read(e) for e in entries}
     assert len(before) == len(entries), "Duplicate toolbox archive entries"
     after = update_help(before)
-    changed = [n for n in before if before[n] != after[n]]
+    changed = [n for n in before if n not in after or before[n] != after[n]]
     if args.apply and changed:
         with tempfile.NamedTemporaryFile(dir=ROOT, suffix=".atbx", delete=False) as temp:
             temporary = Path(temp.name)
         try:
             with zipfile.ZipFile(temporary, "w") as z:
                 for entry in entries:
-                    z.writestr(entry, after[entry.filename])
+                    if entry.filename in after:
+                        z.writestr(entry, after[entry.filename])
             temporary.replace(archive)
         finally:
             temporary.unlink(missing_ok=True)
     elif changed:
-        raise SystemExit("Level 1 Report help is stale; run with --apply")
+        raise SystemExit("Reports archive is stale; run with --apply")
     hashes, source_id = fingerprint()
     archive_entries = pilot_archive_fingerprints()
+    report_entries = {tool: pilot_archive_fingerprints(tool=tool) for tool in REPORTS}
     if args.apply:
         base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         MANIFEST.write_text(json.dumps(dict(schema="fg.report.source/1", source_id=source_id,
-            git_base_commit=base, release="unreleased pilot", hash_scope="SHA256; text CRLF normalized to LF",
-            files=hashes, pilot_archive_entries=archive_entries), indent=2) + "\n", encoding="utf-8")
+            git_base_commit=base, release="unreleased Reports diagnostics", hash_scope="SHA256; text CRLF normalized to LF",
+            files=hashes, pilot_archive_entries=archive_entries, report_archive_entries=report_entries), indent=2) + "\n", encoding="utf-8")
     else:
         actual = json.loads(MANIFEST.read_text(encoding="utf-8"))
         assert actual["files"] == hashes and actual["source_id"] == source_id, "Pilot source manifest is stale"
         assert actual["pilot_archive_entries"] == archive_entries, "Pilot archive entry manifest is stale"
-    print("Pilot help and source manifest checked; changed help entries:", len(changed))
+        assert actual["report_archive_entries"] == report_entries, "Reports archive entry manifest is stale"
+    print("Reports archive and source manifest checked; changed entries:", len(changed))
 
 
 if __name__ == "__main__":

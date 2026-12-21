@@ -1,7 +1,9 @@
 # Investigate a report issue from its diagnostic log
 
 Governed by the accepted [Reports diagnostics contract](../features/tool-diagnostics-and-issue-support.md).
-The current pilot is `LevelOneReportb`; do not assume other tools emit its schema.
+Covered: `LevelOneReportb`, `Level2Reportb`, `Level3Report`, `EstimateBankfull`.
+Check the tool ID before interpreting its parameter map. Other toolsets are not
+covered; the three additions still need licensed qualification.
 
 1. Read the issue and **latest comments and attachments**. Order runs by UTC
    timestamp/run ID and source manifest ID; retain previous attempts. Treat

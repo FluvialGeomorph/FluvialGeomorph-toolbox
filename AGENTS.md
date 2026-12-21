@@ -25,6 +25,10 @@ harness adoption does not authorize a runtime, data-format or scientific cutover
 - Inspect repository and Git evidence before making consequential changes.
 - Keep this file concise; route detailed knowledge into maintained artifacts under `dev/`.
 - Preserve unrelated user changes and keep work within the requested repository scope.
+- Tool execution scripts must be external, never embedded in `.atbx`. Existing
+  non-Reports embedded copies are deferred remediation, not an approved pattern.
+- Active Level 1/2 Reports use `_Level_1_Report_b.R` and `_Level_2_Report_b.R`;
+  the original non-b wrappers are superseded, not current Reports entry points.
 - Distinguish verified evidence, reasonable inference, and unknowns.
 - Treat natural-language requirements, routes, and workflows as functional inputs to the agent loop. Review their permitted actions, authority, consistency, and failure cases; structural validity alone does not demonstrate effective behavior.
 - Use the practitioner's task language; do not require knowledge of the scaffold layout or process terminology to begin useful work.

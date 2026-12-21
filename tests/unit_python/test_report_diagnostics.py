@@ -46,3 +46,44 @@ def test_shipped_manifest_matches_current_runtime_files():
     assert shipped["source_id"] == source_id
     assert shipped["pilot_archive_entries"] == packaging.pilot_archive_fingerprints()
     assert len(shipped["git_base_commit"]) == 40
+    assert "report/_Level_1_Report.R" not in packaging.FILES
+    assert "report/_Level_2_Report.R" not in packaging.FILES
+
+
+def test_all_supported_reports_have_external_execution_and_entry_baselines():
+    shipped = json.loads(packaging.MANIFEST.read_text())
+    with zipfile.ZipFile(ROOT / "FluvialGeomorph.atbx") as archive:
+        names = archive.namelist()
+        toolbox = json.loads(archive.read("toolbox.content"))
+        assert set(toolbox["toolsets"]["$rc:toolset6.name"]["tools"]) == set(packaging.REPORTS)
+        assert not any(n.startswith("ReachMetrics.tool/") for n in names)
+        for tool, (_, script) in packaging.REPORTS.items():
+            prefix = tool + ".tool/"
+            assert prefix + "tool.script.execute.R" not in names
+            assert archive.read(prefix + "tool.script.execute.link").decode().replace("\\", "/").strip().endswith("report/" + script)
+            assert shipped["report_archive_entries"][tool] == packaging.pilot_archive_fingerprints(tool=tool)
+
+
+def test_packaging_removes_only_authorized_stale_payloads_and_preserves_other_toolsets():
+    with zipfile.ZipFile(ROOT / "FluvialGeomorph.atbx") as archive:
+        before = {e.filename: archive.read(e) for e in archive.infolist()}
+    stale = dict(before)
+    for tool in packaging.REPORTS:
+        stale[tool + ".tool/tool.script.execute.R"] = b"obsolete execution copy"
+    stale["ReachMetrics.tool/tool.content"] = b"obsolete definition"
+    content = json.loads(stale["toolbox.content"])
+    content["toolsets"]["$rc:toolset6.name"]["tools"].append("ReachMetrics")
+    stale["toolbox.content"] = json.dumps(content).encode()
+    # Explicitly protect deferred mixed definitions in other toolsets.
+    stale["XSComparePlotL2.tool/tool.script.execute.R"] = b"unrelated held copy"
+    after = packaging.update_help(stale)
+    for name, payload in before.items():
+        if name == "toolbox.content":
+            assert json.loads(after[name]) == json.loads(payload)
+        elif name == "XSComparePlotL2.tool/tool.script.execute.R":
+            assert after[name] == b"unrelated held copy"
+        else:
+            assert after[name] == payload
+    assert not any(n.startswith("ReachMetrics.tool/") for n in after)
+    assert not any(tool + ".tool/tool.script.execute.R" in after for tool in packaging.REPORTS)
+    assert packaging.update_help(after) == after

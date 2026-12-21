@@ -152,8 +152,9 @@ FG install; pander and original report dependencies/templates remain in place.
   acceptance work. Existing documentation edits were consolidated in place.
 - Root Readme.md's unrelated user changes are preserved; SHA256 remains
   `602AC1DDC8CB5ADC48A5B0AEF6822B6468FC2C6802576426DD709802D5A836B5`.
-- fluvgeo HEAD is the selected `660b30b15550ef89e7584dd56e4eda7f83090f51`.
-  Its held DESCRIPTION/NAMESPACE/R/test edits were not changed or staged. A held
+- Installer references retain selected fluvgeo `660b30b15550ef89e7584dd56e4eda7f83090f51`.
+  Independent fluvgeo working-tree/history changes are outside this task; no
+  fluvgeo files are changed or staged by the Reports extension. A held
   authorization-test HEAD contains a legacy credential: never print whole diffs.
 - Read `.agents/workstation.md` before R. Resolve Rscript from HKCU registry and
   run substantial R jobs sequentially. Use a working Python with pytest for
@@ -163,7 +164,9 @@ FG install; pander and original report dependencies/templates remain in place.
   licensed workstation; do not repeat that troubleshooting or mark the separate
   release-qualification gaps as passed. Next priority is licensed testing of the
   accepted [Reports diagnostics contract](../../features/tool-diagnostics-and-issue-support.md),
-  implemented Level 1 Report pilot. Its verification section owns the next task.
+  now implemented across the four supported Reports after successful Level 1
+  fixture/log review and owner authorization. Its verification section owns
+  licensed qualification of the three additions and remaining pilot gaps.
 - On a vanilla approved R/Bridge installation, use the optional maintainer
   `tests/check-installer-live.R install` runner (developer fixtures off). Its
   ambient-package check must not be bypassed to claim a clean pass.

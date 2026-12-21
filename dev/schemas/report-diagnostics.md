@@ -1,7 +1,8 @@
-# Level 1 Report support-record contract
+# Reports support-record contract
 
 Owner: [Reports diagnostics feature](../features/tool-diagnostics-and-issue-support.md).
-Current pilot: `LevelOneReportb`; other tools are not yet covered.
+Covered tools: `LevelOneReportb`, `Level2Reportb`, `Level3Report`,
+`EstimateBankfull`. Other toolsets are not covered.
 
 One UTF-8 `.log` file contains readable events and versioned JSON snapshots.
 Events have INFO/WARN/ERROR prefixes. JSON appears **without event prefixes**
@@ -15,13 +16,13 @@ retains text conditions and explicitly reports JSON unavailable.
 | Metadata field | Meaning |
 | --- | --- |
 | `schema` | Literal `fg.report.diagnostics/1`. |
-| `run_id`, `tool` | Unique native temporary-name-based run identity; stable GP name `LevelOneReportb`. |
+| `run_id`, `tool` | Unique native temporary-name-based run identity; stable GP tool ID from the covered set. |
 | `started_utc`, `finished_utc`, `elapsed_seconds` | Start timestamp; final timestamp/duration appear only at finalization. |
 | `outcome` | `incomplete` initially; `completed`, `completed_with_warnings`, `failed` or `cancelled` on normal finalization. |
 | `wrapper_returned` | Whether the report wrapper body returned normally; not a scientific acceptance or GP severity assertion. |
 | `last_stage`, `warning_count` | Last named wrapper stage; observed R warning conditions, not a keyword count in native console text. |
 | `parent_case`, `parent_run_id` | Optional developer case marker; unknown parent run explicitly labelled when not supplied. |
-| `identity` | Shipped source ID/base revision and per-file expected/actual fingerprints, plus toolbox root and a separate audit of decompressed LevelOneReportb archive entries. Unknown values remain explicit. |
+| `identity` | Shipped source ID/base revision and per-file expected/actual fingerprints, plus toolbox root and a separate audit of decompressed archive entries for the active Report. Unknown values remain explicit. |
 | `runtime_start`, `runtime_loaded`, `runtime_final` | Actual R/Pro/Bridge and relevant package metadata before report setup, after package loading, and at completion/failure. Missing measurements carry unavailable status/reason. |
 | `inputs` | Parameter name/type, absent/default/NULL/blank state, allowed settings and dataset/output roles, plus effective unit/datum interpretation. |
 | `data_context` | Read-only dataset headers when obtainable; unavailable status/cause otherwise. No attribute rows, coordinates, geometries or new data validators. |
@@ -41,7 +42,7 @@ The Pro version is the literal value returned by `arc.check_product`; it may
 be an internal runtime version. Do not silently translate it to a marketing/UI
 version or invent a build number.
 
-The pilot allowlist retains dataset/output paths, numeric/Boolean/enumerated
+The per-tool allowlist retains dataset/output paths, numeric/Boolean/enumerated
 options and native units. Stream and survey labels are omitted. Custom datum
 text is classified as custom/omitted rather than exported; NAVD88 and blank
 remain distinguishable. Header metadata uses sf/GDAL `ogrinfo` in explicit
@@ -62,13 +63,13 @@ packaging base, not the future commit containing the manifest. SHA256 covers
 the binary archive verbatim and text after CRLF-to-LF normalization. Runtime
 reports actual hashes/matches and labels unavailable hashes unknown. The
 manifest is content identity, not a package lock or production release claim.
-The whole-archive hash is retained even when it differs. The pilot-entry audit
+The whole-archive hash is retained even when it differs. The active-tool entry audit
 separately compares runtime definitions/scripts and help/metadata payloads; it
 does not assume an archive difference is benign. A container-only rewrite can
-leave all pilot payloads matching; altered help can leave runtime entries
+leave all active-tool payloads matching; altered help can leave runtime entries
 matching; a changed definition or unexpected embedded execution script fails
-the runtime comparison. This audit covers only the pilot, not every toolbox
-entry. A new log can identify which pilot entries differ without uploading the
+the runtime comparison. This audit covers only the active Report, not every toolbox
+entry. A new log can identify which active Report entries differ without uploading the
 archive itself. Package source-SHA fields accept commit-shaped hashes only;
 release tags/version strings remain version evidence rather than SHA evidence.
 
@@ -78,3 +79,18 @@ is used when installed; base R preserves early/missing-package evidence when
 it is not. No analysis invocation installs packages. Logger configuration and
 output sinks are restored on success, failure and R interrupts; abrupt process
 termination can leave a visibly incomplete file.
+
+Each report has its own ordered parameter/privacy/dataset profile. Level 1 alone
+exposes native vertical-unit/datum inputs; the other tools explicitly record
+these as unknown/not declared, while retaining their profile-unit setting and
+raster CRS evidence. Estimate Bankfull retains from/to/by inputs and the
+existing sequence calculation; region lists are flattened by the wrappers as
+before. No extra analyst parameters are added.
+
+`report_archive_entries` holds baselines keyed by tool ID. For compatibility,
+`pilot_archive_entries` remains the Level 1 baseline and runtime field names
+`pilot_archive_audit`, `all_pilot_entries_match`, `pilot_runtime_entries_match`
+are retained. Their audit now names the active `tool` explicitly and compares
+only that tool's entries. Unexpected embedded execution payloads fail the
+runtime comparison. All four wrapper files are fingerprinted as shipped source;
+this does not claim that all four were loaded in one run.

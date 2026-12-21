@@ -292,3 +292,106 @@ test_that("vector metadata requires the explicit read-only API and never falls b
     expect_identical(result$flowline$status, "unavailable")
     expect_match(result$flowline$cause, "read-only vector metadata API unavailable")
 })
+
+
+test_that("each Report profile matches its registered parameter order and protects the right labels", {
+    e <- .diagnostic_env()
+    archive <- file.path(.diagnostic_root, "FluvialGeomorph.atbx")
+    for (tool in c("LevelOneReportb", "Level2Reportb", "Level3Report", "EstimateBankfull")) {
+        profile <- e$fg_report_profile(tool)
+        connection <- unz(archive, paste0(tool, ".tool/tool.content"))
+        definition <- tryCatch(jsonlite::fromJSON(paste(readLines(connection, warn = FALSE), collapse = "\n"),
+                                                simplifyVector = FALSE), finally = close(connection))
+        expect_identical(profile$parameters, names(definition$params), info = tool)
+        inputs <- as.list(paste0("setting-", seq_along(profile$parameters)))
+        private <- grep("^stream$|^survey_name_", profile$parameters)
+        inputs[private] <- as.list(paste0("PrivateLabel", private))
+        redactor <- e$fg_report_redactor(inputs, tool)
+        text <- redactor(paste(unlist(inputs), collapse = " "))
+        expect_false(any(vapply(unlist(inputs[private]), grepl, logical(1), x = text, fixed = TRUE)), info = tool)
+        safe <- e$fg_report_inputs(inputs, tool = tool)
+        settings <- which(!seq_along(inputs) %in% c(private, match("vertical_datum", profile$parameters)))
+        expect_identical(lapply(safe$parameters[settings], `[[`, "value"), inputs[settings], info = tool)
+        if (tool != "LevelOneReportb")
+            expect_match(safe$effective_elevation$vert_units, "unknown/not declared")
+        seen <- character()
+        e$fg_report_vector_header <- function(path) { seen <<- c(seen, path); list(reader = "captured") }
+        # No terra namespace is needed to prove path selection; it may be
+        # loaded by other tests, so the DEM is explicitly unavailable here.
+        inputs[match("dem", profile$parameters)] <- list(NULL)
+        context <- e$fg_report_data_context(inputs, tool)
+        expect_identical(names(context), names(profile$datasets), info = tool)
+        vector_positions <- profile$datasets[names(profile$datasets) != "dem"]
+        expect_identical(seen, unlist(inputs[vector_positions], use.names = FALSE), info = tool)
+        identity <- e$fg_report_identity(.diagnostic_root, tool)
+        expect_identical(identity$pilot_archive_audit$tool, tool)
+        expect_true(identity$pilot_archive_audit$pilot_runtime_entries_match, info = tool)
+        expect_true(all(startsWith(vapply(identity$pilot_archive_audit$entries, `[[`, character(1), "file"), paste0(tool, ".tool/"))))
+    }
+})
+
+test_that("remaining Report wrappers forward original inputs and preserve backend failures", {
+    withr::local_envvar(c(R_USER_CACHE_DIR = withr::local_tempdir()))
+    local_mocked_bindings(i_am = function(...) NULL,
+        here = function(...) file.path(.diagnostic_root, ...), .package = "here")
+    definitions <- list(
+        Level2Reportb = c("_Level_2_Report_b.R", "level_2_report_b", "_level_2_report_b"),
+        Level3Report = c("_Level_3_Report.R", "level_3_report", "_level_3_report"),
+        EstimateBankfull = c("_Estimate_Bankfull.R", "estimate_bankfull", "_bankfull_estimate"))
+    diagnostics <- .diagnostic_env()
+    for (tool in names(definitions)) {
+        spec <- definitions[[tool]]
+        profile <- diagnostics$fg_report_profile(tool)
+        inputs <- as.list(paste0("value-", seq_along(profile$parameters)))
+        names(inputs) <- profile$parameters
+        inputs$stream <- "Private Reach"
+        for (name in grep("^survey_name_", names(inputs), value = TRUE)) inputs[[name]] <- paste0("PrivateSurvey", name)
+        inputs$regions <- list("region one", "region two")
+        inputs$bf_estimate <- 2.5
+        inputs$output_dir <- withr::local_tempdir()
+        inputs$output_format <- "word_document"
+        if (tool == "EstimateBankfull") inputs[c("from_elevation", "to_elevation", "by_elevation")] <- list(1, 2, 0.5)
+        inputs <- unname(inputs)
+        env <- new.env(parent = globalenv())
+        sys.source(file.path(.diagnostic_root, "report", spec[[1L]]), env)
+        env$source <- function(...) {
+            sys.source(file.path(.diagnostic_root, "install/FG_utils.R"), env)
+            env$load_packages <- function(...) invisible(NULL)
+            env$set_pandoc <- function(...) invisible(NULL)
+            env$tibble <- tibble::tibble
+        }
+        received <- NULL
+        capture <- function(...) { received <<- list(...); invisible(NULL) }
+        outputs <- list(unchanged = "sentinel")
+        exercise <- function(fn) do.call(testthat::with_mocked_bindings,
+            c(list(code = quote(env$tool_exec(inputs, outputs))), stats::setNames(list(fn), spec[[2L]]),
+              list(.package = "fluvgeo")))
+        expect_output(expect_message(result <- exercise(capture)))
+        expect_identical(result, outputs, info = tool)
+        expected <- inputs
+        region <- match("regions", profile$parameters)
+        expected[[region]] <- c(inputs[[region]], recursive = TRUE)
+        if (tool == "EstimateBankfull") expected <- c(expected[1:19], list(seq(1, 2, 0.5)), expected[23:33])
+        expect_identical(received, expected, info = tool)
+        directory <- tools::R_user_dir("FluvialGeomorph", "cache")
+        files <- list.files(directory, pattern = paste0("^report-", tolower(tool)), full.names = TRUE)
+        expect_length(files, 1L)
+        lines <- readLines(files[[1L]], warn = FALSE)
+        metadata <- .diagnostic_metadata(lines)
+        expect_identical(metadata$tool, tool)
+        expect_identical(metadata$outcome, "completed")
+        expect_length(metadata$inputs$parameters, length(profile$parameters))
+        expect_false(any(grepl("Private Reach|PrivateSurvey", lines)))
+        expect_identical(basename(metadata$output$path), paste0("[project-text]_2_5", spec[[3L]], ".docx"))
+        original <- structure(list(message = "original render error", call = NULL), class = c("report_test_error", "error", "condition"))
+        actual <- tryCatch({ invisible(capture.output(suppressMessages(exercise(function(...) stop(original))))) }, error = identity)
+        expect_identical(actual, original, info = tool)
+        # Dependency failure also starts a durable log before package setup.
+        env$source <- function(...) stop("original setup failure", call. = FALSE)
+        expect_error(suppressMessages(env$tool_exec(inputs, outputs)), "original setup failure")
+        files <- list.files(directory, pattern = paste0("^report-", tolower(tool)), full.names = TRUE)
+        states <- lapply(files, function(p) .diagnostic_metadata(readLines(p, warn = FALSE)))
+        expect_equal(sum(vapply(states, function(x) x$outcome == "failed", logical(1))), 2L)
+        expect_true(any(vapply(states, function(x) identical(x$last_stage, "Load toolbox utilities"), logical(1))))
+    }
+})

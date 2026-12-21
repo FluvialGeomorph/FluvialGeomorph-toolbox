@@ -6,16 +6,17 @@ Pull the current toolbox and refresh its catalog connection. No new packages or
 package reinstall are required for this pilot. Run **Reports > Report - L1**
 normally and find **Diagnostic log:** in Messages. Both successful and failed
 runs get one `.log` file in R's per-user cache. Review it before sharing; follow
-[Getting help](../.github/SUPPORT.md). Other Reports tools are not instrumented yet.
+[Getting help](../.github/SUPPORT.md). The other supported Reports are now
+instrumented; see their verification checklist below.
 
 For the licensed pilot test:
 
 1. Run a representative feet/default report and a meters/`NONE` report. Review
    the DOCX/figures and confirm inputs/output paths remain compatible. Messages
    should identify the run, loaded fluvgeo version, stages and log path.
-   For the issue #54 retest, rerun the existing twelve-case developer suite as
-   well: its original full fixture hash check must pass. A missing `.spx` is not
-   ignored. Vector diagnostics now use explicit read-only GDAL summaries, with
+   The latest issue #54 twelve-case suite and fixture checks already pass.
+   Retain the full fixture hash check on subsequent relevant runs; a missing
+   `.spx` must not be ignored. Vector diagnostics now use explicit read-only GDAL summaries, with
    unavailable metadata recorded when that API is unsupported.
 2. Open each log. Look for the source manifest and current-file matches, start/
    loaded/final package identities, safe settings, header metadata and the END
@@ -105,6 +106,38 @@ saved call/model works when optional inputs are omitted.
 See [installation help](../install/README.md) and the
 [release acceptance matrix](../dev/workflows/rollout-release-acceptance.md).
 The current revision is for testing, not a published production release.
+
+## Remaining Reports diagnostics verification
+
+Diagnostics is implemented for all four supported Reports: L1, L2, L3 and
+Estimate Bankfull. ReachMetrics was obsolete and has been removed with owner
+approval. The normal tools retain their parameters, defaults and backend calls;
+no package reinstall is required for this logging change. Pull the complete
+checkout, including the `.atbx` and `report/` folder, and refresh/reopen the
+toolbox so Pro reads the changed archive and external execution links.
+
+The existing **Test Elevation Reports** tool exercises L1 and three Graphs,
+not L2, L3 or Estimate Bankfull. To qualify the three additions in licensed Pro:
+
+1. Use a small, known project and run each normal Reports tool with a previously
+   successful configuration. Reuse Geoprocessing History to avoid retyping it.
+2. Confirm a run ID, stage messages and **Diagnostic log:** path appear. Review
+   the output, then attach **that one `.log` file** with the result to the issue.
+   Keep other outputs locally unless a specific file is requested.
+3. Check the log identifies the correct tool, source matches, runtime, input
+   names/settings, dataset headers and requested output. L2, L3 and Estimate
+   do not expose native vertical settings: unknown/not declared is deliberate.
+4. Exercise a controlled render failure and cancellation on disposable outputs
+   when practical. Preserve the original error/severity. If a failure occurs
+   before script entry, attach exported Pro Messages instead. If native errors
+   appear despite a completed log, attach both the log and Pro Messages.
+5. Repeat a normal run and confirm a new independent log. Review paths and
+   project privacy before public upload. Compare actual report content separately
+   from execution status; existence alone does not prove a fresh/correct report.
+
+Automated offline forwarding/privacy/failure checks pass; these steps are still
+pending on the separate licensed computer. The remaining L1 manual and native
+C-stack acceptance gaps are not silently marked complete by this extension.
 
 ## Maintainer checks without Pro
 

@@ -189,8 +189,56 @@ calculations, inputs, outputs or package references change in this follow-up.
 Follow-up checks pass: 311 focused R assertions and 35 Python tests. New
 regressions reproduce multi-layer selection and distinguish container-only
 ZIP rewrites, changed help, changed definitions and unexpected embedded scripts.
-All FileGDB bytes remain unchanged by inspection. The actual GFE archive-entry
-differences and corrected vector headers still need the next licensed log.
+All FileGDB bytes remain unchanged by inspection. The GFE entry comparisons
+and corrected vector headers are now verified in the licensed log below.
+
+Latest licensed retest and log review, 2026-12-21: the
+[new issue #54 attachments](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7923548731)
+show **12 passed in 281.86 seconds (4:41)** and all twelve fixture-integrity
+checks passing. The supplied feet report log has a completed footer, correct
+ft/NAVD88 settings, zero observed R warnings and an existing Word output.
+Every supplied vector role now includes the requested field/type and geometry-
+reference metadata; optional fourth surveys are explicitly not supplied. Raster
+header dimensions are present. Checked profile paths and credential URLs remain
+redacted. This qualifies the metadata-selection repair on the licensed computer.
+
+All five runtime script fingerprints and all five decompressed LevelOneReportb
+archive entries match the manifest, including runtime definitions, validation,
+execution link, help and metadata. The full archive hash still differs, so the
+difference lies in the ZIP container representation and/or entries outside the
+pilot comparison. Its exact cause remains unknown; do not claim the entire
+archive is identical or that other tools were verified. No pilot entry drift
+is evidenced by this log, and no further archive upload is needed for this review.
+
+C-stack text remains in pytest.log but is absent from the custom report log;
+that native observation is still unresolved. Fixture-based log review and
+automated execution now pass. Intentional failure, cancellation, repeated
+ordinary GUI execution and representative project visual/privacy checks remain
+for full pilot qualification. The owner subsequently authorized extending the
+verified pattern to the other Reports while retaining these gaps. Do not request
+another full-suite rerun solely to reconfirm the now-verified metadata fixes.
+
+Reports extension, 2026-12-21: all four supported Reports use the same early
+logging boundary with their own parameter/privacy/header maps and tool identity.
+The owner approved removing obsolete ReachMetrics (source deleted in 028b1e8,
+2024-02-03) and requires external execution scripts. Reports embedded copies are
+removed; L2's external 28-parameter b script matches the registered interface,
+unlike its stale embedded 27-parameter standard script. Other toolsets, installer
+references, scientific calls and held fluvgeo changes are outside this increment.
+Remaining embedded copies elsewhere are deferred remediation.
+
+The added checks exercise complete backend argument forwarding (including
+region flattening and Estimate's original elevation sequence), unchanged output
+return values, safe label positions, dataset role selection, original setup and
+render failure propagation, per-tool identities and archive update boundaries.
+Local verification: 388 focused R assertions, 264 existing elevation-wrapper
+assertions against immutable selected-backend signatures, 37 Python tests,
+manifest validation and read-only Level 1 archive checks pass. Whole-archive
+comparison against the prior commit confirms supported parameter definitions
+and execution links are unchanged and other toolset payloads are untouched.
+Licensed normal success/failure/cancellation and output review for the three
+additions are pending; follow the Reports checklist in tests/README.md. Existing
+Test Elevation Reports does not qualify these three tools.
 
 Keep concise test results, actual versions and report review with the release
 work. A pass is evidence for the tested scope/environment, not a guarantee across

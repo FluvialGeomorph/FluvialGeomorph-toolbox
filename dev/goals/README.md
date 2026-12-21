@@ -4,8 +4,10 @@ Start with [project purpose and rollout boundaries](project-purpose.md).
 The owner identified tool-generated diagnostics and issue-driven support as the
 highest-priority improvement on 2026-12-18. The
 [accepted Reports diagnostics contract](../features/tool-diagnostics-and-issue-support.md)
-starts with Level 1 Report and extends only within the Reports toolset after
-pilot verification. Levels and other toolsets are deferred. The broader
+started with Level 1 Report. After successful automated licensed execution and
+fixture/log review, the owner authorized extension to all supported Reports on
+2026-12-21 while keeping manual/failure/cancellation gaps explicit. The three
+added Reports await licensed verification. Levels and other toolsets are deferred. The broader
 inventory remains background; this does not resume held backend fixes or
 authorize a general toolbox rewrite. The elevation-report rollout harness
 remains the local verification foundation.

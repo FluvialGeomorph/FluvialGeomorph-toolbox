@@ -28,9 +28,11 @@ The owner reaffirmed acceptance of this updated plan and the user guidance at
 the session close. The long-term goal is the same support capability across all
 tools; the immediate implementation scope remains Reports first.
 Other fluvgeo fixes remain held. As of 2026-12-21, the Level 1 Report pilot and
-support-entry files are implemented for licensed testing. Other Reports tools
-remain uninstrumented. Automated licensed cases now pass; per-run log review
-and the remaining manual/failure/cancellation checks are still pending.
+support-entry files pass automated licensed cases and fixture-based per-run log
+review. The owner authorized extending that pattern to the other supported
+Reports on 2026-12-21; manual/failure/cancellation and native-message gaps remain
+explicit rather than blocking this bounded extension. All four supported Reports
+now have the same diagnostic boundary; the three additions need licensed tests.
 Governed by [project purpose](../goals/project-purpose.md),
 [FG ownership](../architecture/fg-project-role.md) and the
 [requirements workflow](../workflows/conversational-onboarding.md).
@@ -81,7 +83,8 @@ all tools. Literal API searches were checked against representative code; they
 do not prove complete behavior inside ArcGIS, native packages or dependencies.
 This broader inventory supplies context; it is not the current implementation
 scope. The sixteen report/graph entries below are two separate archive toolsets:
-five in **Reports** and eleven in **Graphs**. Only Reports is in this phase.
+originally five in **Reports** and eleven in **Graphs**. The obsolete Reports
+entry is removed in this increment; only Reports is in this phase.
 
 | Registered family | Tools | Linked source language |
 | --- | ---: | --- |
@@ -100,17 +103,42 @@ sources after normalizing line endings: `Level2Reportb`, `XSComparePlotL2`,
 `xsDimensionsL1`. Active execution behavior for those mixed definitions needs
 licensed confirmation; a textual difference alone does not establish a runtime
 bug. `ReachMetrics` links to missing `report/_ReachMetrics.R`. These are support
-and release-integrity gaps, not authorization to alter/delete tool definitions.
+and release-integrity gaps. The owner-authorized Reports decisions below
+supersede the original observation for those four tools and the obsolete entry.
 
 ### Accepted Reports inventory and pilot boundary
 
 | Registered Reports entry | Linked source | This phase |
 | --- | --- | --- |
-| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Offline and automated licensed success/fixture checks pass; support-log review and manual/failure/cancellation checks pending. |
-| `Level2Reportb` | `report/_Level_2_Report_b.R` | Apply the proven pattern after pilot acceptance; verify which execution copy Pro actually uses before instrumenting it. |
-| `Level3Report` | `report/_Level_3_Report.R` | Apply the proven pattern after pilot acceptance. |
-| `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Included by its actual membership in Reports; add relevant inputs/stages without changing estimation methods. |
-| `ReachMetrics` | `report/_ReachMetrics.R` (missing) | Account for the broken link explicitly. Logging cannot instrument a missing script; a separately reviewed source/definition decision is required before qualification. |
+| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Offline, automated licensed success/fixture checks and fixture-based log review pass; manual/failure/cancellation checks pending. |
+| `Level2Reportb` | `report/_Level_2_Report_b.R` | Diagnostics implemented on the external 28-parameter b wrapper; stale 27-parameter embedded copy removed. Licensed verification pending. |
+| `Level3Report` | `report/_Level_3_Report.R` | Diagnostics implemented; identical embedded execution copy removed. Licensed verification pending. |
+| `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Diagnostics implemented; identical embedded execution copy removed. Original elevation sequence and backend call preserved. Licensed verification pending. |
+| `ReachMetrics` | `report/_ReachMetrics.R` (missing) | Owner approved removal of the obsolete toolbox entry on 2026-12-21. Source was deliberately deleted in `028b1e8` on 2024-02-03; do not restore it. |
+
+Owner decisions for this extension, 2026-12-21:
+
+- Extend the verified Level 1 pattern to the other supported Reports now.
+  Existing logs are sufficient for routine reproducible triage; universal
+  tracing is not claimed. Native C-stack output outside R handlers may still
+  require Pro Messages; deeper backend/service hooks need separate fluvgeo scope.
+- Remove the obsolete ReachMetrics definition and Reports membership, rather
+  than resurrecting its deliberately deleted source.
+- **Level 1 and Level 2 use the newer b scripts.** `_Level_1_Report.R` and
+  `_Level_2_Report.R` are superseded and unregistered. Do not instrument, restore
+  or present them as current Reports tools. Their presence in legacy source or
+  historical backend tests does not change the active toolbox inventory.
+- **Execution scripts must be external, never embedded.** The owner identifies
+  embedded execution copies as a maintenance mistake. Keep existing external
+  links and parameter definitions. Level 2's external b wrapper has 28 inputs
+  matching its registered interface; the stale embedded standard wrapper has
+  27. Level 3 and Estimate Bankfull embedded copies duplicate their external
+  sources. Remove these copies in Reports; remaining copies in other toolsets
+  are explicitly deferred remediation, not an endorsed packaging pattern.
+- Keep report calculations, backend functions, parameters/defaults and outputs
+  unchanged. Use per-tool input/privacy/header maps, not Level 1 positions for
+  every report. Tools without native vertical settings must record those as
+  undeclared, never silently infer feet or NAVD88.
 
 The eleven Graphs entries, including the three graph tools in the elevation
 acceptance suite, remain outside the production logging rollout. Their recent
@@ -213,8 +241,8 @@ Use established facilities and a small shared FG context/privacy adapter:
 - **R:** native conditions/`withCallingHandlers` for original messages/warnings/
   errors and their causes. The pilot selects optional **lgr** file appenders/
   layouts, with a minimal base-R boundary when it is absent. Verify native
-  condition/Bridge severity behavior in licensed Pro before extending this
-  adapter to other Reports tools. Do not invent a general-purpose logging framework.
+  condition/Bridge severity behavior in licensed Pro for each supported Report;
+  remaining gaps are explicit during the owner-authorized extension. Do not invent a general-purpose logging framework.
 - **R runtime metadata:** use base `utils::sessionInfo`, `packageVersion` and
   `getNamespaceVersion` and namespace paths for the pilot's filtered loaded/
   on-disk provenance. sessioninfo was evaluated; no mandatory runtime dependency
@@ -379,12 +407,11 @@ retest. The owner/user submits issues manually; runtime tools never post them.
    and maintainer/agent triage procedure are shipped. Verify in GitHub that an
    issue attachment identifies the actual code/runtime, effective settings,
    last stage and next bounded investigation step without the original chat.
-4. **Extend within Reports.** After pilot verification, apply the same procedure
-   to each remaining existing Reports script, with relevant stage/parameter
-   mappings and success/failure evidence. Resolve `Level2Reportb` execution
-   authority and the missing `ReachMetrics` target through explicit reviewed
-   decisions. Keep blocked entries visible; do not claim all Reports are
-   qualified while one is missing or unverified.
+4. **Qualify the supported Reports extension.** The owner authorized extension
+   after the successful fixture/log review. Use the per-tool mappings and
+   external-only execution decisions above. Run normal licensed success and
+   controlled failure/cancellation checks for Level 2, Level 3 and Estimate
+   Bankfull. Implementation is not licensed qualification; keep gaps explicit.
 5. **Preserve the proven pattern for later.** Document the reusable procedure
    and verification examples. Levels and other toolsets remain deferred;
    future rollout follows their migration state and a later scope decision.
@@ -442,8 +469,8 @@ implemented. Its [support-record schema](../schemas/report-diagnostics.md),
 [licensed test checklist](../../tests/README.md#level-1-report-diagnostics-pilot),
 [user support guide](../../.github/SUPPORT.md) and
 [triage procedure](../workflows/report-issue-triage.md) govern the next retest.
-Do not repeat broad elicitation or expand into Levels or the remaining Reports
-tools before qualifying the pilot.
+Do not repeat broad elicitation or expand beyond Reports. Qualify the three
+new wrappers in licensed Pro; preserve unresolved pilot checks separately.
 
 Implementation choices resolved on 2026-12-21:
 
@@ -471,8 +498,9 @@ Implementation choices resolved on 2026-12-21:
   retention limits. Stdout stays in memory until a condition/stage/finalization
   flush; native messages still display in Pro. Original R conditions retain
   severity and are rethrown unchanged. Hard termination can leave no footer.
-- The packaging helper updates only two Level 1 Report help entries and writes
-  a source manifest. Hashes normalize CRLF for text so Windows checkouts remain
+- The packaging helper updates supported Reports help, removes their embedded
+  execution copies and the obsolete ReachMetrics entry, and writes a source
+  manifest with per-tool archive entry baselines. Hashes normalize CRLF for text so Windows checkouts remain
   comparable. The manifest's Git base is not mislabelled as its containing
   commit; actual runtime files are compared with the expected fingerprints.
 - `.github/SUPPORT.md`, one issue form and a chooser preserving general issues
@@ -492,9 +520,8 @@ the full fixture hash check: do not ignore missing indexes or weaken assertions
 to hide this failure. The owner's
 [licensed retest](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7922723134)
 now records 12 passed in 242.03 seconds, with all fixture hashes unchanged.
-This resolves the observed missing-index failure for that retest. Review one
-actual per-run Report - L1 log next to verify its metadata/privacy, including
-whether vector header metadata was available. C-stack output remains a separate
+This resolves the observed missing-index failure for that retest. The follow-up
+metadata/privacy log review is recorded below. C-stack output remains a separate
 unresolved observation, and the broader pilot acceptance is still partial.
 
 Offline verification covers privacy, early/missing-package evidence, nested
@@ -528,6 +555,18 @@ now include pilot archive-entry hashes and separate runtime/help comparisons,
 while retaining the original whole-archive mismatch. The next log can identify
 the changed pilot entries without asking for the whole archive. Non-SHA source
 references such as the sf package's `1.1-4` are labelled unknown as SHA evidence.
+
+The [latest licensed retest](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7923548731)
+records 12 passed in 281.86 seconds with all fixtures unchanged. The attached
+feet report log now includes the requested vector fields/types/CRS headers and
+raster dimensions. All five runtime script fingerprints and all five pilot
+archive payloads match, including help/metadata. The full archive hash difference
+remains recorded and is attributable only to the container and/or entries
+outside this pilot comparison; its exact cause is not determined. This verifies
+the metadata-selection fix and pilot source comparisons for this run. Reviewed
+path/credential filtering and completed-footer evidence pass on the supplied
+fixture log. Native C-stack output remains outside the custom log and unresolved.
+No further full-suite rerun or additional file upload is needed for these fixes.
 
 Next step: owner tests the normal Report - L1 workflow, a disposable failure and
 interruption, then a repeated run in the same licensed Pro session. Review log

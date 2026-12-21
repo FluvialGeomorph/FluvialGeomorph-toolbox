@@ -74,7 +74,26 @@
 #'
 #' @return A report written to the file system in the output format requested.
 #'
+# Capture a source location without here or other optional packages. Bridge
+# hosts that do not retain source references can use the existing toolbox cwd.
+.fg_report_source <- local({
+    files <- unlist(lapply(sys.frames(), function(x) x$ofile), use.names = FALSE)
+    files <- files[grepl("_Estimate_Bankfull[.]R$", files)]
+    if (length(files)) normalizePath(tail(files, 1L), winslash = "/", mustWork = FALSE) else ""
+})
+
 tool_exec <- function(in_params, out_params) {
+    candidate <- if (exists(".fg_report_source") && nzchar(.fg_report_source)) dirname(dirname(.fg_report_source)) else getwd()
+    while (!file.exists(file.path(candidate, "report", "diagnostics.R"))) {
+        parent <- dirname(candidate)
+        if (identical(parent, candidate))
+            stop("Cannot locate report/diagnostics.R. Keep the toolbox and report directory together. See https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/blob/main/.github/SUPPORT.md", call. = FALSE)
+        candidate <- parent
+    }
+    diagnostics <- new.env(parent = baseenv())
+    sys.source(file.path(candidate, "report", "diagnostics.R"), diagnostics)
+    diagnostics$fg_report_run(candidate, in_params, function(run) {
+    run$stage("Load toolbox utilities")
     # Declare location of script within the toolbox
     here::i_am("report/_Estimate_Bankfull.R")
     # Load utility R functions
@@ -82,12 +101,16 @@ tool_exec <- function(in_params, out_params) {
     source(fg_utils)
     message("Sourced utility functions: ", fg_utils)
     # Load required libraries
+    run$stage("Load report packages")
     load_packages(c("tibble", "purrr", "rmarkdown", 
                     "sf", "raster", "tmap", 
                     "ggplot2", "maptiles","terrainr","terra", "fluvgeo"))
     
+    run$record("runtime_loaded", diagnostics$fg_report_runtime())
+
     # Ensure pandoc can be found
     message("Setting pandoc directory...")
+    run$stage("Find Pandoc")
     set_pandoc()
     
     # gp tool parameters
@@ -125,6 +148,10 @@ tool_exec <- function(in_params, out_params) {
     output_dir          <- in_params[[32]]
     output_format       <- in_params[[33]]
     
+    run$stage("Record effective inputs and dataset headers")
+    run$record("inputs", diagnostics$fg_report_inputs(in_params, tool = "EstimateBankfull"))
+    run$record("data_context", diagnostics$fg_report_data_context(in_params, tool = "EstimateBankfull"))
+
     # Verify parameters
     ## Create list of parameters (named using the parameter names)
     param_list <- tibble::lst(stream, flowline_fc, xs_dims_fc,
@@ -152,6 +179,7 @@ tool_exec <- function(in_params, out_params) {
                                by = by_elevation)
     
     # Call the estimate_bankfull function to create the report
+    run$stage("Render Estimate Bankfull (fluvgeo)")
     fluvgeo::estimate_bankfull(stream, flowline_fc, xs_dims_fc,
                                xs_points_ch_1, xs_points_ch_2,
                                xs_points_ch_3, xs_points_ch_4,
@@ -166,5 +194,14 @@ tool_exec <- function(in_params, out_params) {
                                exaggeration, extent_factor,
                                output_dir, output_format)
     
+    run$stage("Check report output")
+    stem <- paste0(gsub(" ", "_", stream, fixed = TRUE), "_",
+                   gsub(".", "_", bf_estimate, fixed = TRUE), "_bankfull_estimate")
+    extension <- switch(output_format, word_document = ".docx", html_document = ".html", pdf_document = ".pdf", "")
+    file <- file.path(output_dir, paste0(stem, extension))
+    run$record("output", list(path = file, exists = file.exists(file),
+        bytes = if (file.exists(file)) unname(file.info(file)$size) else NULL,
+        note = "Existence is not proof of fresh output or scientific correctness"))
     return(out_params)
+    }, tool = "EstimateBankfull")
 }

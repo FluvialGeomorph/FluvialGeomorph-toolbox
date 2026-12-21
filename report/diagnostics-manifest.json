@@ -1,16 +1,19 @@
 {
   "schema": "fg.report.source/1",
-  "source_id": "107843581237c38f5a032edd23c02e176d42db25cf1b984d21ca3b1a3d92aa04",
-  "git_base_commit": "b7fdaf216965fe48099e4ce8bfe3a5556ee5cdbf",
-  "release": "unreleased pilot",
+  "source_id": "6b887b74e4bc2785469ff77f10709a712f9174d2cf1ae88caa5db824ab2269b4",
+  "git_base_commit": "448046453e3c9ab880ca7c9f671567449606c517",
+  "release": "unreleased Reports diagnostics",
   "hash_scope": "SHA256; text CRLF normalized to LF",
   "files": {
-    "FluvialGeomorph.atbx": "ee57cdd8a4c2962dad0e42ebf02ac24df39cd8082c09fc7be1c543a581b75381",
+    "FluvialGeomorph.atbx": "a6719ba36e77e4255e068829bfb25844961359e1c26682ac4a4ba775fd030e23",
     "report/_Level_1_Report_b.R": "bb1472d748c155946a19d59393ef8ef1a08b5403b18d3c1d5d313ed44d2706a5",
-    "report/diagnostics.R": "986792b7db50af2bb03f7fb12df2addfbbbbd9b1cb0e1f039debc9f70625a453",
+    "report/diagnostics.R": "60ae2bf515b639da5b4ee82f0a490e1387adc9c8792347a6338a4da07ec7f49f",
     "install/FG_utils.R": "3e78937777e5cdedab28d2546bb8afd94ed6093573f8f6406ac122371f6d0f2b",
     "install/runtime-info.R": "73952da9c4f749adc97fe104c2ee5985e32829383423d30f93efa89a4a3f1a1d",
-    "install/package-refs.R": "5891a1ec81351b316e0db51ce8f2d0837c1c68e8d3397b0035ba241acc10000d"
+    "install/package-refs.R": "5891a1ec81351b316e0db51ce8f2d0837c1c68e8d3397b0035ba241acc10000d",
+    "report/_Level_2_Report_b.R": "1cbc86126c62d0c248271317f9699e80cc4c22cd1eb618be51e7b266b365b94e",
+    "report/_Level_3_Report.R": "c32ce656ba8e59e7f4eae2311afc4ed9b9ee9f330010c57b75d1dd98ba79483c",
+    "report/_Estimate_Bankfull.R": "55a55213b909a9b1acf8debe7dfc9947462fc7bd0a6d20cfd888ac3656991917"
   },
   "pilot_archive_entries": {
     "LevelOneReportb.tool/tool.script.validate.py": "cc748cc4d80edc5373bd6ef55e5e93234cd6c7312b892bd52df3f5fea2c10a15",
@@ -18,5 +21,33 @@
     "LevelOneReportb.tool/tool.content.rc": "816f468dd06dab9a7ae74ea6b61d4b679cd53435d48c9bb2942f97c449159f43",
     "LevelOneReportb.tool/tool.metadata.xml": "64553a082468384b8e868d407528fe122cfa324e4bdeb53b15a0f72e3f3a0392",
     "LevelOneReportb.tool/tool.content": "34198a6c1f39cb92b5ca6b4a623d26d3007e660cd85e91313b4d5e129facc062"
+  },
+  "report_archive_entries": {
+    "LevelOneReportb": {
+      "LevelOneReportb.tool/tool.script.validate.py": "cc748cc4d80edc5373bd6ef55e5e93234cd6c7312b892bd52df3f5fea2c10a15",
+      "LevelOneReportb.tool/tool.script.execute.link": "7de1aad56c186e0d503a656d45744168143ffa0a91ab2ddc2c08310b995ae3f5",
+      "LevelOneReportb.tool/tool.content.rc": "816f468dd06dab9a7ae74ea6b61d4b679cd53435d48c9bb2942f97c449159f43",
+      "LevelOneReportb.tool/tool.metadata.xml": "64553a082468384b8e868d407528fe122cfa324e4bdeb53b15a0f72e3f3a0392",
+      "LevelOneReportb.tool/tool.content": "34198a6c1f39cb92b5ca6b4a623d26d3007e660cd85e91313b4d5e129facc062"
+    },
+    "Level2Reportb": {
+      "Level2Reportb.tool/tool.script.validate.py": "c5ddd39c0ee46271e4914cac2e9fadad1dca1d980b9bd7414d52fa94dd05c831",
+      "Level2Reportb.tool/tool.script.execute.link": "47203c80625b1b816408fc08c347e422f2666711e65664c3fb6cf7a7f340d430",
+      "Level2Reportb.tool/tool.content.rc": "e3e87af334ec6f280ff0a37e186003d6caeade6a621b192efda3e5eb5b03c90f",
+      "Level2Reportb.tool/tool.content": "dbdd81036e651eef70b1d4b3c6e129a3999f593d86cf17f8c6f1cfa0b6e1b606",
+      "Level2Reportb.tool/tool.metadata.xml": "81c0267f2aa2b0b980761cdc9c817acaac403313263a71a6fc1b982a6539bd38"
+    },
+    "Level3Report": {
+      "Level3Report.tool/tool.script.execute.link": "099132677b65ed890fe5ed83399d695562c4de2484325a92a462c6840270f725",
+      "Level3Report.tool/tool.script.validate.py": "e5d34caf0e062ef3907b8c354d9550888548555bdbcc33c107c269285f0732f8",
+      "Level3Report.tool/tool.content": "ba5ec88b960a44503b43f720fa1747bb8f9f60c74cf2da8869cf3a53e7e94d56",
+      "Level3Report.tool/tool.content.rc": "7a1d35a8053dde1458b5689b6b40604b79b697b19a10805cae2fe85f85fcfea3"
+    },
+    "EstimateBankfull": {
+      "EstimateBankfull.tool/tool.content": "32e73f1833454835b28594d0877f59b76aa07af801608e52bdef09a4cdf62cba",
+      "EstimateBankfull.tool/tool.script.validate.py": "07bc76c599fcc3d83a69eac33c0809c922ae32f49bcc124563dc20533f60f0f2",
+      "EstimateBankfull.tool/tool.script.execute.link": "cab91dda84ea1451714e8473d9c0dbd39acd4d1a66d48bdbc2c834f0a7b1cfe1",
+      "EstimateBankfull.tool/tool.content.rc": "cd62f8d5f37fe78eaeacd836f3c4cdf8eaf9794bd13424638906ac59617c29eb"
+    }
   }
 }

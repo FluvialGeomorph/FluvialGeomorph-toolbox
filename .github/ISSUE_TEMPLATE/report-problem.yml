@@ -36,7 +36,7 @@ body:
       options:
         - Diagnostic log available
         - No diagnostic log was created
-        - Older or other tool without pilot logging
+        - Older or other tool without Reports logging
     validations:
       required: true
   - type: textarea
