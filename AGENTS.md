@@ -47,6 +47,8 @@ harness adoption does not authorize a runtime, data-format or scientific cutover
   package management and organization-approved R installations.
 - Candidate verification and release decisions: `dev/workflows/rollout-release-acceptance.md`.
 - Pro/R/package selection and installation: `dev/architecture/r-runtime.md`.
+- Changes to `.atbx` or fingerprinted shared runtime files: follow the source
+  identity refresh/check procedure in `dev/schemas/report-diagnostics.md`.
 - Current Level 1 wrapper/archive contract: `dev/workflows/level-1-elevation-reporting.md`.
 - Framework adoption status and preserved local content: `dev/governance/context-adoption.md`.
 

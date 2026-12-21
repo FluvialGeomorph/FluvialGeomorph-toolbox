@@ -103,3 +103,22 @@ or only preparation.log if setup fails first; separate Report logs are not neede
 A whole-archive difference remains recorded; if every active Report entry and
 all individual source files match, the smoke check may pass for that Report
 without claiming the rest of the toolbox archive is identical.
+
+
+## Maintaining the shipped source identity
+
+When any fingerprinted runtime file changes (including shared installer helpers
+and package references), refresh the existing manifest from the reviewed checkout
+before committing:
+
+```text
+python dev/scripts/update-report-diagnostics.py --apply
+python dev/scripts/update-report-diagnostics.py --check
+```
+
+Include the regenerated `report/diagnostics-manifest.json` with the source
+change. The Python manifest regression also checks these fingerprints. A
+mismatch must first be explained against the intended Git revision; regenerating
+a baseline is not a way to accept unknown changes. Analysts retain/submit the
+logs and receive a corrected checkout, rather than regenerating their own
+baseline. These are maintainer packaging commands, not report-time recovery.

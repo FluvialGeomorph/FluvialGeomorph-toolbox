@@ -45,12 +45,10 @@ routine execution/logging, not all options or scientific correctness. Keep the
 existing Test Elevation Reports tool for metre/datum and graph checks. Manual
 output, controlled failure and cancellation checks remain separate.
 
-The first licensed run passes L1 and L3. L2's line/point selection and Estimate's
-missing kableExtra dependency are repaired for retesting. Pull the fix, run
-Install R Packages with Reinstall FG packages unchecked, restart Pro, then run
-Test Reports again. Existing developer data can be reused; it does not need to
-be reinstalled. Submit both logs as described above. Manual output review and
-controlled failure/cancellation qualification remain separate.
+The latest licensed run completes all four reports. Its test failures are a
+stale source manifest after the installer update. Pull the manifest correction
+and rerun Test Reports; the existing R installation can be reused. The complete
+runtime/Word/fixture checks and manual output review still need qualification.
 
 ## Level 1 Report diagnostics pilot
 

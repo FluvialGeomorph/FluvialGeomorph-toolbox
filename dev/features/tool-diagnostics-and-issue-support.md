@@ -33,7 +33,8 @@ review. The owner authorized extending that pattern to the other supported
 Reports on 2026-12-21; manual/failure/cancellation and native-message gaps remain
 explicit rather than blocking this bounded extension. All four supported Reports
 now have the same diagnostic boundary. The first all-Reports run passes L1/L3;
-L2 fixture and Estimate dependency repairs await licensed retesting.
+All four wrappers now render; the suite awaits retesting with the refreshed
+source manifest and subsequent artifact/integrity assertions.
 Governed by [project purpose](../goals/project-purpose.md),
 [FG ownership](../architecture/fg-project-role.md) and the
 [requirements workflow](../workflows/conversational-onboarding.md).
@@ -90,7 +91,7 @@ it does not expand production logging to other toolsets or resume backend fixes.
 
 Offline tests must verify real tool/parameter selection, metadata/output/fixture
 assertions, error paths, exact attachment guidance and bounded archive changes.
-The first licensed run is reviewed below; L2/Estimate retesting remains pending.
+The latest licensed run is reviewed below; full suite qualification remains pending.
 
 Local verification on 2026-12-21: 75 Python tests, 388 diagnostics/core R
 assertions, 264 existing wrapper assertions against immutable selected-backend
@@ -103,41 +104,39 @@ the new TestReports payloads and Install membership changed; existing tool
 payloads remain byte-identical.
 
 Latest Test Reports evidence, 2026-12-21: the
-[issue #54 retest](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7927617861)
-provides both requested logs. Preparation passed in 18.2 seconds; the four
-registered Reports finished with **2 passed / 2 failed in 101.35 seconds**.
-L1 and L3 passed runtime/source/Word/fixture checks. All four embedded R logs
-were collected, including original error, function stack and render chunk for
-both failures. Non-archive source hashes and active Report entries match; the
-separate whole-archive difference remains recorded and unexplained.
+[latest issue #54 retest](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7928726130)
+shows preparation passing in 7.6 seconds and **all four Report wrappers completing
+with Word outputs present and zero observed R warning conditions**. Estimate
+loads kableExtra 1.4.1. This verifies that the preceding L2 line/point selection
+and missing-package failures no longer stop rendering.
 
-- L2 failed in `cross_section_plots`, through `fig_xs_profiles_L2` and
-  `xs_compare_plot_L2`, with a non-finite sequence start. The fixture incorrectly
-  retained all 128 `xs_50` lines while survey points/dimensions contained only
-  63-65. The template iterates lines; select the same three original lines,
-  preserving their fields/values/types/geometry, rather than changing backend
-  calculations or weakening checks. Assert that every rendered line has points
-  in every supplied survey.
-- Estimate failed in the template's library chunk because `kableExtra` was not
-  installed. Audit of all four selected templates finds it is the sole direct
-  library absent from the backend required imports and existing explicit pak
-  targets. Add it to the existing joint pak plan/install (normal and developer
-  modes); no report installs packages. Check it before preparing Reports
-  fixtures and show the normal installer instruction if missing.
-- Add its version/loaded state and the other Estimate-specific template libraries
-  to the existing runtime allowlist. Preserve native warnings/C-stack output.
-  The two logs suffice for this repair; no separate attachment is needed.
+The pytest summary is **4 failed in 124.21 seconds**, despite the comment's
+"still 2 fails" description. Every case stops at the same post-render source
+identity assertion. The installer change in `0a656fd` changed `install/FG_utils.R`
+and `install/package-refs.R` without refreshing the shipped diagnostics manifest.
+The uploaded actual hashes for both files exactly match that committed revision;
+all other individual source hashes and all active Report entries match too.
+The separate whole-archive difference remains recorded and unexplained.
 
-Repair verification: 398 focused R assertions and 75 Python tests pass in an
-isolated snapshot containing only this repair. Native pak resolves kableExtra's
-41-package required dependency plan using Windows binaries; no FG packages are
-changed by that component check. The selected committed backend reproduces the
-non-finite error for an unpaired line and builds all three corrected section
-plots successfully. Real GDB preparation confirms identical source bytes,
-unchanged attribute values/types and untouched riffle points. GDAL serialization
-has submicrometre XY roundoff (maximum observed 0.000000237 m, also present in
-the existing dimension rewrites); geometry family/order and CRS are preserved.
-Full licensed L2/Estimate rendering and visual review still require the retest.
+Refresh the existing shipped manifest for the reviewed installer changes; retain
+the strict source check. Do not ask the analyst to edit/regenerate a baseline or
+bypass a failure. The existing packaging check and Python manifest test detect
+this stale baseline; completion guidance now requires the refresh/check whenever
+fingerprinted files change, including shared installer helpers.
+
+This run stops before later runtime, Word-archive/body-figure and fixture-integrity
+assertions. Successful rendering is verified, but the complete test suite and
+manual visual review remain unqualified until rerun. The next retest needs only
+the updated checkout and Test Reports; the existing R packages can be reused.
+
+The manifest refresh passes 75 Python tests and 172 R diagnostics assertions.
+No runtime code or tool definitions change in this metadata repair.
+
+The preceding repair (`b5b464c`) aligned original line/point/dimension sections
+63-65 and added kableExtra to the existing pak targets. Local evidence includes
+398 R assertions, 75 Python tests, a native binary dependency plan, successful
+construction of all three selected L2 plots using committed backend code, and
+real GDB checks preserving source bytes, attribute values/types and riffle data.
 
 ## Latest installer and licensed-test evidence
 
@@ -207,9 +206,9 @@ supersede the original observation for those four tools and the obsolete entry.
 | Registered Reports entry | Linked source | This phase |
 | --- | --- | --- |
 | `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Offline, automated licensed success/fixture checks and fixture-based log review pass; manual/failure/cancellation checks pending. |
-| `Level2Reportb` | `report/_Level_2_Report_b.R` | Diagnostics implemented on the external 28-parameter b wrapper; stale 27-parameter embedded copy removed. Line/point fixture repair awaits licensed retest. |
-| `Level3Report` | `report/_Level_3_Report.R` | Diagnostics implemented; identical embedded execution copy removed. Automated licensed baseline passes; manual qualification remains. |
-| `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Diagnostics implemented; identical embedded execution copy removed. Original elevation sequence and backend call preserved. Missing kableExtra installer dependency repaired; licensed retest pending. |
+| `Level2Reportb` | `report/_Level_2_Report_b.R` | Diagnostics implemented on the external 28-parameter b wrapper; stale 27-parameter embedded copy removed. Rendering succeeds after the fixture repair; full suite validation awaits the manifest refresh retest. |
+| `Level3Report` | `report/_Level_3_Report.R` | Diagnostics implemented; identical embedded execution copy removed. Rendering completes; full validation awaits the corrected-manifest retest. Manual qualification remains. |
+| `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Diagnostics implemented; identical embedded execution copy removed. Original elevation sequence and backend call preserved. Rendering succeeds with kableExtra installed; full suite validation awaits the manifest refresh retest. |
 | `ReachMetrics` | `report/_ReachMetrics.R` (missing) | Owner approved removal of the obsolete toolbox entry on 2026-12-21. Source was deliberately deleted in `028b1e8` on 2024-02-03; do not restore it. |
 
 Owner decisions for this extension, 2026-12-21:

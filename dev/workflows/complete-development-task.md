@@ -24,7 +24,12 @@ A requested repository change is ready to implement.
    explicitly; do not infer one from hypothetical failures or generic feature
    approval. Prefer a short manual release procedure when it meets the need.
    Implement the smallest coherent change while preserving unrelated work.
-4. Run checks proportionate to risk.
+4. Run checks proportionate to risk. If `.atbx` or a runtime file listed in
+   `report/diagnostics-manifest.json` changes, refresh and check that manifest
+   using the [source identity procedure](../schemas/report-diagnostics.md#maintaining-the-shipped-source-identity).
+   Include the refreshed manifest in the same commit. This also applies to
+   installer helpers/package references shared with Reports; a passing installer
+   test alone does not verify Reports source identity.
 5. Edit the existing artifact that owns the changed requirement or procedure; remove conflicting guidance rather than appending a completion narrative.
 6. Review the final status and diff. Verify that the task route reaches current instructions without a historical report, and remove duplicate or superseded machinery.
 7. Create a checkpoint only if useful unfinished state remains.
