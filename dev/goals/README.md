@@ -1,6 +1,15 @@
 # Goals
 
 Start with [project purpose and rollout boundaries](project-purpose.md).
+The owner accepted the Windows ArcGIS Pro goal of normal installation without
+Rtools on 2026-12-21. Follow the [accepted binary requirements](../features/windows-binary-installation.md)
+and [implementation plan](../workflows/windows-binary-release-plan.md).
+The owner requires manual backend binaries and minimal toolbox changes using
+standard R/pak; the [standard R requirement](project-purpose.md#standard-r-ecosystem-and-thin-toolbox)
+governs proposed mechanisms as well as code. Current source installation can
+still require Rtools until real release assets are tested and selected.
+This decision does not change Linux Shiny deployment.
+
 The owner identified tool-generated diagnostics and issue-driven support as the
 highest-priority improvement on 2026-12-18. The
 [accepted Reports diagnostics contract](../features/tool-diagnostics-and-issue-support.md)

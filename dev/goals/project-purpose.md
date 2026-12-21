@@ -10,6 +10,15 @@ Regular users do not need developer acceptance tests or the heavy fluvgeodata
 fixtures. Developer test-data installation is an explicit, default-off option.
 **Do not introduce GitHub CI/CD.**
 
+On 2026-12-21 the owner accepted normal toolbox installation without Rtools as
+the goal for Windows ArcGIS Pro users and requested a plan for FG Windows binary
+release assets and installer adoption. The [requirements](../features/windows-binary-installation.md)
+and linked plan specify manual backend binaries and a minimal pak-based installer
+change; the owner explicitly rejected the custom artifact/build framework.
+Linux Shiny deployments retain their own source/build process.
+The current installer still uses FG sources pending binary qualification;
+release publication and licensed Pro qualification remain separate.
+
 Assume a vanilla R installation and R defaults. Install packages in the default
 user library. USACE staff use the currently organization-approved R/Pro versions.
 Do not impose an exact R patch or minor version. Package-declared
@@ -17,6 +26,32 @@ requirements and actual installation/loading determine compatibility; record the
 versions tested without claiming that every untested combination works. Explain
 failures without asking staff to bypass software approval. Other fluvgeo fixes
 remain on hold.
+
+## Standard R ecosystem and thin toolbox
+
+Use standard R and established R ecosystem capabilities for installation,
+dependencies, package identity/compatibility, downloads, caching, locking and
+reinstallation. The toolbox supplies only the small integration needed to select
+backend releases and expose them through ArcGIS Pro. Manual backend binary
+publication is a release task, not a reason to build a distribution framework here.
+
+Do not add custom artifact catalogs/schemas, embedded package provenance,
+archive/DLL inspectors, qualified-library bundles, backend build frameworks or
+recovery controllers to satisfy ordinary installation. Before proposing another
+layer, identify the standard API considered, demonstrate the concrete required
+capability it cannot provide, and explain the smallest necessary addition and
+maintenance cost. Surface a departure explicitly for review; general approval
+of a feature or a detailed proposal does not silently waive this constraint.
+Routine parameter selection and small wrappers around existing APIs need no
+additional approval. Feature documents and verification plans must obey this
+requirement rather than expanding it through speculative safeguards.
+
+This preserves the earlier removal of the qualified-bundle framework in
+`1bf52ae` (Restore standard R installation and ArcGIS Pro test tools) and the
+pak contract's instruction not to invent package-management machinery. Those
+requirements were already routed through AGENTS -> goals -> runtime/harness;
+the repeated failure was applying them too narrowly to dependency solving,
+while treating custom artifact/build machinery as exempt.
 
 ## Purpose
 

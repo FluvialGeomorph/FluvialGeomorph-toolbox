@@ -25,6 +25,9 @@ harness adoption does not authorize a runtime, data-format or scientific cutover
 - Inspect repository and Git evidence before making consequential changes.
 - Keep this file concise; route detailed knowledge into maintained artifacts under `dev/`.
 - Preserve unrelated user changes and keep work within the requested repository scope.
+- Use standard R/pak capabilities and thin toolbox integration. Follow the
+  [standard R requirement](dev/goals/project-purpose.md#standard-r-ecosystem-and-thin-toolbox)
+  before proposing installation, artifact, dependency or build machinery.
 - Tool execution scripts must be external, never embedded in `.atbx`. Existing
   non-Reports embedded copies are deferred remediation, not an approved pattern.
 - Active Level 1/2 Reports use `_Level_1_Report_b.R` and `_Level_2_Report_b.R`;

@@ -120,12 +120,15 @@ test_that("tool preserves inputs/outputs, scopes repository and logs original fa
     }
     env$source <- function(...) NULL
     env$install_fluvgeo_packages <- function(force, developer_tests) flags[[length(flags)+1L]] <<- c(force, developer_tests)
-    local_mocked_bindings(pkg_install = function(pkg, lib, ...) {
+    env$requireNamespace <- function(package, ...) if (package == "here") FALSE else base::requireNamespace(package, ...)
+    helper_calls <- 0L
+    local_mocked_bindings(install.packages = function(pkgs, lib, type, ...) {
+        expect_identical(pkgs, "here")
+        expect_identical(type, "win.binary")
         expect_identical(lib, .libPaths()[[1L]])
-        expect_false(getOption("pkg.use_bioconductor"))
-        expect_identical(Sys.getenv("PKG_USE_BIOCONDUCTOR"), "false")
+        helper_calls <<- helper_calls + 1L
         TRUE
-    }, .package = "pak")
+    }, .package = "utils")
     local_mocked_bindings(i_am = function(...) NULL, .package = "here")
     outputs <- list(sentinel = "unchanged")
     for (inputs in list(list(FALSE), list(TRUE), list(FALSE, TRUE), list(FALSE, FALSE, "https://approved.example"))) {
@@ -133,6 +136,7 @@ test_that("tool preserves inputs/outputs, scopes repository and logs original fa
         expect_identical(getOption("repos"), original)
     }
     expect_identical(flags, list(c(FALSE,FALSE),c(TRUE,FALSE),c(FALSE,TRUE),c(FALSE,FALSE)))
+    expect_identical(helper_calls, 4L)
     expect_identical(repos, c(rep("https://cran.rstudio.com", 3), "https://approved.example"))
     expect_identical(getOption("timeout"), timeout)
     expect_identical(.libPaths()[[1L]], normalizePath(Sys.getenv("R_LIBS_USER"), winslash = "/"))

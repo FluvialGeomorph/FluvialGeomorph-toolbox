@@ -7,6 +7,12 @@ Follow the [project purpose](../goals/project-purpose.md),
 
 ## Accepted bootstrap hardening
 
+This section governs the currently implemented source installer. The owner has
+accepted the [Windows no-Rtools requirements](windows-binary-installation.md)
+and linked manual-backend-release/minimal-installer plan.
+Source pins/compiler checks below describe current behavior, not the intended
+normal-user binary path. Linux Shiny deployments are outside that decision.
+
 The owner accepted this bounded bootstrap approach on 2026-12-18, with Esri's
 Bridge as a prerequisite and pak in place of remotes. The installer and appended
 Pro input implement this contract. Offline fault checks and live dependency
@@ -139,18 +145,13 @@ missing tools stop with the official Rtools link and organization-approval
 instructions. Do not impose a fixed R patch version or require compilers for an
 installation that can use compatible binaries throughout.
 
-Recommended future distribution: standard Windows R binary ZIP assets alongside
-source tarballs on versioned GitHub releases, starting with fluvgeo's native code.
-Build locally using R's standard binary-build tooling and test on the currently
-organization-approved R/platform families; no GitHub CI/CD or whole-library
-distribution. Preserve reviewed source identity and normal package metadata.
-GitHub's automatic source-code ZIP is not a Windows R binary. Publishing binary
-assets does not make a GitHub source reference select them: a future installer
-must select the appropriate artifact and verify its standard binary-installation
-and dependency-resolution path. Dependency installation must use the configured
-Posit/approved repository; installing a ZIP with repos=NULL alone does not resolve
-dependencies. A standard CRAN-style package index is a later option if the number
-of maintained artifacts warrants it, not a requirement for this patch.
+The owner has selected normal installation without Rtools as the Windows ArcGIS
+Pro goal. The [binary requirements](windows-binary-installation.md) now own the
+manual backend releases, ordinary package metadata/version checks, binary-only
+dependency settings, platform boundary and acceptance criteria. The existing
+pak calls consume explicit release ZIP URLs from `install/package-refs.R`.
+Do not add an artifact/build framework here. No production binaries are supplied
+by the current configuration; do not claim qualified no-Rtools installation yet.
 
 Acceptance additions: missing/wrong Rtools fails before FG compilation; pure-R
 or all-binary paths do not require a compiler; a missing Bridge directs users to

@@ -7,10 +7,18 @@ locally; no GitHub CI/CD is introduced. Regular users need only the normal
 installer and a representative report. Developer data and acceptance testing are
 optional for users, while maintainers retain the release checks below.
 
+The accepted Windows-only no-Rtools goal has separate
+[accepted requirements](../features/windows-binary-installation.md) and a
+[release/installer implementation plan](windows-binary-release-plan.md).
+The source-install evidence below does not qualify that future binary path.
+Before a release claims normal installation needs no Rtools, satisfy the new
+no-toolchain acceptance matrix for every declared supported target. Linux Shiny
+deployment is unchanged. No binary publication is authorized by this plan.
+
 | Check | Acceptance evidence |
 | --- | --- |
-| Source pairing | Reviewed toolbox revision and selected FG tags/commits in `install/package-refs.R`; include the elevation API and exclude held working-tree changes. |
-| Backend distribution | Prefer dedicated immutable releases for key backend R packages, especially fluvgeo. Current commit pins are temporary; replace with reviewed release tags after separate release validation/publication. |
+| Source pairing | Reviewed toolbox revision and selected FG source refs or binary release URLs in `install/package-refs.R`; include the elevation API and exclude held working-tree changes. |
+| Backend distribution | Manually publish standard Windows package ZIPs alongside backend source releases. Adopt exact URLs only after clean-machine testing; current source commit pins remain temporary. No custom artifact/build framework. |
 | Installation | Run Install R Packages on a clean writable test library with the supported organization-approved R/Pro/Bridge combination; detect ambient third-party packages. Verify Posit default/approved override, retained original index/download errors and log path, missing build tools, binary/source selection, exact FG identities with legacy Remotes, retry and explicit reinstall. Repeat on an existing installation. |
 | R compatibility | Record the actual R version; no fixed patch/minor-version gate. Test the team's currently approved environments. Diagnose actual dependency failures. |
 | Offline regressions | Explicit five-wrapper suite, installer/core tests, archive checks and offline Python tests pass without skipped required checks. |
@@ -18,8 +26,8 @@ optional for users, while maintainers retain the release checks below.
 | Reports | Review feet/NAVD88 defaults, metre/custom and metre/blank labels, representative native values and figures in DOCX/PNG outputs. |
 | Existing usage | Open tools normally; clear datum in the UI; execute a saved call/model with new optional inputs omitted. |
 | Backend release | Full backend tests/package check and review of the release delta are required before production publication; known held failures remain explicit. |
-| Recovery | Keep prior toolbox/source references and tested package-version inventory; demonstrate reinstalling the prior FG versions and running a representative feet report. Shared dependencies may also require recovery. |
-| Publication | After separate owner authorization, publish immutable paired releases, update source references and test the downloaded toolbox through the normal installer. Never move a published tag. |
+| Recovery | Keep prior toolbox, source refs/binary URLs and tested package-version inventory; demonstrate reinstalling the prior FG versions and running a representative feet report. Shared dependencies may also require recovery. |
+| Publication | After separate owner authorization, publish immutable paired releases, update selected source refs/binary URLs and test the downloaded toolbox through the normal installer. Never move a published tag. |
 
 Observed installer success, 2026-12-18: the owner's
 [issue #51 success log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/51#issuecomment-7850288671)

@@ -1,5 +1,8 @@
 # Workflows
 
+- [Windows binary release and installer plan](windows-binary-release-plan.md):
+  manual backend builds/uploads and minimal pak-based toolbox integration;
+  real release assets and clean-machine Pro testing precede adoption.
 - [Rollout release acceptance](rollout-release-acceptance.md): local gate and
   current readiness; read the governing purpose and harness status first.
 - [Implemented elevation integration](level-1-elevation-reporting.md): existing

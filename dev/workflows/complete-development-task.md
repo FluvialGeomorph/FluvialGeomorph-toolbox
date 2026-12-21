@@ -17,7 +17,13 @@ A requested repository change is ready to implement.
    that review.
    If material intent or expected behavior is missing, use
    `conversational-onboarding.md` to ask a focused question and preserve progress.
-3. Implement the smallest coherent change while preserving unrelated work.
+3. Apply the [standard R / thin toolbox requirement](../goals/project-purpose.md#standard-r-ecosystem-and-thin-toolbox)
+   before selecting mechanisms, including artifact/build and verification work.
+   Name the existing R/package API that will own the behavior. If adding a custom
+   layer, demonstrate a concrete required capability gap and surface the departure
+   explicitly; do not infer one from hypothetical failures or generic feature
+   approval. Prefer a short manual release procedure when it meets the need.
+   Implement the smallest coherent change while preserving unrelated work.
 4. Run checks proportionate to risk.
 5. Edit the existing artifact that owns the changed requirement or procedure; remove conflicting guidance rather than appending a completion narrative.
 6. Review the final status and diff. Verify that the task route reaches current instructions without a historical report, and remove duplicate or superseded machinery.

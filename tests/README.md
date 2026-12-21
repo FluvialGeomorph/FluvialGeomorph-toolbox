@@ -1,5 +1,16 @@
 # Optional developer deployment tests in ArcGIS Pro
 
+## Maintainer Windows binary checks
+
+The [manual backend binary plan](../dev/workflows/windows-binary-release-plan.md)
+uses standard R builds and the existing pak installer. Focused tests are
+`tests/testthat/test_windows_binaries.R` and the existing bootstrap/installer
+tests. Reuse `tests/check-installer-live.R` for maintainer checks; there is no
+new catalog, backend builder or fixture test platform. Normal source mode is
+still active until real release URLs are supplied and tested. Before binary
+adoption, exercise the actual FG installer/reinstall and a representative report
+on approved Windows/R/Bridge/Pro without Rtools. Linux deployment is unchanged.
+
 ## Test Reports
 
 Pull the checkout and refresh/reopen the toolbox in Pro. Run **Install > Test

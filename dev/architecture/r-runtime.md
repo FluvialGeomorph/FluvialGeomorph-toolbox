@@ -4,6 +4,18 @@ This page describes the implemented installer and its accepted
 [bootstrap contract](../features/rollout-test-harness.md#accepted-bootstrap-hardening).
 Full clean-installation and licensed Pro acceptance remain separate checks.
 
+Target state: the owner accepted normal Windows ArcGIS Pro installation without
+Rtools on 2026-12-21. The [binary requirements](../features/windows-binary-installation.md)
+and linked plan specify manual backend binary releases and minimal changes to
+the existing installer. `fg_install_distribution` remains `source` while the
+R-series/package-URL list in `install/package-refs.R` is empty. In binary mode,
+the same joint pak calls receive explicit ZIP URL references and Windows-only
+platform settings; pak owns downloads, package metadata and dependencies.
+There is no custom artifact catalog, provenance format, builder or archive/DLL
+inspection. Follow the [standard R requirement](../goals/project-purpose.md#standard-r-ecosystem-and-thin-toolbox).
+The source behavior below remains active until real assets are qualified.
+Windows binaries are toolbox distribution only; Linux Shiny deployment is unchanged.
+
 ArcGIS Pro selects R under **Project > Options > Geoprocessing > R-ArcGIS
 Support**. That R engine initializes its ordinary package libraries; the toolbox
 uses them through R's normal package lookup. A project file does not install R

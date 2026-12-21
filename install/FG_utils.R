@@ -56,26 +56,59 @@ install_fluvgeo_packages <- function(force = FALSE, developer_tests = FALSE) {
     if (!isTRUE(developer_tests))
         refs$fg_package_refs <- refs$fg_package_refs[names(refs$fg_package_refs) != "fluvgeodata"]
     packages <- names(refs$fg_package_refs)
+    binary <- identical(refs$fg_install_distribution, "windows-binary")
+    if (!identical(refs$fg_install_distribution, "source") && !binary)
+        stop("Unknown FG installation distribution.", call. = FALSE)
+    if (binary) {
+        if (.Platform$OS.type != "windows" || R.version$arch != "x86_64")
+            stop("FG Windows binaries are for x86_64 ArcGIS Pro installations.", call. = FALSE)
+        series <- paste(strsplit(as.character(getRversion()), ".", fixed = TRUE)[[1L]][1:2], collapse = ".")
+        urls <- refs$fg_windows_binaries[[series]][packages]
+        if (length(urls) != length(packages) || anyNA(urls) || any(!nzchar(urls)))
+            stop("Missing FG Windows binary URLs for R ", series,
+                 ". Ask the maintainer for the matching release; no source build was attempted.", call. = FALSE)
+        refs$fg_package_refs <- setNames(paste0(packages, "=url::", unname(urls)), packages)
+        # pak owns download/cache/install; exclude source on every solve, including
+        # the solve performed internally by pkg_install. Environment beats options.
+        old <- options(pkg.platforms = R.version$platform)
+        previous <- Sys.getenv("PKG_PLATFORMS", unset = NA_character_)
+        on.exit({options(old); if (is.na(previous)) Sys.unsetenv("PKG_PLATFORMS") else
+            Sys.setenv(PKG_PLATFORMS = previous)}, add = TRUE)
+        Sys.setenv(PKG_PLATFORMS = R.version$platform)
+    }
     targets <- unname(refs$fg_package_refs)
     if (isTRUE(force)) targets <- paste0(targets, "?reinstall")
     targets <- c(targets, "here", "jsonlite", "digest", "rmarkdown", "knitr",
                  "raster", "tmap", "terrainr", "maptiles", "pander", "ggrepel", "kableExtra")
-    message("Stage: joint FG dependency plan (required dependencies; prefer binaries)")
+    message("Stage: joint FG dependency plan (required dependencies; ",
+            if (binary) "Windows binaries only" else "prefer binaries", ")")
     plan <- pak::pkg_deps(targets, dependencies = NA, upgrade = FALSE)
     fg_check_plan(plan, refs$fg_package_refs)
+    if (binary && any(is.na(plan$platform) | plan$platform == "source"))
+        stop("A required Windows binary is unavailable. Ask the maintainer; no source build was attempted.", call. = FALSE)
     # pkg_deps reports source metadata before package downloads/builds. Even an
     # already installed fluvgeo may require a new compiled dependency.
     native <- plan$platform == "source" & plan$needscompilation %in% TRUE
     if ("lib_status" %in% names(plan))
         native <- native & (!plan$lib_status %in% c("current", "no-update") |
                             (isTRUE(force) & plan$package %in% packages))
-    if (any(native, na.rm = TRUE)) fg_check_build_tools()
+    if (!binary && any(native, na.rm = TRUE)) fg_check_build_tools()
     message("Stage: pak package installation")
     pak::pkg_install(targets, lib = .libPaths()[[1L]], dependencies = NA,
                      upgrade = FALSE, ask = FALSE)
-    message("Stage: installed FG source verification and loading")
+    message("Stage: installed FG package verification and loading")
     for (package in packages) {
         description <- utils::packageDescription(package)
+        if (binary) {
+            expected <- plan$version[plan$package == package]
+            if (!is.list(description) || !identical(description$Package, package) ||
+                !identical(description$Version, expected))
+                stop("Installed ", package, " does not match the planned binary version.", call. = FALSE)
+            if (package %in% loadedNamespaces() && as.character(getNamespaceVersion(package)) != expected)
+                stop("Restart ArcGIS Pro to load the installed ", package, " version.", call. = FALSE)
+            message(package, " ", description$Version, " (Windows binary)")
+            next
+        }
         ref <- sub(".*@", "", refs$fg_package_refs[[package]])
         if (!is.list(description) || !identical(tolower(description$RemoteUsername), "fluvialgeomorph") ||
             !identical(description$RemoteRepo, package) ||

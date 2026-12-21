@@ -69,6 +69,15 @@ Bioconductor repositories are disabled for this installation, so pak does not
 need to download Bioconductor's configuration to install the FG/report stack.
 Previous settings are restored afterward.
 
+Maintainers will manually publish FG Windows binaries, selected by a small
+R-series/package-URL list and installed through the existing pak calls. There
+is no custom artifact/build framework in the toolbox. This removes Rtools
+from the intended normal analyst setup;
+this checkout still selects the existing source distribution until real FG
+release assets and supported-target qualification are ready. See the
+[implementation and release plan](../dev/workflows/windows-binary-release-plan.md).
+Linux Shiny deployments continue using their own source/build process.
+
 The current fluvgeo source includes native code. Before FG builds, the installer
 uses pkgbuild's real compile check. Missing tools stop with the official
 [Rtools instructions](https://cran.r-project.org/bin/windows/Rtools/); obtain

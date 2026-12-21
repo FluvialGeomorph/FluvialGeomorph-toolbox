@@ -1,5 +1,9 @@
 # Features
 
+- [Windows installation without Rtools](windows-binary-installation.md): accepted
+  manual backend binary releases and minimal changes to the existing pak installer;
+  activation awaits real tested release assets. No custom artifact/build framework.
+  Current normal installation still uses FG sources. Linux Shiny deployment is separate.
 - [Tool diagnostics and issue support](tool-diagnostics-and-issue-support.md):
   accepted highest-priority contract; pilot Level 1 Report, then Reports only.
   Level 1 pilot passes automated Pro/fixture checks and fixture log review;
