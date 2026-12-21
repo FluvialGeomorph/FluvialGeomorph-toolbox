@@ -4,6 +4,23 @@ For a tool problem, open [Report a tool problem](https://github.com/FluvialGeomo
 Briefly describe what you expected, what happened, and the steps that trigger it.
 One problem per issue helps us keep fixes and retests together.
 
+## Which file should I attach?
+
+| Tool or situation | First attachment |
+| --- | --- |
+| **Test Elevation Reports (Developer)**: tests started, including failed tests | **`pytest.log`** in the run's Results folder. This contains the detailed test output and failures. |
+| That tool failed while preparing fixtures, before tests started | **`preparation.log`** in the Results folder. |
+| **Report - L1** | The one `.log` file named by **Diagnostic log:** in Messages. |
+| No diagnostic log exists | Export or copy the tool's **Pro Messages**. |
+
+For Test Elevation Reports, **`test-results.xml` is an automated test summary**.
+It is useful to maintainers but is not the detailed log to submit first. Keep
+the Results folder locally; you do not need to upload it all. Additional files
+such as `session.json`, `pro-session.json`, per-case logs, reports or screenshots
+will be requested by name if needed. No need to choose among them yourself.
+
+## Report logs and retests
+
 **Report - L1** now shows a run ID and **Diagnostic log:** path in ArcGIS Pro's
 Messages, on success as well as failure. Open that `.log` file, review it for
 restricted project information, and attach it to the issue. The log includes

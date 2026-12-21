@@ -92,7 +92,12 @@ partial output and timeout context when a child fails. A datum mismatch includes
 expected and actual settings. The first `Results:` message identifies the run
 folder; preserve it outside Pro's scratch folder when needed. Review copies of
 completed Word reports while a run is active to avoid locking its output files.
-Keep the whole result folder when reporting a problem. Figures and representative
+Keep the whole result folder locally. For troubleshooting, review and attach
+**pytest.log**, or **preparation.log** if fixture preparation failed before tests
+started. **test-results.xml is an automated summary, not the primary diagnostic
+log.** Do not upload session JSON, fixture folders or generated reports unless
+the maintainer asks for a specific additional file. If no log exists, export Pro
+Messages. Figures and representative
 values still need human review; execution is not scientific certification.
 Also confirm the datum can be cleared in the normal tool dialog and an existing
 saved call/model works when optional inputs are omitted.

@@ -43,6 +43,6 @@ body:
     id: logs
     attributes:
       label: Attach the reviewed log or Pro Messages
-      description: Drag the .log file here. If none exists, paste or attach available Pro Messages. Versions already in the log need not be repeated. A reviewed screenshot is optional.
+      description: Attach the file named in Messages. For Test Elevation Reports, use pytest.log (preparation.log if preparation failed). test-results.xml is only a summary; do not upload the whole folder. If no log exists, attach Pro Messages. See Getting help above for details.
     validations:
       required: false

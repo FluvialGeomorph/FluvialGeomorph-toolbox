@@ -18,6 +18,8 @@ def main():
     output = Path(destination) / ("FG elevation tests " + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     output.mkdir(parents=True, exist_ok=False)
     arcpy.AddMessage("Results: " + str(output))
+    arcpy.AddMessage("For troubleshooting, review and attach pytest.log if tests started, or preparation.log if preparation failed. If neither exists, export this tool's Messages.")
+    arcpy.AddMessage("test-results.xml is an automated summary, not the primary diagnostic log. Other files and result folders are not needed unless requested.")
     toolbox = arcpy.ImportToolbox(str(root / "FluvialGeomorph.atbx"), "fg_test_setup")
     session = json.loads(toolbox.RInstallInfo().getOutput(0))
     write(output / "pro-session.json", session)
@@ -31,9 +33,9 @@ def main():
                              output / "preparation.log", cwd=root, env=environment, timeout=1800,
                              message=arcpy.AddMessage, label="Fixture preparation")
     except subprocess.TimeoutExpired as error:
-        raise RuntimeError("Test data preparation exceeded 30 minutes. Results: " + str(output)) from error
+        raise RuntimeError("Test data preparation exceeded 30 minutes. Review and attach " + str(output / "preparation.log")) from error
     if run.returncode:
-        raise RuntimeError("Test preparation failed. See " + str(output / "preparation.log"))
+        raise RuntimeError("Test preparation failed. Review and attach " + str(output / "preparation.log"))
     prepared = read(output / "session.json")
     python = Path(sys.exec_prefix) / "python.exe"
     if not python.is_file():
@@ -51,13 +53,14 @@ def main():
         label="Elevation suite")
     arcpy.SetParameterAsText(1, str(result))
     if run.returncode or not result.exists():
-        raise RuntimeError("Elevation tests did not pass. See " + str(result))
+        raise RuntimeError("Elevation tests did not pass. Review and attach " + str(output / "pytest.log"))
     xml = ET.parse(result).getroot()
     suites = [xml] if xml.tag == "testsuite" else xml.findall(".//testsuite")
     counts = {k: sum(int(s.get(k, "0")) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
     if counts != dict(tests=12, failures=0, errors=0, skipped=0):
-        raise RuntimeError("All twelve cases must pass without skipped tests. See " + str(result))
+        raise RuntimeError("All twelve cases must pass without skipped tests. Review and attach " + str(output / "pytest.log"))
     arcpy.AddMessage("PASS: all 12 tool/scenario cases. Review the generated Word reports and PNGs in " + str(output))
+    arcpy.AddMessage("To report a problem with this run, review and attach " + str(output / "pytest.log"))
 
 
 if __name__ == "__main__":

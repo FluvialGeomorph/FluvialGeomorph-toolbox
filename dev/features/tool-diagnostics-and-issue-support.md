@@ -163,6 +163,11 @@ being repaired through a diagnostics-only change.
 Every instrumented Reports tool must show a short start record in Pro Messages, useful
 stage progress, and one final result containing the run ID and diagnostic-log
 location. The analyst attaches **one self-contained text log** to the issue.
+Messages and support guidance must name the exact first file to submit, with
+its path and a fallback when it was not created. Distinguish human diagnostic
+logs from machine-readable result summaries; do not ask users to infer the
+attachment from an output folder or upload every file. Additional evidence
+requests must identify specific filenames or the exact Messages export needed.
 The log should have readable sections and a versioned JSON metadata block;
 structured companion files or a reviewed support ZIP may be added for complex
 test runs, without requiring users to assemble files manually.
