@@ -44,4 +44,5 @@ def test_shipped_manifest_matches_current_runtime_files():
     hashes, source_id = packaging.fingerprint()
     assert shipped["files"] == hashes
     assert shipped["source_id"] == source_id
+    assert shipped["pilot_archive_entries"] == packaging.pilot_archive_fingerprints()
     assert len(shipped["git_base_commit"]) == 40

@@ -114,8 +114,8 @@ base-R namespace/disk fields meet this pilot's provenance needs without making
 it a mandatory runtime dependency. No installer/package-reference change or
 backend working-tree code was needed.
 
-Licensed qualification remains pending: normal feet/meters/blank reports and
-visual review, native severity/error routing, disposable rendering failure,
+Remaining pilot qualification: ordinary GUI/saved-call and visual review,
+native severity/error routing, disposable rendering failure,
 cancellation, repeated execution in one Pro session, privacy review and the
 GitHub form/attachment UI. Follow the
 [pilot checklist](../../tests/README.md#level-1-report-diagnostics-pilot).
@@ -146,6 +146,51 @@ including the real FileGDB byte-preservation regression and unsupported-API
 behavior. The updated source manifest passes both R runtime and packaging
 checks. The registered-tool wrapper, archive, installer, package references and
 shared fixture integrity assertion are unchanged by this fix.
+
+Licensed issue #54 retest, 2026-12-21: the owner's
+[new pytest.log](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7922723134)
+records **12 passed in 242.03 seconds (4:02)**, with all twelve full fixture hash
+checks passing. The three unique Level 1 Report runs completed with zero
+observed R warning conditions, including feet/default, meters/custom and
+meters/blank. R 4.5.3, Python 3.13.7 and pytest 8.4.2 are recorded; the manifest
+source ID matches the read-only inspection fix. This confirms that the missing
+`.spx` failure did not recur in the licensed retest, without weakening checks.
+It does not independently identify the exact original deletion mechanism.
+
+The console still contains C-stack messages; some native report messages are
+echoed twice by the worker, so repeated lines are not additional report runs.
+Per-run support-log contents/privacy and availability of vector metadata still
+need review: pytest.log shows log locations, not the full support JSON snapshots.
+Request just the named report log, such as
+`report-l1-20261221T183629-68f46a256ae7.log` from its printed Diagnostic log path,
+not the entire cache/results directory. Controlled failure/cancellation and
+same-session GUI checks remain unqualified.
+
+The owner subsequently attached the three requested per-run report logs to the
+same comment. They confirm correct native unit/default/custom/blank settings,
+matching loaded/on-disk FG versions, completed footers, Word output existence
+and zero observed R warning conditions. Base-R fallback logging works without
+lgr. Reviewed profile paths and credential-bearing URLs are masked; full public
+sharing still requires user review. C-stack output remains in pytest.log but
+not in the custom logs, so it is not resolved by their completed status.
+
+Two gaps require another diagnostics retest: vector headers were unavailable
+because the GDAL options parser consumed the layer as its datasource argument;
+and the GFE archive hash differs while all five runtime script hashes match.
+Correct the layer selection by supplying datasource and layer together, keeping
+read-only/no-count/no-extent/no-feature-listing behavior. A multiple-layer
+FileGDB regression with a spaced path verifies selection and unchanged bytes.
+Record per-entry pilot archive fingerprints alongside the original full hash
+so the next log distinguishes container/help changes from runtime-definition
+changes; the current archive difference is not assumed harmless. SHA fields
+also reject release/version text masquerading as commit evidence. No report
+calculations, inputs, outputs or package references change in this follow-up.
+
+Follow-up checks pass: 311 focused R assertions and 35 Python tests. New
+regressions reproduce multi-layer selection and distinguish container-only
+ZIP rewrites, changed help, changed definitions and unexpected embedded scripts.
+All FileGDB bytes remain unchanged by inspection. The actual GFE archive-entry
+differences and corrected vector headers still need the next licensed log.
 
 Keep concise test results, actual versions and report review with the release
 work. A pass is evidence for the tested scope/environment, not a guarantee across

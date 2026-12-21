@@ -1,15 +1,22 @@
 {
   "schema": "fg.report.source/1",
-  "source_id": "ccda69e58568d49dc0a27db57294d73c512c4624261c8f03c13a438443305797",
-  "git_base_commit": "fd1309f8d804e14bf53fdf2a149c20442f8c7cbf",
+  "source_id": "107843581237c38f5a032edd23c02e176d42db25cf1b984d21ca3b1a3d92aa04",
+  "git_base_commit": "b7fdaf216965fe48099e4ce8bfe3a5556ee5cdbf",
   "release": "unreleased pilot",
   "hash_scope": "SHA256; text CRLF normalized to LF",
   "files": {
     "FluvialGeomorph.atbx": "ee57cdd8a4c2962dad0e42ebf02ac24df39cd8082c09fc7be1c543a581b75381",
     "report/_Level_1_Report_b.R": "bb1472d748c155946a19d59393ef8ef1a08b5403b18d3c1d5d313ed44d2706a5",
-    "report/diagnostics.R": "14da0f18df3b2522d31897aedeffe20fc314414a6fb413b199dd7df42b31b972",
+    "report/diagnostics.R": "986792b7db50af2bb03f7fb12df2addfbbbbd9b1cb0e1f039debc9f70625a453",
     "install/FG_utils.R": "3e78937777e5cdedab28d2546bb8afd94ed6093573f8f6406ac122371f6d0f2b",
     "install/runtime-info.R": "73952da9c4f749adc97fe104c2ee5985e32829383423d30f93efa89a4a3f1a1d",
     "install/package-refs.R": "5891a1ec81351b316e0db51ce8f2d0837c1c68e8d3397b0035ba241acc10000d"
+  },
+  "pilot_archive_entries": {
+    "LevelOneReportb.tool/tool.script.validate.py": "cc748cc4d80edc5373bd6ef55e5e93234cd6c7312b892bd52df3f5fea2c10a15",
+    "LevelOneReportb.tool/tool.script.execute.link": "7de1aad56c186e0d503a656d45744168143ffa0a91ab2ddc2c08310b995ae3f5",
+    "LevelOneReportb.tool/tool.content.rc": "816f468dd06dab9a7ae74ea6b61d4b679cd53435d48c9bb2942f97c449159f43",
+    "LevelOneReportb.tool/tool.metadata.xml": "64553a082468384b8e868d407528fe122cfa324e4bdeb53b15a0f72e3f3a0392",
+    "LevelOneReportb.tool/tool.content": "34198a6c1f39cb92b5ca6b4a623d26d3007e660cd85e91313b4d5e129facc062"
   }
 }

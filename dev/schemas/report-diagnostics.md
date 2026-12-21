@@ -21,7 +21,7 @@ retains text conditions and explicitly reports JSON unavailable.
 | `wrapper_returned` | Whether the report wrapper body returned normally; not a scientific acceptance or GP severity assertion. |
 | `last_stage`, `warning_count` | Last named wrapper stage; observed R warning conditions, not a keyword count in native console text. |
 | `parent_case`, `parent_run_id` | Optional developer case marker; unknown parent run explicitly labelled when not supplied. |
-| `identity` | Shipped source ID/base revision and per-file expected/actual fingerprints, plus toolbox root. Unknown values remain explicit. |
+| `identity` | Shipped source ID/base revision and per-file expected/actual fingerprints, plus toolbox root and a separate audit of decompressed LevelOneReportb archive entries. Unknown values remain explicit. |
 | `runtime_start`, `runtime_loaded`, `runtime_final` | Actual R/Pro/Bridge and relevant package metadata before report setup, after package loading, and at completion/failure. Missing measurements carry unavailable status/reason. |
 | `inputs` | Parameter name/type, absent/default/NULL/blank state, allowed settings and dataset/output roles, plus effective unit/datum interpretation. |
 | `data_context` | Read-only dataset headers when obtainable; unavailable status/cause otherwise. No attribute rows, coordinates, geometries or new data validators. |
@@ -37,6 +37,9 @@ the call stack before unwinding. They never serialize exception locals or call
 argument values. Native Pro/C++ messages outside R handlers are not promised;
 retain exported Pro Messages when needed, particularly for the unresolved
 C-stack output in issue #52.
+The Pro version is the literal value returned by `arc.check_product`; it may
+be an internal runtime version. Do not silently translate it to a marketing/UI
+version or invent a build number.
 
 The pilot allowlist retains dataset/output paths, numeric/Boolean/enumerated
 options and native units. Stream and survey labels are omitted. Custom datum
@@ -59,6 +62,15 @@ packaging base, not the future commit containing the manifest. SHA256 covers
 the binary archive verbatim and text after CRLF-to-LF normalization. Runtime
 reports actual hashes/matches and labels unavailable hashes unknown. The
 manifest is content identity, not a package lock or production release claim.
+The whole-archive hash is retained even when it differs. The pilot-entry audit
+separately compares runtime definitions/scripts and help/metadata payloads; it
+does not assume an archive difference is benign. A container-only rewrite can
+leave all pilot payloads matching; altered help can leave runtime entries
+matching; a changed definition or unexpected embedded execution script fails
+the runtime comparison. This audit covers only the pilot, not every toolbox
+entry. A new log can identify which pilot entries differ without uploading the
+archive itself. Package source-SHA fields accept commit-shaped hashes only;
+release tags/version strings remain version evidence rather than SHA evidence.
 
 Keep one complete file per run; the pilot uses no automatic rotation or purge
 until licensed log sizes/retention needs are measured. Standard lgr file output

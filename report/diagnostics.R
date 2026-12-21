@@ -60,8 +60,10 @@ fg_report_packages <- function() {
         path <- find.package(p, lib.loc = .libPaths(), quiet = TRUE)
         if (!length(path)) return(list(installed = FALSE, loaded = loaded))
         d <- utils::packageDescription(p, lib.loc = dirname(path))
+        sha <- d[["RemoteSha", exact = TRUE]]
+        if (is.null(sha) || length(sha) != 1L || !grepl("^[a-fA-F0-9]{40}$", sha)) sha <- "unknown"
         list(installed = TRUE, disk_version = d$Version, disk_path = path,
-             disk_source_sha = if (is.null(d$RemoteSha)) "unknown" else d$RemoteSha,
+             disk_source_sha = sha,
              loaded = loaded,
              loaded_version = if (loaded) as.character(getNamespaceVersion(p)) else NULL,
              loaded_path = if (loaded) getNamespaceInfo(asNamespace(p), "path") else NULL,
@@ -102,7 +104,37 @@ fg_report_identity <- function(root) {
         list(file = name, sha256 = hash,
              matches_manifest = if (identical(hash, "unknown")) NA else identical(hash, x$files[[name]]))
     })
+    x$pilot_archive_audit <- tryCatch(fg_report_archive_identity(root, x$pilot_archive_entries),
+        error = function(e) list(status = "unavailable", cause = conditionMessage(e)))
     x
+}
+
+fg_report_archive_identity <- function(root, expected) {
+    if (!length(expected) || !requireNamespace("digest", quietly = TRUE))
+        return(list(status = "entry baseline or digest unavailable"))
+    archive <- file.path(root, "FluvialGeomorph.atbx")
+    entries <- utils::unzip(archive, list = TRUE)
+    if (anyDuplicated(entries$Name)) stop("Duplicate archive entries prevent reliable source identity", call. = FALSE)
+    present <- entries$Name[startsWith(entries$Name, "LevelOneReportb.tool/") & !endsWith(entries$Name, "/")]
+    names <- unique(c(base::names(expected), present))
+    actual <- lapply(names, function(name) {
+        exists <- name %in% present
+        hash <- if (exists) {
+            connection <- unz(archive, name, open = "rb")
+            content <- tryCatch(readBin(connection, "raw", n = entries$Length[match(name, entries$Name)]),
+                                finally = close(connection))
+            digest::digest(content, algo = "sha256", serialize = FALSE)
+        } else "missing"
+        list(file = name, present = exists, expected = name %in% base::names(expected),
+             runtime = identical(name, "LevelOneReportb.tool/tool.content") ||
+                       startsWith(name, "LevelOneReportb.tool/tool.script."),
+             sha256 = hash, matches_manifest = exists && identical(hash, expected[[name]]))
+    })
+    runtime <- vapply(actual, `[[`, logical(1), "runtime")
+    matches <- vapply(actual, `[[`, logical(1), "matches_manifest")
+    list(status = "compared pilot entries", all_pilot_entries_match = all(matches),
+         pilot_runtime_entries_match = all(matches[runtime]), entries = actual,
+         note = "Whole-archive hash differences remain recorded; this comparison covers only LevelOneReportb entries")
 }
 
 fg_report_inputs <- function(inputs, settings) {
@@ -142,7 +174,10 @@ fg_report_vector_header <- function(path) {
     if (tolower(tools::file_ext(source)) != "gdb")
         stop("Vector metadata requires a FileGDB feature-dataset path", call. = FALSE)
     text <- sf::gdal_utils("ogrinfo", source = source, read_only = TRUE, quiet = TRUE,
-        options = c("-so", "-nocount", "-noextent", "-nomd", "-json", basename(path)))
+        # GDAL's options parser consumes the first positional value as a
+        # datasource name even though sf already opened `source` separately.
+        # Passing only the layer there silently leaves the layer filter unset.
+        options = c("-so", "-nocount", "-noextent", "-nomd", "-json", source, basename(path)))
     layers <- jsonlite::fromJSON(text, simplifyVector = FALSE)$layers
     if (length(layers) != 1L) stop("Expected one vector metadata layer", call. = FALSE)
     layer <- layers[[1L]]

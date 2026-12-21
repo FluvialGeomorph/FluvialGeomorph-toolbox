@@ -10,3 +10,6 @@ updates only LevelOneReportb help/resource entries and writes the external
 Runtime text hashes normalize CRLF to LF; the binary archive hash is verbatim.
 The manifest records its packaging base commit and content ID, not its future
 containing commit. Analysts need neither Git nor Python for this manifest.
+The manifest also fingerprints decompressed LevelOneReportb entries. Runtime
+compares those separately from the whole archive, preserving evidence of ZIP
+rewrites, help changes, altered definitions and unexpected embedded scripts.

@@ -2,8 +2,9 @@
 
 - [Tool diagnostics and issue support](tool-diagnostics-and-issue-support.md):
   accepted highest-priority contract; pilot Level 1 Report, then Reports only.
-  Level 1 pilot implemented for Pro testing; other Reports entries and all
-  other toolsets remain deferred pending pilot verification.
+  Level 1 pilot passes automated Pro/fixture checks; per-run log review and
+  manual/failure checks remain. Other Reports entries and all other toolsets
+  remain deferred pending pilot verification.
 - [Local rollout harness](rollout-test-harness.md): installation and test
   contract; licensed execution remains a separate verification step.
 

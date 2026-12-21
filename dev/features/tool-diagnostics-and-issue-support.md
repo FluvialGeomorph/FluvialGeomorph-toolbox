@@ -29,7 +29,8 @@ the session close. The long-term goal is the same support capability across all
 tools; the immediate implementation scope remains Reports first.
 Other fluvgeo fixes remain held. As of 2026-12-21, the Level 1 Report pilot and
 support-entry files are implemented for licensed testing. Other Reports tools
-remain uninstrumented; the pilot has not yet been qualified in Pro.
+remain uninstrumented. Automated licensed cases now pass; per-run log review
+and the remaining manual/failure/cancellation checks are still pending.
 Governed by [project purpose](../goals/project-purpose.md),
 [FG ownership](../architecture/fg-project-role.md) and the
 [requirements workflow](../workflows/conversational-onboarding.md).
@@ -105,7 +106,7 @@ and release-integrity gaps, not authorization to alter/delete tool definitions.
 
 | Registered Reports entry | Linked source | This phase |
 | --- | --- | --- |
-| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Pilot implemented; offline checks pass, licensed success/failure verification pending. |
+| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Offline and automated licensed success/fixture checks pass; support-log review and manual/failure/cancellation checks pending. |
 | `Level2Reportb` | `report/_Level_2_Report_b.R` | Apply the proven pattern after pilot acceptance; verify which execution copy Pro actually uses before instrumenting it. |
 | `Level3Report` | `report/_Level_3_Report.R` | Apply the proven pattern after pilot acceptance. |
 | `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Included by its actual membership in Reports; add relevant inputs/stages without changing estimation methods. |
@@ -488,8 +489,13 @@ It is replaced with explicit read-only GDAL summaries. A real disposable
 FileGDB regression verifies every file, including its `.spx`, remains byte-for-
 byte unchanged and no record values/geometry enter the header export. Keep
 the full fixture hash check: do not ignore missing indexes or weaken assertions
-to hide this failure. Licensed rerun remains required. C-stack output is still
-a separate unresolved observation.
+to hide this failure. The owner's
+[licensed retest](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7922723134)
+now records 12 passed in 242.03 seconds, with all fixture hashes unchanged.
+This resolves the observed missing-index failure for that retest. Review one
+actual per-run Report - L1 log next to verify its metadata/privacy, including
+whether vector header metadata was available. C-stack output remains a separate
+unresolved observation, and the broader pilot acceptance is still partial.
 
 Offline verification covers privacy, early/missing-package evidence, nested
 errors, log creation/write failures, interrupts, repeated runs, lgr restoration,
@@ -497,6 +503,31 @@ source drift/line endings and issue-form structure. Existing wrapper argument/
 output regressions and read-only archive checks remain separate from scientific
 qualification. The source-pair limitation of the old locally installed backend
 is recorded in the release matrix; held working-tree source is not used.
+
+Review of the three supplied [issue #54 report logs](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/54#issuecomment-7922723134)
+confirms separate feet/default, meters/custom and meters/blank run IDs, correct
+effective settings, completed footers, matching loaded/on-disk FG versions and
+existing Word outputs. The base-R fallback operated with no lgr installed.
+Known profile identities and credential-bearing URLs were not exposed in the
+reviewed checks; this is fixture-based privacy evidence, not a guarantee for
+arbitrary project data. The C-stack lines visible in pytest.log are absent from
+these logs, confirming the need to retain native Pro/harness messages for that
+unresolved observation.
+
+The logs also exposed two incomplete diagnostic fields. Vector headers were
+unavailable because GDAL treated the layer-only positional argument as a
+datasource argument; a one-layer regression had missed this. Supplying both
+datasource and layer fixes selection without changing read-only flags. The
+regression now uses multiple layers and a path containing spaces while checking
+all FileGDB payload hashes and exported field/coordinate privacy.
+
+The full `.atbx` hash differs on the GFE computer while all five script hashes
+match. Its cause is not established: a ZIP rewrite, metadata change or tool
+definition change must be distinguished rather than assumed. The manifest/log
+now include pilot archive-entry hashes and separate runtime/help comparisons,
+while retaining the original whole-archive mismatch. The next log can identify
+the changed pilot entries without asking for the whole archive. Non-SHA source
+references such as the sf package's `1.1-4` are labelled unknown as SHA evidence.
 
 Next step: owner tests the normal Report - L1 workflow, a disposable failure and
 interruption, then a repeated run in the same licensed Pro session. Review log

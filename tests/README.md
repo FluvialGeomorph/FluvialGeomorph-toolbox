@@ -116,7 +116,7 @@ Run from the repository root with the intended installed backend:
 ```
 
 The explicit R runner requires testthat, here, tibble, dplyr, purrr, pak, pkgbuild,
-callr, jsonlite, digest, withr, yaml and lgr. lgr is needed for development tests
+callr, jsonlite, digest, withr, yaml, zip and lgr. lgr is needed for development tests
 of the optional adapter; it is not required by the report at runtime. Use standard R package installation for these
 development dependencies. It runs the five-wrapper default/custom/blank/invalid
 checks, installer/core tests and read-only archive checks. Do not run unrestricted

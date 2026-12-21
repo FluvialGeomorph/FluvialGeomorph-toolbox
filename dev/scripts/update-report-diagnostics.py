@@ -45,6 +45,15 @@ def fingerprint(root=ROOT):
     return hashes, source_id
 
 
+def pilot_archive_fingerprints(root=ROOT):
+    # Decompressed entries distinguish an altered report definition from a ZIP
+    # container rewrite. The full archive fingerprint is retained separately.
+    with zipfile.ZipFile(root / "FluvialGeomorph.atbx") as archive:
+        return {entry.filename: hashlib.sha256(archive.read(entry)).hexdigest()
+                for entry in archive.infolist()
+                if entry.filename.startswith("LevelOneReportb.tool/") and not entry.is_dir()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
@@ -70,14 +79,16 @@ def main():
     elif changed:
         raise SystemExit("Level 1 Report help is stale; run with --apply")
     hashes, source_id = fingerprint()
+    archive_entries = pilot_archive_fingerprints()
     if args.apply:
         base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         MANIFEST.write_text(json.dumps(dict(schema="fg.report.source/1", source_id=source_id,
             git_base_commit=base, release="unreleased pilot", hash_scope="SHA256; text CRLF normalized to LF",
-            files=hashes), indent=2) + "\n", encoding="utf-8")
+            files=hashes, pilot_archive_entries=archive_entries), indent=2) + "\n", encoding="utf-8")
     else:
         actual = json.loads(MANIFEST.read_text(encoding="utf-8"))
         assert actual["files"] == hashes and actual["source_id"] == source_id, "Pilot source manifest is stale"
+        assert actual["pilot_archive_entries"] == archive_entries, "Pilot archive entry manifest is stale"
     print("Pilot help and source manifest checked; changed help entries:", len(changed))
 
 

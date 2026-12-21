@@ -122,6 +122,7 @@ test_that("loaded and on-disk package identities remain distinct", {
     expect_identical(x$loaded_path, "/loaded/fluvgeo")
     expect_identical(x$disk_path, "/disk/fluvgeo")
     expect_match(x$loaded_source_sha, "unknown")
+    expect_identical(x$disk_source_sha, "unknown") # A tag/version is not a commit SHA.
 })
 
 test_that("literal project text and named optional datum inputs remain safe", {
@@ -198,6 +199,8 @@ test_that("runtime fingerprints match the shipped manifest and detect modified s
     e <- .diagnostic_env()
     actual <- e$fg_report_identity(.diagnostic_root)
     expect_true(all(vapply(actual$actual, `[[`, logical(1), "matches_manifest")))
+    expect_true(actual$pilot_archive_audit$all_pilot_entries_match)
+    expect_true(actual$pilot_archive_audit$pilot_runtime_entries_match)
     root <- withr::local_tempdir(); dir.create(file.path(root, "report"))
     script <- file.path(root, "sample.R"); writeBin(charToRaw("code\r\n"), script)
     expected <- digest::digest(charToRaw("code\n"), algo = "sha256", serialize = FALSE)
@@ -208,15 +211,56 @@ test_that("runtime fingerprints match the shipped manifest and detect modified s
     expect_false(e$fg_report_identity(root)$actual[[1L]]$matches_manifest)
 })
 
+test_that("archive identity separates ZIP rewrites from runtime and help changes", {
+    e <- .diagnostic_env(); root <- withr::local_tempdir()
+    dir.create(file.path(root, "report"))
+    files <- c("LevelOneReportb.tool/tool.content", "LevelOneReportb.tool/tool.script.execute.link",
+               "LevelOneReportb.tool/tool.metadata.xml")
+    contents <- c("definition", "../../report/_Level_1_Report_b.R", "help")
+    for (i in seq_along(files)) {
+        dir.create(dirname(file.path(root, files[[i]])), recursive = TRUE, showWarnings = FALSE)
+        writeLines(contents[[i]], file.path(root, files[[i]]))
+    }
+    archive <- file.path(root, "FluvialGeomorph.atbx")
+    pack <- function(level) {
+        unlink(archive)
+        zip::zipr(archive, files = files, root = root, mode = "mirror", compression_level = level)
+    }
+    pack(0L)
+    expected <- stats::setNames(lapply(files, function(name)
+        digest::digest(file = file.path(root, name), algo = "sha256", serialize = FALSE)), files)
+    before <- digest::digest(file = archive, algo = "sha256", serialize = FALSE)
+    pack(9L)
+    expect_false(identical(before, digest::digest(file = archive, algo = "sha256", serialize = FALSE)))
+    expect_true(e$fg_report_archive_identity(root, expected)$all_pilot_entries_match)
+    writeLines("changed help", file.path(root, files[[3L]])); pack(9L)
+    audit <- e$fg_report_archive_identity(root, expected)
+    expect_false(audit$all_pilot_entries_match)
+    expect_true(audit$pilot_runtime_entries_match)
+    writeLines("changed definition", file.path(root, files[[1L]])); pack(9L)
+    expect_false(e$fg_report_archive_identity(root, expected)$pilot_runtime_entries_match)
+    extra <- "LevelOneReportb.tool/tool.script.execute.R"
+    writeLines("unexpected embedded script", file.path(root, extra))
+    files <- c(files, extra); pack(9L)
+    audit <- e$fg_report_archive_identity(root, expected)
+    expect_false(audit$pilot_runtime_entries_match)
+    expect_true(any(!vapply(audit$entries, `[[`, logical(1), "expected")))
+})
+
 test_that("vector metadata is read-only and leaves real FileGDB payloads unchanged", {
     expect_true(requireNamespace("sf", quietly = TRUE))
     e <- .diagnostic_env(); directory <- withr::local_tempdir()
-    gdb <- file.path(directory, "probe.gdb")
+    gdb <- file.path(directory, "project with spaces", "probe.gdb")
+    dir.create(dirname(gdb))
     points <- sf::st_as_sf(data.frame(id = 1:2,
         label = c("sentinel-attribute-not-for-logs", "another-private-value"),
         x = c(12345.67891, 23456.78912), y = c(34567.89123, 45678.91234)),
         coords = c("x", "y"), crs = 3857)
     sf::st_write(points, gdb, layer = "metadata_probe", driver = "OpenFileGDB",
+                 layer_options = "FEATURE_DATASET=feature_dataset", quiet = TRUE)
+    unrelated <- points
+    names(unrelated)[names(unrelated) == "label"] <- "unrelated_field"
+    sf::st_write(unrelated, gdb, layer = "other_layer", driver = "OpenFileGDB",
                  layer_options = "FEATURE_DATASET=feature_dataset", quiet = TRUE)
     fingerprint <- function() {
         files <- sort(list.files(gdb, recursive = TRUE, all.files = TRUE, full.names = TRUE))
@@ -229,6 +273,7 @@ test_that("vector metadata is read-only and leaves real FileGDB payloads unchang
     header <- e$fg_report_vector_header(path)
     expect_identical(fingerprint(), before)
     expect_setequal(vapply(header$fields, `[[`, character(1), "name"), c("id", "label"))
+    expect_false("unrelated_field" %in% vapply(header$fields, `[[`, character(1), "name"))
     expect_match(header$geometry_fields[[1L]]$type, "Point", ignore.case = TRUE)
     expect_match(header$geometry_fields[[1L]]$crs_wkt, "3857")
     exported <- jsonlite::toJSON(header, auto_unbox = TRUE)
