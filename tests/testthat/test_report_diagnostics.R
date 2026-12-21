@@ -1,0 +1,209 @@
+.diagnostic_root <- normalizePath(test_path("..", ".."), winslash = "/")
+.diagnostic_env <- function(base_only = TRUE) {
+    e <- new.env(parent = baseenv())
+    sys.source(file.path(.diagnostic_root, "report/diagnostics.R"), e)
+    if (base_only) e$requireNamespace <- function(package, ...) {
+        if (package == "lgr") FALSE else base::requireNamespace(package, ...)
+    }
+    e$fg_report_runtime <- function() list(r_version = as.character(getRversion()))
+    e
+}
+.diagnostic_log <- function(directory) {
+    file <- utils::tail(list.files(directory, full.names = TRUE, pattern = "[.]log$"), 1L)
+    readLines(file, warn = FALSE)
+}
+.diagnostic_metadata <- function(lines) {
+    start <- utils::tail(grep("BEGIN FG METADATA JSON$", lines), 1L)
+    end <- grep("END FG METADATA JSON$", lines)
+    end <- end[end > start][[1L]]
+    jsonlite::fromJSON(paste(lines[seq.int(start + 1L, end - 1L)], collapse = "\n"), simplifyVector = FALSE)
+}
+
+test_that("success retains durable context, warnings and safe stdout with no state leak", {
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    withr::local_envvar(c(FG_TEST_PAT = "fictional-test-secret"))
+    before <- sink.number()
+    result <- suppressWarnings(suppressMessages(e$fg_report_run(.diagnostic_root,
+        list("Private Reach"), function(run) {
+            run$stage("Render report")
+            run$record("settings", list(path = "C:/Users/Example Person/project/dem.tif", token = "fictional-test-secret"))
+            # A crash before the footer still leaves start/context records.
+            expect_true(any(grepl("BEGIN FG CONTEXT JSON", .diagnostic_log(directory))))
+            cat("1 Private Reach POINT (123 456)\n")
+            cat("Output created: C:/Users/Example Person/project/report.docx\n")
+            message("native information")
+            warning("original warning", call. = FALSE)
+            42L
+        }, directory = directory)))
+    expect_identical(result, 42L)
+    lines <- .diagnostic_log(directory); text <- paste(lines, collapse = "\n")
+    expect_identical(sink.number(), before)
+    expect_false(grepl("Private Reach|Example Person|fictional-test-secret|123 456", text))
+    expect_match(text, "native information")
+    expect_match(text, "Output created:")
+    x <- .diagnostic_metadata(lines)
+    expect_identical(x$outcome, "completed_with_warnings")
+    expect_identical(x$wrapper_returned, TRUE)
+    expect_equal(x$warning_count, 1)
+    expect_gte(x$stdout_lines_omitted, 1)
+})
+
+test_that("nested errors retain original condition identity, causes and stages", {
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    cause <- simpleError("service failed https://services.arcgisonline.com/test?token=fictional")
+    original <- structure(list(message = "render failed", call = NULL, parent = cause),
+                          class = c("report_test_error", "error", "condition"))
+    before <- sink.number()
+    actual <- tryCatch(suppressMessages(e$fg_report_run(.diagnostic_root, list(), function(run) {
+        run$stage("Render report"); stop(original)
+    }, directory = directory)), error = identity)
+    expect_identical(actual, original)
+    expect_identical(sink.number(), before)
+    lines <- .diagnostic_log(directory)
+    expect_match(paste(lines, collapse = "\n"), "Cause: service failed")
+    expect_match(paste(lines, collapse = "\n"), "Call functions:")
+    expect_false(any(grepl("fictional", lines)))
+    x <- .diagnostic_metadata(lines)
+    expect_identical(x$outcome, "failed")
+    expect_identical(x$last_stage, "Render report")
+    expect_identical(x$wrapper_returned, FALSE)
+})
+
+test_that("interrupts are cancelled and sequential runs have independent logs", {
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    interrupt <- structure(list(message = "test interrupt", call = NULL), class = c("interrupt", "condition"))
+    actual <- tryCatch(suppressMessages(e$fg_report_run(.diagnostic_root, list(),
+        function(run) stop(interrupt), directory = directory)), interrupt = identity)
+    expect_identical(actual, interrupt)
+    expect_identical(.diagnostic_metadata(.diagnostic_log(directory))$outcome, "cancelled")
+    suppressMessages(e$fg_report_run(.diagnostic_root, list(), function(run) TRUE, directory = directory))
+    files <- list.files(directory, full.names = TRUE)
+    expect_length(files, 2L)
+    outcomes <- vapply(files, function(p) .diagnostic_metadata(readLines(p))$outcome, character(1))
+    expect_setequal(outcomes, c("cancelled", "completed"))
+})
+
+test_that("unwritable log and missing optional packages preserve the primary error", {
+    e <- .diagnostic_env(); file <- withr::local_tempfile(); writeLines("not a directory", file)
+    expect_warning(expect_error(suppressMessages(e$fg_report_run(.diagnostic_root, list(),
+        function(run) stop("primary failure"), directory = file)), "primary failure"), "Diagnostic log unavailable")
+    directory <- withr::local_tempdir()
+    e$requireNamespace <- function(...) FALSE
+    expect_error(suppressMessages(e$fg_report_run(.diagnostic_root, list(),
+        function(run) stop("missing here original failure"), directory = directory)), "missing here original failure")
+    expect_match(paste(.diagnostic_log(directory), collapse = "\n"), "missing here original failure")
+    expect_match(paste(.diagnostic_log(directory), collapse = "\n"), "schema=fg.report.diagnostics/1")
+})
+
+test_that("privacy filtering covers paths, structured exports, private URLs and native geometry", {
+    inputs <- rep(list(NULL), 30); inputs[[1]] <- "Private Reach"; inputs[[12]] <- "Private Survey"
+    inputs[[30]] <- "Private Reference"
+    redact <- .diagnostic_env()$fg_report_redactor(inputs)
+    text <- redact(c('C:\\Users\\Example Person\\cache\\file.tif', '\\\\private-server\\share\\folder',
+        'https://user:password@services.arcgisonline.com/path?token=example',
+        'https://internal.private/path', 'Authorization: Bearer example',
+        'Private Reach Private Survey Private Reference POINT (123 456)'))
+    expect_false(any(grepl("Example Person|private-server|user:password|example|internal.private|Private Reach|Private Survey|Private Reference|123 456", text)))
+    expect_true(any(grepl("cache", text)))
+    expect_true(any(grepl("services.arcgisonline.com/path", text)))
+})
+
+test_that("loaded and on-disk package identities remain distinct", {
+    e <- .diagnostic_env()
+    e$isNamespaceLoaded <- function(p) p == "fluvgeo"
+    e$find.package <- function(p, ...) if (p == "fluvgeo") "/disk/fluvgeo" else character()
+    e$getNamespaceVersion <- function(...) "0.9"
+    e$getNamespaceInfo <- function(...) "/loaded/fluvgeo"
+    e$asNamespace <- function(...) baseenv()
+    local_mocked_bindings(packageDescription = function(...) list(Version = "1.0", RemoteSha = "disk-sha"), .package = "utils")
+    x <- e$fg_report_packages()$fluvgeo
+    expect_identical(x$disk_version, "1.0")
+    expect_identical(x$loaded_version, "0.9")
+    expect_identical(x$loaded_path, "/loaded/fluvgeo")
+    expect_identical(x$disk_path, "/disk/fluvgeo")
+    expect_match(x$loaded_source_sha, "unknown")
+})
+
+test_that("literal project text and named optional datum inputs remain safe", {
+    e <- .diagnostic_env()
+    inputs <- c(rep(list(NULL), 28L), list(vertical_datum = "Private\\E(reference"))
+    inputs[[1L]] <- "abc"
+    text <- e$fg_report_redactor(inputs)(c("Private\\E(reference", paste(rep("abc0", 16), collapse = "")))
+    expect_identical(text[[1L]], "[project-text]")
+    expect_identical(text[[2L]], paste(rep("abc0", 16), collapse = ""))
+    x <- e$fg_report_inputs(inputs, list(vert_units = "ft", vertical_datum = "Private\\E(reference"))
+    expect_identical(x$parameters[[29L]]$state, "absent/default")
+    expect_identical(x$parameters[[30L]]$value, "[custom reference text omitted]")
+})
+
+test_that("diagnostic collection failure does not change a successful tool result", {
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    value <- suppressMessages(e$fg_report_run(.diagnostic_root, list(), function(run) {
+        run$record("headers", stop("header probe unavailable")); "original result"
+    }, directory = directory))
+    expect_identical(value, "original result")
+    expect_identical(.diagnostic_metadata(.diagnostic_log(directory))$headers$status, "unavailable")
+})
+
+test_that("a mid-run log write failure cannot replace the original report error", {
+    e <- .diagnostic_env(); directory <- withr::local_tempdir()
+    e$fail_write <- FALSE
+    e$writeLines <- function(...) {
+        if (e$fail_write) stop("simulated disk failure")
+        base::writeLines(...)
+    }
+    expect_error(suppressMessages(e$fg_report_run(.diagnostic_root, list(), function(run) {
+        e$fail_write <- TRUE
+        message("after disk failure")
+        stop("original report error")
+    }, directory = directory)), "original report error")
+})
+
+test_that("lgr appender writes a parseable log and restores previous configuration", {
+    expect_true(requireNamespace("lgr", quietly = TRUE), info = "Install lgr with pak for the optional-adapter development tests")
+    e <- .diagnostic_env(FALSE); directory <- withr::local_tempdir()
+    logger <- lgr::get_logger("FluvialGeomorph/Reports/pilot")
+    before <- list(appenders = logger$appenders, propagate = logger$propagate, threshold = logger$threshold)
+    suppressMessages(e$fg_report_run(.diagnostic_root, list(), function(run) {
+        run$stage("literal 50% stage"); TRUE
+    }, directory = directory))
+    x <- .diagnostic_metadata(.diagnostic_log(directory))
+    expect_match(.diagnostic_log(directory)[[1L]], "START.*LevelOneReportb")
+    expect_identical(x$logger, "lgr")
+    expect_identical(x$outcome, "completed")
+    expect_identical(logger$appenders, before$appenders)
+    expect_identical(logger$propagate, before$propagate)
+    expect_identical(logger$threshold, before$threshold)
+    expect_error(suppressMessages(e$fg_report_run(.diagnostic_root, list(),
+        function(run) stop("lgr primary failure"), directory = directory)), "lgr primary failure")
+    expect_identical(logger$appenders, before$appenders)
+    expect_identical(logger$propagate, before$propagate)
+    expect_identical(logger$threshold, before$threshold)
+})
+
+test_that("the support form preserves reporting without a log and requests no duplicate versions", {
+    form <- yaml::read_yaml(file.path(.diagnostic_root, ".github/ISSUE_TEMPLATE/report-problem.yml"))
+    ids <- vapply(Filter(function(x) !is.null(x$id), form$body), `[[`, character(1), "id")
+    expect_false(anyDuplicated(ids) > 0L)
+    expect_false(any(c("r_version", "pro_version", "package_versions") %in% ids))
+    log <- Filter(function(x) identical(x$id, "logs"), form$body)[[1L]]
+    expect_false(log$validations$required)
+    expect_null(log$attributes$render) # Rendered code blocks disable attachments.
+    evidence <- Filter(function(x) identical(x$id, "evidence"), form$body)[[1L]]
+    expect_true("No diagnostic log was created" %in% evidence$attributes$options)
+    expect_true(yaml::read_yaml(file.path(.diagnostic_root, ".github/ISSUE_TEMPLATE/config.yml"))$blank_issues_enabled)
+})
+
+test_that("runtime fingerprints match the shipped manifest and detect modified scripts", {
+    e <- .diagnostic_env()
+    actual <- e$fg_report_identity(.diagnostic_root)
+    expect_true(all(vapply(actual$actual, `[[`, logical(1), "matches_manifest")))
+    root <- withr::local_tempdir(); dir.create(file.path(root, "report"))
+    script <- file.path(root, "sample.R"); writeBin(charToRaw("code\r\n"), script)
+    expected <- digest::digest(charToRaw("code\n"), algo = "sha256", serialize = FALSE)
+    jsonlite::write_json(list(files = list(sample.R = expected)),
+                         file.path(root, "report/diagnostics-manifest.json"), auto_unbox = TRUE)
+    expect_true(e$fg_report_identity(root)$actual[[1L]]$matches_manifest)
+    writeLines("changed code", script)
+    expect_false(e$fg_report_identity(root)$actual[[1L]]$matches_manifest)
+})

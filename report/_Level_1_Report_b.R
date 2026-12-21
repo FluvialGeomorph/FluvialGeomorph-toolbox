@@ -61,7 +61,26 @@
 #' @return Produces a FluvialGeomorph Level 1 Report in the `output_dir` in the
 #' requested file format.
 #'
+# Capture a source location without here or other optional packages. Bridge
+# hosts that do not retain source references can use the existing toolbox cwd.
+.fg_l1_source <- local({
+    files <- unlist(lapply(sys.frames(), function(x) x$ofile), use.names = FALSE)
+    files <- files[grepl("_Level_1_Report_b[.]R$", files)]
+    if (length(files)) normalizePath(tail(files, 1L), winslash = "/", mustWork = FALSE) else ""
+})
+
 tool_exec <- function(in_params, out_params) {
+    candidate <- if (exists(".fg_l1_source") && nzchar(.fg_l1_source)) dirname(dirname(.fg_l1_source)) else getwd()
+    while (!file.exists(file.path(candidate, "report", "diagnostics.R"))) {
+        parent <- dirname(candidate)
+        if (identical(parent, candidate))
+            stop("Cannot locate report/diagnostics.R. Keep the toolbox and report directory together. See https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/blob/main/.github/SUPPORT.md", call. = FALSE)
+        candidate <- parent
+    }
+    diagnostics <- new.env(parent = baseenv())
+    sys.source(file.path(candidate, "report", "diagnostics.R"), diagnostics)
+    diagnostics$fg_report_run(candidate, in_params, function(run) {
+    run$stage("Load toolbox utilities")
     # Declare location of script within the toolbox
     here::i_am("report/_Level_1_Report_b.R")
     # Load utility R functions
@@ -69,12 +88,17 @@ tool_exec <- function(in_params, out_params) {
     source(fg_utils)
     message("Sourced utility functions: ", fg_utils)
     # Load required libraries
+    run$stage("Load report packages")
     load_packages(c("purrr", "sf", "raster", "tmap", 
                     "ggplot2", "tibble", "terrainr", "terra", "maptiles", 
                     "fluvgeo"))
+    run$record("runtime_loaded", diagnostics$fg_report_runtime())
+    message("Loaded fluvgeo: ", getNamespaceVersion("fluvgeo"),
+            "; installed: ", utils::packageVersion("fluvgeo"))
     
     # Ensure pandoc can be found
     message("Setting pandoc directory...")
+    run$stage("Find Pandoc")
     set_pandoc()
 
     # gp tool parameters
@@ -107,6 +131,9 @@ tool_exec <- function(in_params, out_params) {
     output_dir         <- in_params[[27]]
     output_format      <- in_params[[28]]
     elevation_settings <- level_1_elevation_settings(in_params, 28L)
+    run$stage("Record effective inputs and dataset headers")
+    run$record("inputs", diagnostics$fg_report_inputs(in_params, elevation_settings))
+    run$record("data_context", diagnostics$fg_report_data_context(in_params))
     
     # Verify parameters
     ## Create list of parameters (named using the parameter names)
@@ -130,6 +157,7 @@ tool_exec <- function(in_params, out_params) {
     print(tibble::as_tibble(param_table), n = 24)
     
     # Render the report
+    run$stage("Render Level 1 Report (fluvgeo)")
     fluvgeo::level_1_report_b(stream, flowline_fc, xs_dimensions_fc,
                              flowline_points_1, flowline_points_2,
                              flowline_points_3, flowline_points_4,
@@ -145,6 +173,16 @@ tool_exec <- function(in_params, out_params) {
                              vert_units = elevation_settings$vert_units,
                              vertical_datum = elevation_settings$vertical_datum)
     
+    run$stage("Check report output")
+    # Do not claim an old file was produced by this invocation. The backend's
+    # returned value/API is unchanged; inspect the requested output directory.
+    stem <- paste0(gsub(" ", "_", stream, fixed = TRUE), "_level_1_report_b")
+    extension <- switch(output_format, word_document = ".docx", html_document = ".html", pdf_document = ".pdf", "")
+    file <- file.path(output_dir, paste0(stem, extension))
+    run$record("output", list(path = file, exists = file.exists(file),
+        bytes = if (file.exists(file)) unname(file.info(file)$size) else NULL,
+        note = "Existence is not proof of fresh output or scientific correctness"))
     record_test_runtime()
     return(out_params)
+    })
 }

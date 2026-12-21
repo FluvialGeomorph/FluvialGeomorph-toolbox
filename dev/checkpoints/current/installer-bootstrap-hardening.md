@@ -161,9 +161,9 @@ FG install; pander and original report dependencies/templates remain in place.
   disposable external test-dependency directory. Do not assume OSGeo4W is present.
 - The installer/test repair increment is complete for the owner's existing
   licensed workstation; do not repeat that troubleshooting or mark the separate
-  release-qualification gaps as passed. Next priority is implementation of the
+  release-qualification gaps as passed. Next priority is licensed testing of the
   accepted [Reports diagnostics contract](../../features/tool-diagnostics-and-issue-support.md),
-  beginning with Level 1 Report. Its resume section owns the next task.
+  implemented Level 1 Report pilot. Its verification section owns the next task.
 - On a vanilla approved R/Bridge installation, use the optional maintainer
   `tests/check-installer-live.R install` runner (developer fixtures off). Its
   ambient-package check must not be bypassed to claim a clean pass.

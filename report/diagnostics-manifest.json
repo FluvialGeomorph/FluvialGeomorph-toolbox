@@ -1,0 +1,15 @@
+{
+  "schema": "fg.report.source/1",
+  "source_id": "22c124c8defd7ca5be0fb9e6573a8fff6203778b1fcbaeeaecfef5b1109330fa",
+  "git_base_commit": "02574d4a34710189d2935581f220c666820df439",
+  "release": "unreleased pilot",
+  "hash_scope": "SHA256; text CRLF normalized to LF",
+  "files": {
+    "FluvialGeomorph.atbx": "ee57cdd8a4c2962dad0e42ebf02ac24df39cd8082c09fc7be1c543a581b75381",
+    "report/_Level_1_Report_b.R": "bb1472d748c155946a19d59393ef8ef1a08b5403b18d3c1d5d313ed44d2706a5",
+    "report/diagnostics.R": "0fa89857a07ec240d6e7b42fcaeaf6566ce541122b1c1253f2b11f67359b9693",
+    "install/FG_utils.R": "3e78937777e5cdedab28d2546bb8afd94ed6093573f8f6406ac122371f6d0f2b",
+    "install/runtime-info.R": "73952da9c4f749adc97fe104c2ee5985e32829383423d30f93efa89a4a3f1a1d",
+    "install/package-refs.R": "5891a1ec81351b316e0db51ce8f2d0837c1c68e8d3397b0035ba241acc10000d"
+  }
+}

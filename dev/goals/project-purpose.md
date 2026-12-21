@@ -89,8 +89,8 @@ the two-computer issue/log/retest workflow at session close and wants it reused.
 The earlier 71-tool audit is
 background, not authorization for an all-tool rollout. This does not resume
 held backend fixes, authorize automated issue posting or change scientific/data
-contracts. Acceptance is recorded; Reports instrumentation remains to be built
-and verified under the accepted contract.
+contracts. The Level 1 Report diagnostics pilot is implemented for licensed
+testing; verify it before extending instrumentation to other Reports entries.
 
 ### Existing elevation-rollout deliverables
 

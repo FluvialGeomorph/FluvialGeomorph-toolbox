@@ -1,5 +1,45 @@
 # Optional developer deployment tests in ArcGIS Pro
 
+## Level 1 Report diagnostics pilot
+
+Pull the current toolbox and refresh its catalog connection. No new packages or
+package reinstall are required for this pilot. Run **Reports > Report - L1**
+normally and find **Diagnostic log:** in Messages. Both successful and failed
+runs get one `.log` file in R's per-user cache. Review it before sharing; follow
+[Getting help](../.github/SUPPORT.md). Other Reports tools are not instrumented yet.
+
+For the licensed pilot test:
+
+1. Run a representative feet/default report and a meters/`NONE` report. Review
+   the DOCX/figures and confirm inputs/output paths remain compatible. Messages
+   should identify the run, loaded fluvgeo version, stages and log path.
+2. Open each log. Look for the source manifest and current-file matches, start/
+   loaded/final package identities, safe settings, header metadata and the END
+   record. Check useful paths remain while accounts, servers and project/survey
+   text are masked. The final JSON block is the final runtime/outcome snapshot;
+   earlier snapshots deliberately say incomplete while the run was active.
+3. Induce a safe, disposable rendering failure, for example a temporary test
+   output directory without write access. Preserve the original error, Pro's
+   failed result, last stage and log. Do not modify real project data. Pro may
+   reject an invalid input before calling R; use exported Pro Messages if no log
+   can be created. Separately cancel a disposable run to check the log is
+   cancelled or visibly incomplete, never completed.
+4. Run again in the same Pro session. Check messages are not duplicated, report
+   outputs are still correct and the previous log remains available. If C-stack
+   messages recur, keep **both** the reviewed log and Pro Messages: native
+   messages outside R conditions may not reach the custom log.
+5. Open [Report a tool problem](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/issues/new?template=report-problem.yml)
+   and check the form/attachment guidance. For an existing issue, attach the new
+   reviewed log in a comment instead. No new issue is required for a clean test;
+   report the run ID, result and visual review in the existing discussion.
+
+`completed` means the R wrapper returned, not scientific certification or proof
+that an existing output file is fresh. Abrupt termination may leave no footer.
+This workstation cannot qualify Bridge severity routing, cancellation or the
+licensed report output; those checks belong on the licensed Pro computer.
+
+## Existing elevation acceptance suite
+
 Regular users do not need this suite or the heavy fluvgeodata fixtures. Follow
 the [normal upgrade steps](../install/README.md) and run a report from your own
 project. This checklist is for maintainers validating a deployment.
@@ -67,7 +107,8 @@ Run from the repository root with the intended installed backend:
 ```
 
 The explicit R runner requires testthat, here, tibble, dplyr, purrr, pak, pkgbuild,
-callr, jsonlite, digest and withr. Use standard R package installation for these
+callr, jsonlite, digest, withr, yaml and lgr. lgr is needed for development tests
+of the optional adapter; it is not required by the report at runtime. Use standard R package installation for these
 development dependencies. It runs the five-wrapper default/custom/blank/invalid
 checks, installer/core tests and read-only archive checks. Do not run unrestricted
 testthat discovery: the retained gradient script has hard-coded external inputs

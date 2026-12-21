@@ -97,6 +97,32 @@ execute Pro. Known broader backend failures remain on hold and prevent claiming
 that a production release is ready; they do not prevent testing this elevation
 patch on a licensed development workstation.
 
+Level 1 Report diagnostics pilot, 2026-12-21: the existing registered wrapper
+now writes a per-run support log and live stages without changing its parameters,
+backend argument forwarding or outputs. The companion helper, source manifest,
+support guide, issue form and triage procedure are ready for owner testing.
+Other Reports entries, Levels and Graphs were not instrumented. Only the pilot's
+two help/resource archive entries changed; other archive payloads are preserved.
+
+Offline checks passed on R 4.6.0: 288 focused assertions (including real lgr 0.5.2
+and base-fallback logging), plus 264 wrapper assertions using the five immutable
+committed fluvgeo definitions from `660b30b` as documented above. Python suite:
+35 passed. Source-manifest checks and read-only archive checks pass. A real
+local metadata-only example produced a 29,645-byte log; this is not a licensed
+report-size or retention baseline. sessioninfo 1.2.4 was evaluated; filtered
+base-R namespace/disk fields meet this pilot's provenance needs without making
+it a mandatory runtime dependency. No installer/package-reference change or
+backend working-tree code was needed.
+
+Licensed qualification remains pending: normal feet/meters/blank reports and
+visual review, native severity/error routing, disposable rendering failure,
+cancellation, repeated execution in one Pro session, privacy review and the
+GitHub form/attachment UI. Follow the
+[pilot checklist](../../tests/README.md#level-1-report-diagnostics-pilot).
+The pilot preserves the unresolved C-stack evidence and does not claim a fix
+for those messages. No clean-install, recovery or production-release claim is
+added by these offline diagnostics checks.
+
 Keep concise test results, actual versions and report review with the release
 work. A pass is evidence for the tested scope/environment, not a guarantee across
 all R versions or all historical tools. Failed prerequisites or unavailable

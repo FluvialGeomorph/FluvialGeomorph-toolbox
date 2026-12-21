@@ -1,0 +1,48 @@
+name: Report a tool problem
+description: Report a failure or unexpected output; attach a reviewed diagnostic log when available.
+title: "[Tool problem] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See [Getting help](https://github.com/FluvialGeomorph/FluvialGeomorph-toolbox/blob/main/.github/SUPPORT.md).
+        For a retest of an existing problem, add a comment and new log to that issue instead.
+        Please review attachments for restricted project information. Do not upload project datasets or full reports by default.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name or copyable run summary
+      placeholder: Report - L1
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What did you expect, and what happened?
+      description: Include whether work is blocked or output looks incorrect.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A short sequence is enough; omit restricted project details.
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Available diagnostic evidence
+      options:
+        - Diagnostic log available
+        - No diagnostic log was created
+        - Older or other tool without pilot logging
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Attach the reviewed log or Pro Messages
+      description: Drag the .log file here. If none exists, paste or attach available Pro Messages. Versions already in the log need not be repeated. A reviewed screenshot is optional.
+    validations:
+      required: false

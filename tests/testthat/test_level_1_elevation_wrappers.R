@@ -50,6 +50,7 @@ test_that("optional trailing inputs distinguish old defaults from omitted datum"
 }
 
 test_that("all five R wrappers preserve old inputs and forward elevation settings", {
+    withr::local_envvar(c(R_USER_CACHE_DIR = withr::local_tempdir()))
     local_mocked_bindings(i_am = function(...) NULL,
         here = function(...) file.path(.level1_toolbox_root, ...), .package = "here")
     for (file in names(.level1_wrappers)) {

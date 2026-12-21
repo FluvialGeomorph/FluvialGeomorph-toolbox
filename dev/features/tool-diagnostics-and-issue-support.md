@@ -27,8 +27,9 @@ working references, rather than additional production instrumentation pilots.
 The owner reaffirmed acceptance of this updated plan and the user guidance at
 the session close. The long-term goal is the same support capability across all
 tools; the immediate implementation scope remains Reports first.
-Other fluvgeo fixes remain held. This update records the accepted specification;
-it does not itself change production code, tool definitions or GitHub settings.
+Other fluvgeo fixes remain held. As of 2026-12-21, the Level 1 Report pilot and
+support-entry files are implemented for licensed testing. Other Reports tools
+remain uninstrumented; the pilot has not yet been qualified in Pro.
 Governed by [project purpose](../goals/project-purpose.md),
 [FG ownership](../architecture/fg-project-role.md) and the
 [requirements workflow](../workflows/conversational-onboarding.md).
@@ -66,7 +67,7 @@ severity/outcome discrepancy is a concrete acceptance case for the report pilot;
 do not silently suppress the messages or claim its cause is known.
 
 This validates the live-progress approach and the bounded test repair, rather
-than the yet-unimplemented Reports diagnostics contract. Full qualification
+than the new Reports diagnostics pilot. Full qualification
 details and remaining release checks belong to the
 [release matrix](../workflows/rollout-release-acceptance.md).
 
@@ -104,7 +105,7 @@ and release-integrity gaps, not authorization to alter/delete tool definitions.
 
 | Registered Reports entry | Linked source | This phase |
 | --- | --- | --- |
-| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | First implementation and licensed success/failure pilot. |
+| `LevelOneReportb` (`Report - L1`) | `report/_Level_1_Report_b.R` | Pilot implemented; offline checks pass, licensed success/failure verification pending. |
 | `Level2Reportb` | `report/_Level_2_Report_b.R` | Apply the proven pattern after pilot acceptance; verify which execution copy Pro actually uses before instrumenting it. |
 | `Level3Report` | `report/_Level_3_Report.R` | Apply the proven pattern after pilot acceptance. |
 | `EstimateBankfull` | `report/_Estimate_Bankfull.R` | Included by its actual membership in Reports; add relevant inputs/stages without changing estimation methods. |
@@ -204,16 +205,16 @@ Use established facilities and a small shared FG context/privacy adapter:
   from important successful operations before subsequent calls replace the
   native message context. Do not globally monkey-patch ArcPy.
 - **R:** native conditions/`withCallingHandlers` for original messages/warnings/
-  errors and their causes. Evaluate **lgr** as the preferred structured logging
-  candidate in the pilot; its standard appenders/layouts handle routing and
-  retention. Verify R-condition/Bridge severity behavior in licensed Pro before
-  selecting the final adapter. Do not invent a general-purpose logging framework.
+  errors and their causes. The pilot selects optional **lgr** file appenders/
+  layouts, with a minimal base-R boundary when it is absent. Verify native
+  condition/Bridge severity behavior in licensed Pro before extending this
+  adapter to other Reports tools. Do not invent a general-purpose logging framework.
 - **R runtime metadata:** use base `utils::sessionInfo`, `packageVersion` and
-  `getNamespaceVersion` where sufficient; evaluate **sessioninfo** for tested
-  loaded/on-disk provenance and library differences. Its loaded-package query
-  and explicitly named-package query have different semantics; filter a loaded
-  query for actual loaded context and collect missing/unloaded packages
-  separately. Select and filter fields before public export.
+  `getNamespaceVersion` and namespace paths for the pilot's filtered loaded/
+  on-disk provenance. sessioninfo was evaluated; no mandatory runtime dependency
+  is needed for these fields. Any later use must distinguish its loaded-package
+  query from explicitly named-package queries. Select and filter fields before
+  public export.
 - **Bootstrap:** the installer and missing-package diagnostics must still start
   with base R. Ordinary analysis tools never install diagnostic dependencies
   automatically. A missing optional logger must not replace the original error
@@ -354,15 +355,13 @@ retest. The owner/user submits issues manually; runtime tools never post them.
 
 ## Accepted Reports rollout and deliverables
 
-1. **Establish the Reports foundation.** Run a small R/Bridge compatibility
-   spike using lgr/sessioninfo and native condition handling. Define the
-   versioned support-record schema and Reports metadata allowlist, including
-   early startup failures and loaded/on-disk provenance. Establish source
-   identity in the existing packaging workflow. Use standard logger facilities;
-   package installation remains native R/pak. Set retention/size settings from
-   measured pilot logs, keeping at least the current run available to attach.
-2. **Prove Level 1 Report.** Instrument `LevelOneReportb` with one durable
-   support log, live named stages, truthful outcomes and a copyable handoff.
+1. **Reports foundation implemented.** The R compatibility spike, support schema,
+   metadata allowlist and source manifest are in place. Native Bridge behavior
+   still requires licensed qualification. Use standard logger facilities;
+   package installation remains native R/pak. Review retention/size settings
+   after measuring licensed pilot logs, preserving the current attachment.
+2. **Qualify Level 1 Report.** `LevelOneReportb` now has one durable support
+   log, live named stages, truthful wrapper outcomes and a copyable handoff.
    Verify success, missing dependencies/data, rendering/service failure,
    logging failure and interruption in offline tests and licensed Pro. Retain
    original causes, including the currently observed C-stack messages. If
@@ -370,8 +369,8 @@ retest. The owner/user submits issues manually; runtime tools never post them.
    change separately; do not resume held backend work or promise unavailable
    internal stages. The owner performs the Pro retest and visual report review,
    following the existing issue/log workflow.
-3. **Prove issue submission with the pilot.** Add the support guide, issue form
-   and maintainer/agent triage procedure alongside the pilot. Verify that an
+3. **Qualify issue submission with the pilot.** The support guide, issue form
+   and maintainer/agent triage procedure are shipped. Verify in GitHub that an
    issue attachment identifies the actual code/runtime, effective settings,
    last stage and next bounded investigation step without the original chat.
 4. **Extend within Reports.** After pilot verification, apply the same procedure
@@ -421,24 +420,68 @@ The installer improvements and existing harness reduce setup work substantially.
   the unavailable fact, without needing the original chat.
 
 The owner has accepted the contract, Level 1 Report pilot and Reports-only
-scope; do not ask those questions again. Engineering choices remain to be
-resolved through the pilot: the exact Reports field allowlist, final R logger
-compatibility/fallback and retention settings. Record those choices and measured
-evidence here as implementation proceeds. The support-entry design above is
-accepted; actual GitHub labels/forms/settings are not changed by
-this specification update. No timing/response SLA or numeric adoption target
+scope; do not ask those questions again. The pilot's field allowlist, optional
+R logger/fallback and initial retention choices are recorded below. Licensed
+compatibility and observed log sizes remain to be qualified. The support-entry
+design is implemented in repository files; no issues, comments or GitHub labels
+are created automatically. No timing/response SLA or numeric adoption target
 is asserted. A new material privacy/scientific requirement or separately scoped
 backend change needs its own review; routine implementation choices do not
 reopen the accepted proposal.
 
-## Resume with the Level 1 Report pilot
+## Implemented pilot and remaining licensed verification
 
-The requirements/issue-guidance review is complete. Next work is implementation
-under this contract, beginning with the R/Bridge logging compatibility spike
-and `LevelOneReportb`, followed by licensed success/failure and issue-attachment
-verification. Use the accepted rollout above; do not repeat broad requirements
-elicitation or expand into Levels. The current remaining engineering choices
-are implementation work, not a request for another general plan approval.
+The requirements/issue-guidance review is complete and the bounded pilot is
+implemented. Its [support-record schema](../schemas/report-diagnostics.md),
+[licensed test checklist](../../tests/README.md#level-1-report-diagnostics-pilot),
+[user support guide](../../.github/SUPPORT.md) and
+[triage procedure](../workflows/report-issue-triage.md) govern the next retest.
+Do not repeat broad elicitation or expand into Levels or the remaining Reports
+tools before qualifying the pilot.
+
+Implementation choices resolved on 2026-12-21:
+
+- `report/diagnostics.R` is a Reports-only context/privacy adapter using native
+  R conditions and optional lgr file output. A real lgr 0.5.2 spike passed file
+  events and configuration restoration. A minimal base-R file boundary starts
+  before here/report packages, including when lgr or jsonlite is absent; missing
+  jsonlite is explicitly reported as unavailable structured metadata. No report
+  invocation installs packages, and the installer is unchanged.
+- sessioninfo 1.2.4's loaded/on-disk fields were evaluated. Base R's explicit
+  library lookup, packageDescription, getNamespaceVersion and namespace path
+  provide the required filtered provenance without adding a mandatory runtime
+  dependency. Disk source SHA is labelled disk evidence; loaded source SHA is
+  unknown when not recoverable. Relevant packages are allowlisted.
+- Effective stream/survey text and custom datum text are omitted; native units,
+  NAVD88/blank distinction, options and useful dataset/output paths are retained.
+  All public text/JSON snapshots share one redactor. Bridge/Terra header-only
+  metadata replaces full data inspection. Rendering-progress/error stdout is
+  filtered; arbitrary printed rows, geometries and full commands are omitted.
+- One log per run, with durable start/context/final JSON snapshots. No automatic
+  rotation/deletion during the pilot: measure licensed log sizes before setting
+  retention limits. Stdout stays in memory until a condition/stage/finalization
+  flush; native messages still display in Pro. Original R conditions retain
+  severity and are rethrown unchanged. Hard termination can leave no footer.
+- The packaging helper updates only two Level 1 Report help entries and writes
+  a source manifest. Hashes normalize CRLF for text so Windows checkouts remain
+  comparable. The manifest's Git base is not mislabelled as its containing
+  commit; actual runtime files are compared with the expected fingerprints.
+- `.github/SUPPORT.md`, one issue form and a chooser preserving general issues
+  are shipped with the pilot. Neither issues nor comments are posted by tools.
+
+Offline verification covers privacy, early/missing-package evidence, nested
+errors, log creation/write failures, interrupts, repeated runs, lgr restoration,
+source drift/line endings and issue-form structure. Existing wrapper argument/
+output regressions and read-only archive checks remain separate from scientific
+qualification. The source-pair limitation of the old locally installed backend
+is recorded in the release matrix; held working-tree source is not used.
+
+Next step: owner tests the normal Report - L1 workflow, a disposable failure and
+interruption, then a repeated run in the same licensed Pro session. Review log
+privacy and output correctness; confirm Bridge severity/progress behavior and
+the issue-form/attachment UI. Native C-stack messages outside R condition
+handling may require exported Pro Messages in addition to the log; this pilot
+does not claim to diagnose or repair their underlying cause.
 
 The owner confirmed that the two-computer workflow for issues #51/#52 was smooth
 and should be reused: the maintainer investigates and publishes an identifiable
