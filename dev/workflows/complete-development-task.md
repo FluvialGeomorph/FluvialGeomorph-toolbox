@@ -48,3 +48,9 @@ mismatch explicit in the owning feature or a useful checkpoint; do not declare
 the affected implementation complete or compliant until it catches up.
 
 Report changed behavior, verification performed, remaining risks, and any durable artifacts updated.
+
+## Cross-repository completion and human review
+
+Use the [local project role](../architecture/fg-project-role.md) before shared-boundary work. Select standard R/ecosystem facilities first and justify any custom layer against a demonstrated required gap. Follow [specification consistency](maintain-specification-consistency.md) during the loop: reconcile owners, affected consumers and remaining implementation/evidence gaps. Keep historical approval separate from current verification.
+
+Refresh affected specification-book output with the native build/check commands in `spec-book/README.md`, using the local package-site/developer-only policy. Retain existing package, licensed GIS, manual and deployment verification gates; a scaffold or book check does not replace them. Preserve unrelated edits. No commit, push or publication is implied.

@@ -49,3 +49,18 @@ Any later ArcPy cutover needs the contract tests, representative data, client
 integration, documentation, scientific review where needed and recovery path
 required by ADR-0009. Installing a scaffold, removing old tests or obtaining a
 green offline check does not meet that cutover condition.
+
+## Project-wide context and reading policy
+
+The [participation agreement](../../../FG-architecture/dev/features/project-context-participation.md)
+owns the common scaffold/routing and book-placement requirements. This toolbox's
+native spec-book is developer-only ignored `dev-spec/` output, separate from
+analyst execution and delivery. Its build procedure is in `spec-book/README.md`.
+The [package distribution agreement](../../../FG-architecture/dev/features/r-package-distribution.md)
+also applies, with local implementation/qualification gaps retained in the
+existing Windows binary requirements. Neither book adoption nor this route
+changes those user-owned rollout documents or installs packages for an analyst.
+
+## Supported software and security maintenance
+
+Follow [community-supported R series, verification and hardening evaluation](../../../FG-architecture/dev/features/supported-r-and-security-maintenance.md). Follow published R-community security support information at series level and account for rollout lag; the latest patch is not an automatic prerequisite. Record exact patches in ordinary test evidence and let R manage package constraints/dependencies. Framework/book checks alone do not qualify an application runtime. Reuse existing normal workflows; no new custom test runner, CI service or automatic production update is implied.

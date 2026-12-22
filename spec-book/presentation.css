@@ -1,0 +1,41 @@
+.spec-source-label {
+  color: #495057;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 0 0 0.65rem;
+}
+.spec-source-region, .spec-source-unclassified {
+  border-left: 2px solid #adb5bd;
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+}
+.spec-book-guidance { margin-bottom: 1.75rem; }
+.spec-book-details { margin-top: 0.8rem; overflow-wrap: anywhere; }
+.spec-book-details summary { cursor: pointer; font-weight: 600; }
+.spec-source-unclassified, .spec-source-region[data-source-kind="project"] {
+  border: 0;
+  padding: 0;
+}
+.spec-framework-document, .spec-source-region[data-source-kind="framework"] {
+  border: 1px solid #9aafbf;
+  border-left: 4px solid #6b879c;
+  border-radius: 0.2rem;
+  background: #f3f6f8;
+  padding: 1rem 1.2rem;
+  margin: 1.5rem 0;
+}
+.spec-framework-document[data-framework-framing="local_changes"],
+.spec-source-region[data-source-kind="framework"][data-current-comparison="differs"] {
+  border-style: dashed;
+  border-left-style: solid;
+}
+.spec-framework-document > .spec-source-label,
+.spec-source-region[data-source-kind="framework"] > .spec-source-label {
+  border-bottom: 1px solid #c3ced6;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1rem;
+}
+@media print {
+  details.spec-book-details > * { display: block !important; }
+  .spec-source-region, .spec-source-unclassified { break-inside: auto; }
+}

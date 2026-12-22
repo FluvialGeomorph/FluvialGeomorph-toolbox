@@ -1,0 +1,18 @@
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('artifact-filter');
+  const count = document.getElementById('artifact-count');
+  const rows = [...document.querySelectorAll('#artifact-catalogue tbody tr')];
+  if (!input || !count) return;
+  input.addEventListener('input', () => {
+    const terms = input.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const row of rows) {
+      const match = terms.every(term => row.dataset.search.includes(term));
+      row.hidden = !match;
+      if (match) visible++;
+    }
+    count.textContent = `${visible} of ${rows.length} artifacts shown`;
+  });
+});
+</script>

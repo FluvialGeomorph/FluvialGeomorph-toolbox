@@ -1,0 +1,39 @@
+---
+title: "Reviewing intent, contracts, and evidence"
+---
+
+## Review early, then review the change that matters
+
+A useful first review can focus on purpose, intended users, scientific meanings,
+constraints, and acceptance examples. The specification need not look finished
+before a colleague can challenge it. Later reviews can follow one bounded change
+through its requirements, design, decisions, implementation references, and evidence.
+
+| Concern | Read together | Questions for the SME or technical reviewer |
+| --- | --- | --- |
+| Intent | Goals, scope, feature requirements | Is this the right problem? Are users, outcomes, and boundaries faithful to intent? |
+| Meaning | Requirements, schemas, units, authorities | Which assumptions or terms are ambiguous? Which claims need source support? |
+| Design | Architecture, contracts, ADRs | Are responsibilities and dependencies justified? What alternatives and consequences are missing? |
+| Authority | Governance, accepted decisions, workflows | What may proceed, and which choices still need expert review? |
+| Verification | Requirement, code/test references, sources | What does the evidence actually establish? What remains disputed or unassessed? |
+| Evolution | Current owners, decisions, remaining work | Did a change propagate, and is implementation drift still explicit? |
+
+## Preserve the distinctions
+
+A precise schema can still have unsuitable scientific meanings. An accepted
+decision can describe unimplemented design. A green test can preserve legacy
+behavior that conflicts with the accepted contract. A checkpoint does not
+reactivate paused work. Consult the original status and the
+[standing instructions](AGENTS.md) before treating a record as authority.
+
+## Give feedback where it can govern work
+
+Point to the source chapter and heading. Explain the missing distinction,
+counterexample, authority, or proposed acceptance scenario and why it matters.
+Scientific corrections belong in the owning requirement or contract; reading
+order and explanatory bridges belong in the presentation configuration.
+
+This is a way to inspect the detail, not a mandatory checklist or a demand to
+finish every future requirement. Review what matters now and retain unresolved
+choices explicitly. Condensation and deduplication of the underlying record are
+separate maintenance work; rendering does not silently rewrite it.

@@ -39,8 +39,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "f55dc389becc33989e91b6044b9ab2aee8875d548e8ac224553a1db67938f2b3",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Owner-authorized eleven-repository adoption: retain all local rules and reconcile explicit organization routing, standard-tool preference, native consistency and book policy.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/architecture/README.md": {
@@ -48,8 +48,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "6f1faf8cd7097ad90d27c571b7e6595e35e495928d921671719e35ec4ae36d48",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/checkpoints/archive/README.md": {
@@ -66,8 +66,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "634933d09af77df68fe09a07bb40dec1c4e8b2e7478da67c79edeb2185ab53c2",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/checkpoints/README.md": {
@@ -111,8 +111,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "8c7923392c5e0d9476013fb18325bf8829b52b011bf4207c3051f0dddbacf056",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/goals/README.md": {
@@ -120,8 +120,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "4a09797bdbc14cd5153ae5a9c244e783df47103a31b46bf30413347bea5c8a57",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/governance/artifact-lifecycle.md": {
@@ -138,8 +138,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "a46deb0e83642563576de53b90b170d7f0ab26db7014d4d28b23a45706bef564",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/README.md": {
@@ -174,8 +174,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "29f7a7c304bf6373abdbadca1cc2994ce99d9a0236b4d565158504bd08db3799",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/workflows/complete-development-task.md": {
@@ -183,8 +183,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "e38e9b4153786881c3302590637731b89db58ebe40024fe60d76c7403cceab27",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Owner-authorized eleven-repository adoption: retain all local rules and reconcile explicit organization routing, standard-tool preference, native consistency and book policy.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/workflows/conversational-onboarding.md": {
@@ -210,8 +210,8 @@
       "baseline_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de",
       "baseline_repository": "FluvialGeomorph-toolbox",
       "baseline_text_sha256": "3c0a1dcf3276d985a034511f35f3c1121c3aa762fbe0d5623838deed5f8c6ea8",
-      "disposition": "adopted",
-      "reason": "",
+      "disposition": "local_variation",
+      "reason": "Reviewed existing project guidance: preserve local scientific, production, schema, test and release requirements; reconcile common requirements through the root/completion/role routes without inventing historical seeds.",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     },
     "dev/workflows/update-agentic-context.md": {
@@ -223,5 +223,9 @@
       "reason": "",
       "considered_generation": "sha256-7f228813351a1714df1e8f6847f2ae5381bfc1dc72f0d7b1d66eafdff8a065de"
     }
+  },
+  "last_updated_by": {
+    "package": "reproducibleai",
+    "package_version": "2026.12.11.9000"
   }
 }

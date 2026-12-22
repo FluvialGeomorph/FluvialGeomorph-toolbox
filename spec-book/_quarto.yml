@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - sources/**
+    - preview-inputs.json
+
+website:
+  title: "{{PROJECT}} specification"
+  description: "Intent, requirements, design, decisions, and evidence"
+  search: false
+  sidebar:
+    collapse-level: 1
+  page-navigation: true
+  page-footer: "Working specification; source documents govern; consult each artifact status"
+
+format:
+  html:
+    theme: cosmo
+    css: presentation.css
+    toc: true
+    number-sections: false
+    code-copy: true
+    code-overflow: wrap
+    link-external-newwindow: true
+
+execute:
+  eval: false
+
+filters:
+  - source-links.lua

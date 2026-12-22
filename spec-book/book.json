@@ -1,0 +1,129 @@
+{
+  "schema_version": 3,
+  "parts": {
+    "intent": {
+      "title": "Purpose & requirements",
+      "why": [
+        "Requirements engineering starts with purpose, stakeholders, intended outcomes, and constraints. A feature specification develops that intent into obligations, domain meanings, failure limits, and acceptance examples. The plan records priorities and progress; it cannot silently redefine the purpose.",
+        "The following chapters expose the actual requirements, including incomplete designs. This is material for SME discussion before implementation: a blank or disputed requirement is a review topic, not a reason to hide the specification until it looks finished."
+      ],
+      "review": "Challenge scope, users, scientific meaning, assumptions, compatibility, and concrete acceptance examples. Separate what the expert wants from what legacy code happens to do."
+    },
+    "architecture": {
+      "title": "Architecture & contracts",
+      "why": [
+        "Architecture describes system structure, responsibility, dependencies, and ownership boundaries. Contracts and schemas make the meanings at those boundaries exact: required fields, types, units, invariants, lifecycle states, and failure conditions.",
+        "These are complementary artifacts. An architecture diagram cannot replace a unit contract, and a valid schema cannot establish that its scientific meanings are appropriate. The current architecture is followed by the structural contracts and installation manifest; historical runtime designs are kept in a separate reference part."
+      ],
+      "review": "Check responsibility boundaries and dependency assumptions against requirements. Examine fields, units, invalid-input behavior, and invariants precisely. Does each contract preserve the domain meaning the project needs?"
+    },
+    "decisions": {
+      "title": "Decisions & rationale",
+      "why": [
+        "Architecture decision records preserve context, the choice made, alternatives, consequences, and status. They answer why a design exists after its original author or implementation is gone. Their value is recoverable rationale, not a chronological substitute for current requirements.",
+        "All ADRs are available here, including proposals and superseded decisions. Read the status and historical boundary in each source. Accepted design intent does not itself establish an implemented capability; current governing requirements constrain older records."
+      ],
+      "review": "Ask whether the reasoning is justified, alternatives were fairly considered, consequences are acceptable, and the decision is still applicable. Proposed and superseded records do not grant implementation authority."
+    },
+    "governance": {
+      "title": "Governance & workflows",
+      "why": [
+        "Governance defines authority, review, ownership, and artifact lifecycle. Workflows define repeatable actions within those boundaries. Keeping them separate lets the project say who may decide and what must survive without prescribing every implementation move.",
+        "The operating sequence is specification, expert review, authorized implementation, and verification. The conversational workflow helps write the spec; the consistency workflow maintains it as decisions evolve. Agent instructions route work into those owners rather than becoming a competing specification."
+      ],
+      "review": "Trace one change from expert intent through acceptance, permitted action, consolidation, and completion evidence. Where would the agent stop for a consequential choice? What happens when the spec changes?"
+    },
+    "verification": {
+      "title": "Verification & evidence",
+      "why": [
+        "Verification asks whether implementation satisfies the accepted specification. Expert validation asks whether that specification and its assumptions address the intended scientific problem. Claim-to-source traceability connects substantive statements to authority; neither citations nor passing software tests can replace those judgments.",
+        "The evidence chapters retain actual observations, discrepancies, and limits. The claim/source table is shown in full with its declared review statuses. Historical reports document what was assessed at that time; they are not automatically evidence about every subsequent revision."
+      ],
+      "review": "Follow a claim to its authority, implementation, and acceptance evidence. Inspect what the test actually establishes, which scope was not assessed, and whether a discrepancy remains open."
+    },
+    "experiments": {
+      "title": "Historical designs",
+      "why": [
+        "Experimental architecture records explain investigated options and earlier assumptions. Retaining them supports institutional memory, while separating them prevents an old runtime proposal from silently expanding the current package's role.",
+        "These chapters preserve the source text in full. Their historical or exploratory status remains explicit; the current architecture and governing purpose remain authoritative."
+      ],
+      "review": "Use these records to understand alternatives and lessons. Reconsider a historical idea through a new reviewed requirement or decision before treating it as current direction."
+    },
+    "continuity": {
+      "title": "Work in progress",
+      "why": [
+        "Checkpoints preserve enough unfinished state to resume work without replaying a transcript. Handoffs can preserve original intent and candidates, but the maintained requirements and decisions remain their governing owners.",
+        "These records may contain paused experiments, old branch descriptions, and initial instructions that were later corrected. Rendering them does not reactivate them. Read their status and follow the current owner before acting."
+      ],
+      "review": "Identify genuinely remaining work, prerequisites, and authority. Distinguish a preserved candidate or original request from the current accepted specification."
+    },
+    "reference": {
+      "title": "Templates & tools",
+      "why": [
+        "Templates explain the expected shape of a future record. Development helpers support repository work. Neither is an accepted project-specific decision merely because it is present in the repository.",
+        "Scripts are displayed as source text and are not executed to build this book. This reference section makes the rest of dev accessible without confusing a blank template or helper command with a governing requirement."
+      ],
+      "review": "Inspect the conventions and automation when needed. Populate and review a template before treating it as project intent; use the normal workstation and development procedures before running a helper."
+    }
+  },
+  "path_parts": [],
+  "path_roles": [],
+  "exclude": [],
+  "external_references": {},
+  "navigation": {
+    "specification_parts": [
+      "intent",
+      "architecture",
+      "decisions",
+      "governance",
+      "verification"
+    ],
+    "reference_parts": [
+      "experiments",
+      "continuity",
+      "reference"
+    ],
+    "path_groups": {
+      "AGENTS.md": "mixed",
+      "dev/README.md": "framework",
+      "dev/architecture/README.md": "framework",
+      "dev/checkpoints/README.md": "framework",
+      "dev/checkpoints/template.md": "framework",
+      "dev/decisions/README.md": "framework",
+      "dev/decisions/template.md": "framework",
+      "dev/features/README.md": "framework",
+      "dev/goals/README.md": "framework",
+      "dev/governance/artifact-lifecycle.md": "framework",
+      "dev/governance/README.md": "framework",
+      "dev/schemas/checkpoint.md": "framework",
+      "dev/schemas/README.md": "framework",
+      "dev/scripts/README.md": "framework",
+      "dev/workflows/complete-development-task.md": "framework",
+      "dev/workflows/conversational-onboarding.md": "framework",
+      "dev/workflows/maintain-specification-consistency.md": "framework",
+      "dev/workflows/README.md": "framework",
+      "dev/workflows/update-agentic-context.md": "framework",
+      "dev/checkpoints/archive/README.md": "framework",
+      "dev/checkpoints/current/README.md": "framework",
+      "dev/workflows/r-package-development.md": "framework",
+      "dev/agentic-context.yml": "project",
+      "dev/architecture/fg-project-role.md": "project",
+      "dev/architecture/r-runtime.md": "project",
+      "dev/architecture/test-inventory.md": "project",
+      "dev/checkpoints/current/installer-bootstrap-hardening.md": "project",
+      "dev/features/rollout-test-harness.md": "project",
+      "dev/features/tool-diagnostics-and-issue-support.md": "project",
+      "dev/features/windows-binary-installation.md": "project",
+      "dev/goals/project-purpose.md": "project",
+      "dev/governance/context-adoption.md": "project",
+      "dev/reviews/level-1-atbx-entry-diff.json": "project",
+      "dev/schemas/report-diagnostics.md": "project",
+      "dev/scripts/update-install-tools.py": "project",
+      "dev/scripts/update-report-diagnostics.py": "project",
+      "dev/workflows/level-1-elevation-reporting.md": "project",
+      "dev/workflows/report-issue-triage.md": "project",
+      "dev/workflows/rollout-release-acceptance.md": "project",
+      "dev/workflows/windows-binary-release-plan.md": "project"
+    }
+  }
+}

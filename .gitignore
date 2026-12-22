@@ -20,3 +20,5 @@ __pycache__/
 .pytest_cache/
 Rplots.pdf
 tests/*.local.json
+/dev-spec/
+/spec-book/.quarto/

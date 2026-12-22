@@ -1,0 +1,43 @@
+---
+title: "{{PROJECT}} — specification and engineering record"
+---
+
+This book makes the project's intent, requirements, architecture, decisions,
+contracts, working procedures, and evidence available for detailed SME and
+technical review. It is useful from early intent formation, while requirements
+are still drafts and before an implementation exists.
+
+Review is iterative: specify/review the next useful increment, build or prototype,
+verify and learn, then reconcile. A complete book or up-front project design is
+not required before coding. Prototypes and practical feedback inform the evolving
+specification within the existing development workflow.
+
+This is the FluvialGeomorph-toolbox reading interface. Start with the [local project role](dev/architecture/fg-project-role.md), then [goals and requirements](dev/goals/README.md). Shared-contract links identify the owner; they do not import or qualify sibling repositories.
+
+## A working specification
+
+Drafts, open choices, accepted requirements, historical alternatives, known
+implementation gaps, and available evidence remain visible. Inclusion does not
+accept a proposal, authorize implementation, or establish scientific correctness.
+The status and authority in each source document remain decisive.
+
+The [artifact framework](dev/README.md) explains the engineering responsibilities
+behind the folders. Each reading part connects those responsibilities and opens
+the actual documents in full. Source snapshots and provenance identify the exact
+material used for this build; they are derived records, not another specification.
+
+## Ways to review the detail
+
+- Follow the parts from intent and requirements through design, decisions,
+  governance, and evidence.
+- Use the [artifact finder](catalogue.qmd) to filter by title, path, engineering
+  part, role, or source heading.
+- Follow cross-artifact links and chapter section contents to examine a concern
+  across requirements, contracts, rationale, and verification.
+- Consult the labeled reference parts for historical architecture, unfinished
+  work, templates, and developer source shown without execution.
+
+The [review guide](review.qmd) suggests concrete questions for colleagues.
+[Build inputs](preview-inputs.json) record the base revision, coverage, and hashes.
+Use the package freshness checker after edits; a fresh build does not demonstrate
+that the scientific specification is complete or implemented.
